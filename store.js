@@ -113,6 +113,8 @@
 
   let directoryStores = [];
   let directoryProducts = new Map();
+  let selectedProvince = "";
+
 
   async function showStoreDetail(storeId) {
     const store = directoryStores.find((item) => item.id === storeId);
@@ -260,6 +262,44 @@
   });
 
 
+  function normalizeDirectoryText(value) {
+    return String(value || "").toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim();
+  }
+  function renderProvinceFilters() {
+    const target = $("store-province-list");
+    if (!target) return;
+    const counts = new Map();
+    directoryStores.forEach((store) => {
+      const province = String(store.province || "").trim();
+      if (province) counts.set(province,(counts.get(province)||0)+1);
+    });
+    const ordered = provinces.filter((province) => counts.has(province));
+    target.innerHTML = '<button class="store-province-filter" type="button" data-province-filter="" aria-pressed="' + (!selectedProvince) + '">Todas</button>' +
+      ordered.map((province) => '<button class="store-province-filter" type="button" data-province-filter="' + esc(province) + '" aria-pressed="' + (selectedProvince===province) + '">' + esc(province) + ' · ' + counts.get(province) + '</button>').join("");
+  }
+  function renderDirectoryResults() {
+    const grid = $("store-directory-grid"), empty = $("store-directory-empty");
+    const search = normalizeDirectoryText($("store-directory-search")?.value || "");
+    const filtered = directoryStores.filter((store) => {
+      const provinceMatch = !selectedProvince || store.province === selectedProvince;
+      const haystack = normalizeDirectoryText([store.name,store.province,store.municipality].join(" "));
+      return provinceMatch && (!search || haystack.includes(search));
+    });
+    if (!grid || !empty) return;
+    grid.innerHTML = filtered.map((store) => {
+      const cover = imageUrl(store.cover_image_path);
+      return '<article class="public-store-card" role="button" tabindex="0" data-open-store="' + esc(store.id) + '" aria-label="Ver tienda ' + esc(store.name) + '">' +
+        '<img class="public-store-cover" src="' + esc(cover) + '" alt="" loading="lazy">' +
+        '<div class="public-store-body"><h2>' + esc(store.name) + '</h2>' +
+        '<div class="public-store-location">' + esc(locationText(store)) + '</div></div></article>';
+    }).join("");
+    grid.hidden = filtered.length === 0;
+    empty.hidden = filtered.length > 0;
+    empty.textContent = directoryStores.length === 0 ? "Todavía no hay tiendas publicadas." : "No encontramos tiendas con esa búsqueda. Prueba otra provincia o nombre.";
+    const total = $("store-directory-total");
+    if (total) total.textContent = String(directoryStores.length);
+    renderProvinceFilters();
+  }
   async function loadDirectory() {
     const grid = $("store-directory-grid"), empty = $("store-directory-empty");
     if (!grid || !empty || !supa) return;
@@ -267,25 +307,29 @@
     if (result.error) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "No se pudieron cargar las tiendas. Inténtalo de nuevo."; return; }
     directoryStores = result.data || [];
     directoryProducts = new Map();
-    if (!directoryStores.length) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "Todavía no hay tiendas publicadas."; return; }
-    const ids = directoryStores.map((store) => store.id);
-    const productResult = await supa.from("products").select("id,store_id,name,description,price_label,image_path,created_at").in("store_id",ids).order("created_at",{ascending:false});
-    (productResult.data || []).forEach((product) => {
-      if (!directoryProducts.has(product.store_id)) directoryProducts.set(product.store_id,[]);
-      directoryProducts.get(product.store_id).push(product);
-    });
-    grid.innerHTML = directoryStores.map((store) => {
-      const cover = imageUrl(store.cover_image_path);
-      return '<article class="public-store-card" role="button" tabindex="0" data-open-store="' + esc(store.id) + '" aria-label="Ver tienda ' + esc(store.name) + '">' +
-        '<img class="public-store-cover" src="' + esc(cover) + '" alt="" loading="lazy">' +
-        '<div class="public-store-body"><h2>' + esc(store.name) + '</h2>' +
-        (store.description ? '<p>' + esc(store.description) + '</p>' : '') +
-        '<div class="public-store-location">' + esc(locationText(store)) + '</div></div></article>';
-    }).join("");
-    empty.hidden = true;
-    grid.hidden = false;
+    selectedProvince = "";
+    if (directoryStores.length) {
+      const ids = directoryStores.map((store) => store.id);
+      const productResult = await supa.from("products").select("id,store_id,name,description,price_label,image_path,created_at").in("store_id",ids).order("created_at",{ascending:false});
+      (productResult.data || []).forEach((product) => {
+        if (!directoryProducts.has(product.store_id)) directoryProducts.set(product.store_id,[]);
+        directoryProducts.get(product.store_id).push(product);
+      });
+    }
+    renderDirectoryResults();
+    grid.hidden = directoryStores.length === 0;
+    empty.hidden = directoryStores.length > 0;
     $("store-detail").hidden = true;
   }
+
+  // Búsqueda y filtros del directorio, sin salir de index.html.
+  $("store-directory-search")?.addEventListener("input",renderDirectoryResults);
+  $("store-province-list")?.addEventListener("click",(event) => {
+    const button = event.target.closest("[data-province-filter]");
+    if (!button) return;
+    selectedProvince = button.dataset.provinceFilter || "";
+    renderDirectoryResults();
+  });
 
   // Navegación interna del directorio: permanece siempre dentro de index.html.
   document.addEventListener("click",(event) => {
