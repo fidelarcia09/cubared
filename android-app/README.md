@@ -1,56 +1,54 @@
-# CubaRed Android (Flutter)
+# CubaRed Android · Flutter
 
-Aplicación Android nativa en preparación. Se conecta al mismo proyecto Supabase que utiliza la web; no crea una base de datos independiente ni duplica usuarios.
+App Android nativa de CubaRed en desarrollo activo. La app usa el mismo proyecto Supabase que la web: mismas cuentas, tiendas, productos, reseñas, planes y solicitudes. No crea una base de datos paralela.
 
-## Primera base implementada
+## Funciones implementadas en esta base
 
-- Flutter y Dart dentro de `android-app/`.
-- Supabase Flutter inicializado con el mismo Project URL y publishable key pública de la web.
 - Navegación inferior: Inicio, Tiendas, Panel y Mi cuenta.
-- Inicio de sesión y registro por correo con Supabase Auth.
-- Directorio que consulta las tiendas publicadas de `public.stores`.
-- Panel inicial que consulta la tienda del usuario autenticado.
-- Identidad visual CubaRed: azul `#123B70`, rojo `#D62839`, fondo `#F5F7FA`, tipografía y tarjetas limpias.
+- Identidad visual CubaRed: azul `#123B70`, rojo `#D62839`, fondo `#F5F7FA`, tarjetas y espaciado limpio.
+- Supabase Auth: registro, inicio y solicitud de recuperación de contraseña.
+- Directorio público de tiendas, búsqueda por texto y filtro por provincia.
+- Ficha de tienda con portada, catálogo, opiniones y contacto por WhatsApp.
+- Reseñas públicas de tiendas, usando las políticas existentes.
+- Panel de propietario: crear tienda, editar datos, cambiar portada, añadir y eliminar productos.
+- Límite de productos consultado desde la suscripción real del usuario.
+- Planes Básico, Pro, Ultra y Socio, creación de solicitudes y chat de seguimiento.
+- Referencias públicas de CubaRed con el límite semanal aplicado por el backend.
+- Asistente de CubaRed conectado a la Edge Function existente.
+- Pruebas Flutter y compilación automática de APK de depuración.
 
-## Estado
+## Backend y seguridad
 
-Esta es la base inicial, no una versión completa ni un APK listo para publicar. Las funciones de catálogo y detalle, edición de portada, gestión de productos, reseñas, planes, solicitudes y chat de soporte, administración y Asistente CubaRed se migrarán por etapas y se probarán contra los datos existentes.
+- Supabase Project ID: `auocjrjxauoeyrbrmxhy`
+- URL: `https://auocjrjxauoeyrbrmxhy.supabase.co`
+- La app utiliza únicamente la publishable key pública.
+- Los permisos dependen de las políticas RLS existentes. No se añade una clave `service_role` al cliente.
+- Las imágenes usan el bucket actual `cubared-store-media`.
+- Los chats consultan las tablas existentes; no se crean tablas paralelas.
 
-No se modificó el esquema de Supabase para crear tablas paralelas.
+## Ejecutar en un equipo con Flutter
 
-## Requisitos
-
-- Flutter estable con Dart 3.5 o superior.
-- Android Studio o VS Code con Flutter SDK.
-
-## Preparar el proyecto Android y ejecutar
-
-Desde esta carpeta, en un equipo con Flutter instalado:
+Desde esta carpeta:
 
 ```bash
-flutter create . --platforms android --org com.cubared --project-name cubared
 flutter pub get
-flutter analyze
+flutter analyze --no-fatal-infos
 flutter test
 flutter run
 ```
 
-El comando `flutter create` genera los archivos nativos Android y Gradle que dependen de la versión local del SDK.
+El directorio nativo `android/` y `pubspec.lock` se generan y se guardan en el repositorio mediante el flujo de integración continua.
 
-## Backend compartido
+## APK de prueba
 
-- Supabase Project ID: `auocjrjxauoeyrbrmxhy`
-- URL: `https://auocjrjxauoeyrbrmxhy.supabase.co`
-- Se utiliza exclusivamente la publishable key pública de cliente.
+Cada ejecución correcta del flujo **Flutter Android checks** publica un artefacto llamado `cubared-android-debug` durante 14 días. En GitHub abre Actions → Flutter Android checks → la ejecución más reciente → Artifacts.
 
-Nunca incluir una clave `service_role`, secret key ni credenciales privadas en la app.
+Este APK es de depuración y no está firmado para publicación en Google Play.
 
-## Próximas etapas
+## Pendiente antes de una versión de producción
 
-1. Completar recuperación de contraseña y retorno de autenticación por deep link.
-2. Igualar directorio, ficha de tienda, filtros, productos y carrito/WhatsApp.
-3. Migrar Panel: portada, productos, límite por plan y personalización.
-4. Migrar reseñas, planes, solicitudes y conversaciones de soporte.
-5. Integrar roles y panel de administración con los permisos actuales.
-6. Conectar el Asistente CubaRed a la función existente, respetando la sesión.
-7. Ejecutar pruebas en Android y generar APK de prueba cuando los flujos estén validados.
+- Completar pruebas funcionales en un dispositivo Android real.
+- Configurar y validar enlaces profundos para recuperación de contraseña y retorno de autenticación.
+- Completar carrito/pedido de WhatsApp, edición avanzada de productos y personalización.
+- Migrar las vistas administrativas y los flujos de soporte restantes.
+- Preparar firma de release y generar APK/AAB de producción.
