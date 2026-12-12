@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'cuba_config.dart';
 
 class HomeHubScreen extends StatelessWidget {
@@ -612,7 +613,12 @@ class _CubaRedAssistantScreenState extends State<CubaRedAssistantScreen>{
   @override Widget build(BuildContext context){
     final colors=Theme.of(context).colorScheme;
     return Scaffold(
-      appBar:AppBar(title:const CubaRedBrand(),actions:[IconButton(onPressed:()=>cubaThemeMode.value=cubaThemeMode.value==ThemeMode.dark?ThemeMode.light:ThemeMode.dark,icon:Icon(Theme.of(context).brightness==Brightness.dark?Icons.light_mode_outlined:Icons.dark_mode_outlined))]),
+      appBar:AppBar(title:const CubaRedBrand(),actions:[IconButton(onPressed:() async {
+        final next=cubaThemeMode.value==ThemeMode.dark?ThemeMode.light:ThemeMode.dark;
+        cubaThemeMode.value=next;
+        final prefs=await SharedPreferences.getInstance();
+        await prefs.setString('cubared-theme',next==ThemeMode.dark?'dark':'light');
+      },icon:Icon(Theme.of(context).brightness==Brightness.dark?Icons.light_mode_outlined:Icons.dark_mode_outlined))]),
       body:Column(children:[
         Expanded(child:ListView(controller:scroll,padding:const EdgeInsets.fromLTRB(16,16,16,20),children:[
           ...messages.map((m){final mine=m['mine']==true;return Align(alignment:mine?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(14),constraints:const BoxConstraints(maxWidth:320),decoration:BoxDecoration(color:mine?(Theme.of(context).brightness==Brightness.dark?const Color(0xFF263D58):const Color(0xFFEAF1F9)):colors.surfaceContainerHighest,borderRadius:BorderRadius.circular(15),border:Border.all(color:Theme.of(context).dividerColor.withOpacity(.35))),child:Text(m['text'].toString(),style:TextStyle(color:colors.onSurface,height:1.5))));}),
