@@ -804,7 +804,52 @@ html{scroll-padding-top:76px}
 .plan-contract-submit:disabled{opacity:.6;cursor:wait}
 .request-review-label{display:block;margin-top:8px;color:#123b70;font-size:11px;font-weight:800}
 @media(max-width:560px){.plan-contract-card{padding:21px;border-radius:18px}.plan-contract-card h2{font-size:25px}}
-.customer-subscription-status{margin:0 0 18px;padding:14px 16px;border:1px solid #dce8e1;background:#f2f8f4;border-radius:13px;color:#276044;font-size:12px;font-weight:700}.customer-subscription-status small{display:block;margin-top:4px;color:#688477;font-weight:500}.admin-approve-request{border:0;border-radius:10px;padding:10px 13px;background:#eaf5ee;color:#286644;font:800 11px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap}.admin-approve-request:disabled{opacity:.55;cursor:not-allowed}@media(max-width:640px){.admin-approve-request{width:100%}}</style>
+.customer-subscription-status{margin:0 0 18px;padding:14px 16px;border:1px solid #dce8e1;background:#f2f8f4;border-radius:13px;color:#276044;font-size:12px;font-weight:700}.customer-subscription-status small{display:block;margin-top:4px;color:#688477;font-weight:500}.admin-approve-request{border:0;border-radius:10px;padding:10px 13px;background:#eaf5ee;color:#286644;font:800 11px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap}.admin-approve-request:disabled{opacity:.55;cursor:not-allowed}@media(max-width:640px){.admin-approve-request{width:100%}}
+/* Selector de tema junto al menú */
+.theme-toggle{width:42px;height:42px;flex:0 0 42px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--blue);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.theme-toggle:hover{transform:translateY(-1px);border-color:#b9cce0;background:#f5f8fc}
+.theme-icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-icon-sun{display:none}
+body[data-theme="dark"] .theme-icon-moon{display:none}
+body[data-theme="dark"] .theme-icon-sun{display:block}
+@media(max-width:680px){.nav-wrap{gap:9px}.theme-toggle{margin-left:auto;width:40px;height:40px;flex-basis:40px}.menu-toggle{flex:0 0 40px}}
+/* Tema oscuro CubaRed: conserva azul y rojo de marca */
+body[data-theme="dark"]{background:#0b1220;color:#e6edf6;color-scheme:dark}
+body[data-theme="dark"] .site-header{background:rgba(12,20,33,.94);border-color:#243247}
+body[data-theme="dark"] .main-nav{color:#c2cede}
+body[data-theme="dark"] .main-nav.is-open{background:#111c2c;border-color:#29384d}
+body[data-theme="dark"] .main-nav a:not(.button){border-color:#26354a}
+body[data-theme="dark"] .theme-toggle,body[data-theme="dark"] .menu-toggle{background:#172438;border-color:#304158;color:#e4edf8}
+body[data-theme="dark"] .menu-toggle span{background:#e4edf8}
+body[data-theme="dark"] .hero,body[data-theme="dark"] .section,body[data-theme="dark"] .section-tools,body[data-theme="dark"] .contact-section,body[data-theme="dark"] .directory-section{background:#0b1220}
+body[data-theme="dark"] h1,body[data-theme="dark"] h2,body[data-theme="dark"] h3,body[data-theme="dark"] .section-heading h2,body[data-theme="dark"] .step h3,body[data-theme="dark"] .tool-item h3,body[data-theme="dark"] .plans-copy h2,body[data-theme="dark"] .contact-card h2{color:#e8eff8}
+body[data-theme="dark"] p,body[data-theme="dark"] .hero-lead,body[data-theme="dark"] .section-heading>p,body[data-theme="dark"] .step p,body[data-theme="dark"] .tool-item p,body[data-theme="dark"] .contact-card p{color:#aab8ca}
+body[data-theme="dark"] .trust-strip,body[data-theme="dark"] .plans-section,body[data-theme="dark"] .plans-top{background:#111c2c;border-color:#26364b}
+body[data-theme="dark"] .trust-inner{color:#aab8ca}
+body[data-theme="dark"] .step,body[data-theme="dark"] .tool-item{border-color:#2a394e}
+body[data-theme="dark"] .plans-card,body[data-theme="dark"] .subscription-card,body[data-theme="dark"] .store-card,body[data-theme="dark"] .store-overview-card,body[data-theme="dark"] .account-card,body[data-theme="dark"] .account-panel,body[data-theme="dark"] .plan-request-sidebar,body[data-theme="dark"] .plan-chat-card,body[data-theme="dark"] .admin-card,body[data-theme="dark"] .plan-contract-card,body[data-theme="dark"] .directory-filter-card,body[data-theme="dark"] .store-directory-card{background:#142136;border-color:#2a3a51;color:#e2eaf4}
+body[data-theme="dark"] .store-card-heading h2,body[data-theme="dark"] .store-login-required h2,body[data-theme="dark"] .store-overview-copy h2,body[data-theme="dark"] .account-card h2,body[data-theme="dark"] .account-card h3,body[data-theme="dark"] .plans-card h3,body[data-theme="dark"] .plan-contract-card h2{color:#e7eef8}
+body[data-theme="dark"] .store-card-heading p,body[data-theme="dark"] .store-login-required p,body[data-theme="dark"] .store-overview-copy p,body[data-theme="dark"] .account-card p,body[data-theme="dark"] .plans-card p{color:#aab8ca}
+body[data-theme="dark"] input,body[data-theme="dark"] textarea,body[data-theme="dark"] select{background:#0d1828!important;color:#e6edf6!important;border-color:#34465f!important}
+body[data-theme="dark"] input::placeholder,body[data-theme="dark"] textarea::placeholder{color:#8191a7}
+body[data-theme="dark"] .product-limit-row,body[data-theme="dark"] .plan-line,body[data-theme="dark"] .workspace-section-title{color:#dbe6f3}
+body[data-theme="dark"] .product-limit-row span,body[data-theme="dark"] .workspace-muted{color:#9aabc0}
+body[data-theme="dark"] .product-progress{background:#26364b}
+body[data-theme="dark"] .managed-product,body[data-theme="dark"] .plan-request-item,body[data-theme="dark"] .chat-message.is-support{background:#19283e;border-color:#30435c;color:#e2eaf4}
+body[data-theme="dark"] .plan-request-item strong,body[data-theme="dark"] .managed-product-copy strong{color:#e5edf7}
+body[data-theme="dark"] .plan-request-item small,body[data-theme="dark"] .managed-product-copy p{color:#9eafc3}
+body[data-theme="dark"] .chat-message.is-customer{background:#1d3b5c;border-color:#31577d;color:#f0f6fc}
+body[data-theme="dark"] .chat-message small{color:#a8bad0}
+body[data-theme="dark"] .bottom-nav{background:rgba(15,26,42,.96);border-color:#2b3b51}
+body[data-theme="dark"] .bottom-nav a{color:#aebdd0}
+body[data-theme="dark"] .bottom-nav a[aria-current="page"]{color:#fff}
+body[data-theme="dark"] .store-plan-pill{filter:saturate(.9) brightness(.9)}
+body[data-theme="dark"] .site-footer{background:#07101d}
+body[data-theme="dark"] .plans-card,.body[data-theme="dark"] .dashboard{box-shadow:0 18px 45px rgba(0,0,0,.24)}
+body[data-theme="dark"] .store-window,body[data-theme="dark"] .dashboard{filter:brightness(.88)}
+body[data-theme="dark"] .main-nav .button{color:#fff}
+body[data-theme="dark"] .store-message{color:#e6edf6}
+</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=plans-admin-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
@@ -819,6 +864,10 @@ html{scroll-padding-top:76px}
         <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
         <span>Cuba<span class="brand-red">Red</span></span>
       </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" aria-pressed="false" title="Cambiar tema">
+        <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.7 8.7 0 1 0 20.2 15.1Z"/></svg>
+        <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
+      </button>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Abrir menú">
         <span></span><span></span>
       </button>
