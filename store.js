@@ -112,7 +112,7 @@
         (url ? '<img src="' + esc(url) + '" alt="' + esc(product.name) + '" loading="lazy">' : '<div class="managed-product-placeholder">CR</div>') +
         '<div class="managed-product-copy"><strong>' + esc(product.name) + '</strong><span>' + esc(product.price_label || "Consultar") + '</span>' +
         (product.description ? '<p>' + esc(product.description) + '</p>' : '') + '</div>' +
-        (ownerView ? '<button class="product-delete" type="button" data-remove-product="' + esc(product.id) + '" aria-label="Eliminar ' + esc(product.name) + '">Eliminar</button>' : '') +
+        (ownerView ? '<div class="managed-product-actions"><button class="product-edit" type="button" data-edit-product="' + esc(product.id) + '">Editar</button><button class="product-delete" type="button" data-remove-product="' + esc(product.id) + '" aria-label="Eliminar ' + esc(product.name) + '">Eliminar</button></div>' : '') +
         '</article>';
     }).join("");
   }
@@ -668,19 +668,75 @@
     } finally { busy(productForm,false); }
   });
 
-  $("managed-products")?.addEventListener("click",async (event) => {
-    const button = event.target.closest("[data-remove-product]");
-    if (!button || !currentStore) return;
-    const product = currentProducts.find((item) => item.id === button.dataset.removeProduct);
-    if (!product) return;
-    button.disabled = true; button.textContent = "Eliminando…";
-    if (product.image_path) {
-      const removed = await supa.storage.from(BUCKET).remove([product.image_path]);
-      if (removed.error) { button.disabled = false; button.textContent = "Eliminar"; return showMessage("No se pudo eliminar la foto del producto. Inténtalo de nuevo.","error"); }
+  $("managed-products")?.addEventListener("click",async(event)=>{
+    const editButton=event.target.closest("[data-edit-product]");
+    if(editButton&&currentStore){
+      const product=currentProducts.find(item=>item.id===editButton.dataset.editProduct);
+      if(!product)return;
+      $("managed-products").querySelectorAll(".managed-product-edit").forEach(form=>form.remove());
+      const card=editButton.closest(".managed-product");
+      const form=document.createElement("form");
+      form.className="managed-product-edit";
+      form.dataset.productId=product.id;
+      form.innerHTML='<div class="account-field"><label>Nombre</label><input name="name" maxlength="120" required value="'+esc(product.name)+'"></div>'+
+        '<div class="account-field"><label>Descripción</label><textarea name="description" maxlength="1200" rows="3">'+esc(product.description||"")+'</textarea></div>'+
+        '<div class="account-field"><label>Precio</label><input name="price_label" maxlength="60" value="'+esc(product.price_label||"Consultar")+'"></div>'+
+        '<div class="account-field"><label>Cambiar foto (opcional)</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></div>'+
+        '<div class="managed-product-edit-actions"><button type="submit" class="account-primary">Guardar producto</button><button type="button" class="product-edit-cancel">Cancelar</button></div>';
+      card.insertAdjacentElement("afterend",form);
+      form.scrollIntoView({behavior:"smooth",block:"nearest"});
+      return;
     }
-    const result = await supa.from("products").delete().eq("id",product.id).eq("store_id",currentStore.id);
-    if (result.error) { button.disabled = false; button.textContent = "Eliminar"; return showMessage("No se pudo eliminar el producto.","error"); }
-    await loadOwnedProducts(); await loadDirectory(); showMessage("Producto eliminado.","success");
+    if(event.target.closest(".product-edit-cancel")){
+      event.target.closest(".managed-product-edit")?.remove();return;
+    }
+    const button=event.target.closest("[data-remove-product]");
+    if(!button||!currentStore)return;
+    const product=currentProducts.find(item=>item.id===button.dataset.removeProduct);
+    if(!product)return;
+    button.disabled=true;button.textContent="Eliminando…";
+    const result=await supa.from("products").delete().eq("id",product.id).eq("store_id",currentStore.id);
+    if(result.error){button.disabled=false;button.textContent="Eliminar";return showMessage("No se pudo eliminar el producto.","error");}
+    if(product.image_path){
+      const removed=await supa.storage.from(BUCKET).remove([product.image_path]);
+      if(removed.error)console.warn("La foto del producto eliminado no pudo limpiarse.",removed.error);
+    }
+    await loadOwnedProducts();await loadDirectory();showMessage("Producto eliminado.","success");
+  });
+  $("managed-products")?.addEventListener("submit",async(event)=>{
+    const form=event.target.closest(".managed-product-edit");
+    if(!form)return;
+    event.preventDefault();
+    if(!currentStore||!currentUser)return;
+    const values=new FormData(form),name=String(values.get("name")||"").trim();
+    const description=String(values.get("description")||"").trim();
+    const price=String(values.get("price_label")||"Consultar").trim()||"Consultar";
+    const file=values.get("image");
+    if(name.length<2||name.length>120)return showMessage("El nombre del producto debe tener entre 2 y 120 caracteres.","error");
+    try{validateImage(file,false);}catch(error){return showMessage(error.message,"error");}
+    const product=currentProducts.find(item=>item.id===form.dataset.productId);
+    if(!product)return;
+    const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent="Guardando…";
+    let newPath=null;
+    try{
+      if(file&&file.size){
+        newPath=currentUser.id+"/"+currentStore.id+"/products/"+crypto.randomUUID()+"."+extensionFor(file);
+        await uploadImage(file,newPath);
+      }
+      const update={name,description,price_label:price};
+      if(newPath)update.image_path=newPath;
+      const result=await supa.from("products").update(update).eq("id",product.id).eq("store_id",currentStore.id);
+      if(result.error)throw result.error;
+      if(newPath&&product.image_path){
+        const removed=await supa.storage.from(BUCKET).remove([product.image_path]);
+        if(removed.error)console.warn("La foto anterior del producto no pudo limpiarse.",removed.error);
+      }
+      await loadOwnedProducts();await loadDirectory();showMessage("Producto actualizado correctamente.","success");
+    }catch(error){
+      if(newPath)await supa.storage.from(BUCKET).remove([newPath]);
+      submit.disabled=false;submit.textContent="Guardar producto";
+      showMessage(error.message||"No se pudo actualizar el producto.","error");
+    }
   });
 
   const editStoreButton=$("toggle-store-edit");
