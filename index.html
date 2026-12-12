@@ -119,24 +119,35 @@ body[data-view="panel"] main,body[data-view="account"] main{display:none}
 .account-email{font-size:12px;color:#6d7a8b;word-break:break-word;margin:14px 0}.account-secondary{width:100%;min-height:44px;margin-top:10px;border:1px solid #e5eaf0;border-radius:9px;background:#fff;color:#123b70;font-size:12px;font-weight:800;cursor:pointer}
 @media(max-width:760px){.app-view{padding:42px 18px 70px}.account-layout{grid-template-columns:1fr;gap:24px;max-width:460px}.account-intro{text-align:center}.account-intro h1{font-size:38px}.account-intro>p{margin:0 auto}.account-benefits{display:none}.app-view-shell{padding:28px 22px}.panel-preview{padding:17px;gap:13px}}
 
-/* Anclar la barra al viewport, independiente del desplazamiento del documento. */
+/* Navegación flotante: siempre visible, compacta y con fondo totalmente opaco. */
 @media(max-width:760px){
   html,body{transform:none!important}
-  body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+  body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
   nav.bottom-nav{
     position:fixed!important;
-    inset-inline:0!important;
-    inset-block-end:0!important;
+    left:50%!important;
+    right:auto!important;
     top:auto!important;
-    z-index:2147483000!important;
-    display:grid!important;
-    width:100%!important;
+    bottom:calc(12px + env(safe-area-inset-bottom))!important;
+    width:min(480px,calc(100% - 28px))!important;
     margin:0!important;
-    transform:translate3d(0,0,0)!important;
+    padding:9px 10px!important;
+    display:grid!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    gap:2px!important;
+    background:#fff!important;
+    opacity:1!important;
+    border:1px solid #e5eaf0!important;
+    border-radius:18px!important;
+    box-shadow:0 10px 32px rgba(18,59,112,.18)!important;
+    backdrop-filter:none!important;
+    -webkit-backdrop-filter:none!important;
+    transform:translate3d(-50%,0,0)!important;
+    -webkit-transform:translate3d(-50%,0,0)!important;
+    z-index:2147483000!important;
     isolation:isolate;
-    -webkit-transform:translate3d(0,0,0)!important;
-    padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;
   }
+  nav.bottom-nav a{padding:3px 1px!important}
 }
 @media(min-width:761px){nav.bottom-nav{display:none!important}}
 
