@@ -1200,6 +1200,34 @@ body[data-theme="dark"] .platform-review-item{
   .platform-reviews-feed{gap:12px;padding-inline:2px}
   .platform-review-item{flex-basis:84%;min-height:166px;padding:17px;border-radius:16px}
 }
+
+/* Planes desplegables para mantener la portada compacta */
+.plans-disclosure{width:100%;max-width:1120px;margin:0 auto}
+.plans-disclosure-trigger{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  width:100%;padding:18px 22px;border:1px solid #dce5ef;border-radius:16px;
+  background:rgba(255,255,255,.9);color:var(--blue-deep);cursor:pointer;
+  box-shadow:0 9px 26px rgba(17,48,83,.06);list-style:none;
+  transition:border-color .2s,box-shadow .2s,transform .2s
+}
+.plans-disclosure-trigger::-webkit-details-marker{display:none}
+.plans-disclosure-trigger:hover{border-color:rgba(214,40,57,.45);box-shadow:0 13px 30px rgba(17,48,83,.1)}
+.plans-disclosure-trigger>span:first-child{display:grid;gap:4px;text-align:left}
+.plans-disclosure-trigger strong{font-size:14px;font-weight:800}
+.plans-disclosure-trigger small{font-size:11px;color:#718093}
+.plans-disclosure-icon{
+  display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;
+  border-radius:10px;background:#fff0f1;color:var(--red);font-size:22px;
+  transition:transform .22s
+}
+.plans-disclosure[open] .plans-disclosure-icon{transform:rotate(180deg)}
+.plans-disclosure .subscription-grid{margin-top:18px}
+@media(max-width:680px){
+  .plans-disclosure-trigger{padding:15px 16px;border-radius:14px}
+  .plans-disclosure-trigger strong{font-size:13px}
+  .plans-disclosure-trigger small{font-size:10px}
+  .plans-disclosure .subscription-grid{margin-top:13px}
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=reviews-layout-stats-20261212-01" defer></script>
@@ -1276,7 +1304,12 @@ body[data-theme="dark"] .platform-review-item{
           <button class="plan-review-shortcut" id="my-plan-review-link" type="button">Revisar solicitud <span aria-hidden="true">→</span></button>
         </div>
 
-        <div class="subscription-grid">
+        <details class="plans-disclosure">
+          <summary class="plans-disclosure-trigger">
+            <span><strong>Explorar planes</strong><small>Gratis · Básico · Pro · Ultra · Socio</small></span>
+            <span class="plans-disclosure-icon" aria-hidden="true">⌄</span>
+          </summary>
+          <div class="subscription-grid">
           <article class="subscription-card plan-free">
             <div class="plan-card-top"><span class="plan-number">00</span><span class="plan-audience">Para empezar</span></div>
             <h3>Gratis</h3>
@@ -1352,7 +1385,9 @@ body[data-theme="dark"] .platform-review-item{
             </ul>
             <button class="plan-action plan-action-partner" type="button" data-plan-request="socio">Ser Socio <span aria-hidden="true">↗</span></button>
           </article>
-        </div>
+
+          </div>
+        </details>        </div>
       </div>
     </section>
 
