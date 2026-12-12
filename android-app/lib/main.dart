@@ -562,6 +562,37 @@ class _AccountScreenState extends State<AccountScreen> {
     }
   }
 
+  Future<void> resetPassword() async {
+    final address = email.text.trim();
+    if (address.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Escribe tu correo electrónico primero.')),
+      );
+      return;
+    }
+    setState(() => busy = true);
+    try {
+      await supabase.auth.resetPasswordForEmail(address);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Te enviamos un enlace de recuperación. Revisa tu correo.')),
+        );
+      }
+    } on AuthException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('No se pudo enviar el enlace. Inténtalo de nuevo.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final active = widget.session;
@@ -625,6 +656,14 @@ class _AccountScreenState extends State<AccountScreen> {
           autofillHints: [isLogin ? AutofillHints.password : AutofillHints.newPassword],
           decoration: const InputDecoration(labelText: 'Contraseña'),
         ),
+        if (isLogin)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: busy ? null : resetPassword,
+              child: const Text('¿Olvidaste tu contraseña?'),
+            ),
+          ),
         const SizedBox(height: 18),
         FilledButton(
           onPressed: busy ? null : submit,
