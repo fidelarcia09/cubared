@@ -42,6 +42,7 @@
     panel.hidden = false;
     toggle.setAttribute("aria-expanded", "true");
     toggle.hidden = true;
+    document.body.classList.add("cr-assistant-open");
     document.body.style.overflow = "hidden";
     requestAnimationFrame(() => input.focus());
   }
@@ -49,6 +50,7 @@
     panel.hidden = true;
     toggle.hidden = false;
     toggle.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("cr-assistant-open");
     document.body.style.overflow = "";
     toggle.focus();
   }
