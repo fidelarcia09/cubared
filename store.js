@@ -132,19 +132,40 @@
     const choice = document.querySelector('input[name="store-review-style"][value="' + reviewStyle + '"]');
     if (choice) choice.checked = true;
   }
+  function withTimeout(promise,ms=15000){
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error("La consulta tardó demasiado.")),ms);
+      Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value);},error=>{clearTimeout(timer);reject(error);});
+    });
+  }
+  let panelLoadVersion=0;
   async function loadPanel(session) {
-    currentUser = session && session.user ? session.user : null;
-    if (!currentUser) { currentStore = null; currentProducts = []; currentPlan = {label:"Gratis",limit:5}; await refreshCurrentPlan(); setPanelMode("login"); return; }
-    setPanelMode("loading");
-    await refreshCurrentPlan();
-    const result = await supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,created_at").eq("owner_id",currentUser.id).maybeSingle();
-    if (result.error) { setPanelMode("error"); showMessage("No se pudo cargar tu tienda. Comprueba tu conexión e inténtalo de nuevo.","error"); return; }
-    if (!result.data) { currentStore = null; currentProducts = []; setPanelMode("create"); return; }
-    currentStore = result.data;
-    setPanelMode("manage");
-    renderOwnedStore();
-    try { await loadOwnedProducts(); }
-    catch (error) { showMessage("La tienda cargó, pero no se pudieron consultar los productos.","error"); }
+    const version=++panelLoadVersion;
+    currentUser=session&&session.user?session.user:null;
+    try{
+      if(!currentUser){
+        currentStore=null;currentProducts=[];currentPlan={label:"Gratis",limit:5};
+        await refreshCurrentPlan();
+        if(version===panelLoadVersion)setPanelMode("login");
+        return;
+      }
+      setPanelMode("loading");
+      await withTimeout(refreshCurrentPlan(),12000);
+      if(version!==panelLoadVersion)return;
+      const result=await withTimeout(supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,created_at").eq("owner_id",currentUser.id).maybeSingle(),15000);
+      if(version!==panelLoadVersion)return;
+      if(result.error){setPanelMode("error");showMessage("No se pudo cargar tu tienda. Comprueba tu conexión e inténtalo de nuevo.","error");return;}
+      if(!result.data){currentStore=null;currentProducts=[];setPanelMode("create");return;}
+      currentStore=result.data;
+      setPanelMode("manage");
+      renderOwnedStore();
+      try{await withTimeout(loadOwnedProducts(),15000);}
+      catch(error){if(version===panelLoadVersion)showMessage("La tienda cargó, pero no se pudieron consultar los productos. Puedes volver a intentarlo.","error");}
+    }catch(error){
+      if(version!==panelLoadVersion)return;
+      setPanelMode("error");
+      showMessage("La conexión tardó demasiado o no se pudo consultar tu tienda. Pulsa para volver a intentarlo.","error");
+    }
   }
 
   let directoryStores = [];
@@ -663,10 +684,10 @@
   if (!supa) { setPanelMode("login"); showMessage("No se pudo cargar el servicio de tiendas. Comprueba tu conexión.","error"); return; }
   populateProvinces();
   loadDirectory();
-  supa.auth.getSession().then((result) => loadPanel(result.data.session));
-  supa.auth.onAuthStateChange((_event,session) => loadPanel(session));
+  supa.auth.getSession().then((result) => loadPanel(result.data.session)).catch(() => { setPanelMode("error"); showMessage("No se pudo comprobar tu sesión. Recarga e inténtalo de nuevo.","error"); });
+  supa.auth.onAuthStateChange((event,session) => { if(event==="TOKEN_REFRESHED")return; setTimeout(() => { loadPanel(session).catch(() => { setPanelMode("error"); }); },0); });
   const refreshPanelOnEntry = () => {
-    supa.auth.getSession().then((result) => loadPanel(result.data.session));
+    supa.auth.getSession().then((result) => loadPanel(result.data.session)).catch(() => { setPanelMode("error"); showMessage("No se pudo actualizar el panel. Comprueba tu conexión.","error"); });
   };
   document.addEventListener("cubared:navigate", (event) => {
     if (event.detail?.view === "panel") refreshPanelOnEntry();
