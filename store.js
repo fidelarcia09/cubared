@@ -238,9 +238,9 @@
     const form = event.target;
     if (!form || form.id !== "store-review-form") return;
     event.preventDefault();
-    if (!currentUser) return;
     const button = form.querySelector('[type="submit"]');
     const status = $("review-submit-status");
+    if (!currentUser) { if (status) status.textContent = "Inicia sesión para poder publicar tu reseña."; return; }
     const values = new FormData(form);
     const authorName = String(values.get("author_name")||"").trim();
     const comment = String(values.get("comment")||"").trim();
