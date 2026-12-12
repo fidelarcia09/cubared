@@ -32,7 +32,7 @@
     updateContractQuote();
   }
   const statusNames={pending:"Pendiente",in_progress:"En gestión",approved:"Aprobada",rejected:"No aprobada",closed:"Cerrada",completed:"Completado"};
-  let user=null,isAdmin=false,myRequests=[],adminRequests=[],adminUsers=[],customerActive=null,adminActive=null,polling=null,roleRefreshPromise=null;
+  let user=null,isAdmin=false,myRequests=[],adminRequests=[],adminUsers=[],customerActive=null,adminActive=null,polling=null,roleRefreshPromise=null,currentSubscription=null;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>new Date(v).toLocaleString("es",{dateStyle:"short",timeStyle:"short"});
   function go(view){document.dispatchEvent(new CustomEvent("cubared:navigate",{detail:{view}}));}
@@ -51,6 +51,14 @@
     if(error){$("my-plan-requests").innerHTML='<p class="workspace-muted">No se pudieron cargar tus solicitudes. Vuelve a intentarlo.</p>';return;}
     myRequests=data||[];renderMyRequests();
     const shortcut=$("my-plan-review-link");if(shortcut)shortcut.classList.toggle("is-visible",myRequests.length>0);
+    const subscriptionResult=await supa.from("plan_subscriptions").select("plan_code,starts_at,expires_at").eq("user_id",user.id).maybeSingle();
+    currentSubscription=subscriptionResult.data||null;
+    const subBox=$("customer-subscription-status");
+    if(subBox){
+      const active=currentSubscription&&new Date(currentSubscription.expires_at)>new Date();
+      subBox.hidden=!active;
+      if(active)subBox.innerHTML="Plan "+esc(planNames[currentSubscription.plan_code]||currentSubscription.plan_code)+" activo<small>Vigencia hasta "+new Date(currentSubscription.expires_at).toLocaleDateString("es")+".</small>";
+    }
     if(customerActive&&!myRequests.some(r=>r.id===customerActive))customerActive=null;
     if(!customerActive&&myRequests.length)customerActive=myRequests[0].id;
     await renderCustomerChat();
@@ -58,7 +66,7 @@
   function renderMyRequests(){
     const el=$("my-plan-requests");if(!el)return;
     if(!myRequests.length){el.innerHTML='<p class="workspace-muted">Todavía no tienes solicitudes. Elige Básico, Pro, Ultra o Socio en Planes.</p>';return;}
-    el.innerHTML=myRequests.map(r=>'<button type="button" class="plan-request-item '+(r.id===customerActive?'is-selected':'')+'" data-customer-request="'+r.id+'"><strong>'+esc(planNames[r.plan_code]||r.plan_code)+'</strong><small>'+date(r.created_at)+' · '+Number(r.duration_months||1)+' mes(es)</small><div class="request-item-meta">'+statusBadge(r.status)+'</div></button>').join("");
+    el.innerHTML=myRequests.map(r=>'<button type="button" class="plan-request-item '+(r.id===customerActive?'is-selected':'')+'" data-customer-request="'+r.id+'"><strong>'+esc(planNames[r.plan_code]||r.plan_code)+'</strong><small>'+date(r.created_at)+' · '+Number(r.duration_months||1)+' mes(es)</small><div class="request-item-meta">'+statusBadge(r.status)+'<small>'+(r.total_cup==null?'Presupuesto a negociar':money(r.total_cup))+'</small></div><span class="request-review-label">Revisar solicitud →</span></button>').join("");
   }
   async function createRequest(plan,months){
     if(!user){$("plan-contract-modal").hidden=true;go("account");return false;}
