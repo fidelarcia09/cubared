@@ -776,8 +776,8 @@ class _AccountScreenState extends State<AccountScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border.all(color: const Color(0xFFE5EAF0)),
+              color: Theme.of(context).colorScheme.surface,
+              border: Border.all(color: Theme.of(context).dividerColor.withOpacity(.55)), 
               borderRadius: BorderRadius.circular(19),
               boxShadow: const [
                 BoxShadow(color: Color(0x1A123B70), blurRadius: 34, offset: Offset(0, 14)),
@@ -790,17 +790,17 @@ class _AccountScreenState extends State<AccountScreen> {
                 const SizedBox(height: 7),
                 Text(
                   isLogin ? 'Bienvenido de nuevo' : 'Crea tu cuenta',
-                  style: const TextStyle(fontSize: 27, height: 1.15, letterSpacing: -0.8, color: cubaBlueDeep, fontWeight: FontWeight.w800),
+                  style: TextStyle(fontSize: 27, height: 1.15, letterSpacing: -0.8, color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.w800),
                 ),
                 const SizedBox(height: 7),
                 Text(
                   isLogin ? 'Accede para continuar con tu negocio.' : 'Únete a CubaRed y conecta tu negocio con Cuba.',
-                  style: const TextStyle(fontSize: 13, height: 1.55, color: Color(0xFF718093)),
+                  style: TextStyle(fontSize: 13, height: 1.55, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 ),
                 const SizedBox(height: 22),
                 Container(
                   padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(color: const Color(0xFFF1F4F8), borderRadius: BorderRadius.circular(10)),
+                  decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest, borderRadius: BorderRadius.circular(10)), 
                   child: Row(
                     children: [
                       Expanded(child: _AuthTab(label: 'Iniciar sesión', selected: isLogin, onTap: () => setState(() => isLogin = true))),
@@ -882,7 +882,7 @@ class _AuthTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-        color: selected ? Colors.white : Colors.transparent,
+        color: selected ? Theme.of(context).colorScheme.surface : Colors.transparent,
         borderRadius: BorderRadius.circular(7),
         child: InkWell(
           onTap: onTap,
@@ -896,7 +896,7 @@ class _AuthTab extends StatelessWidget {
                     boxShadow: const [BoxShadow(color: Color(0x14172B45), blurRadius: 8, offset: Offset(0, 2))],
                   )
                 : null,
-            child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: selected ? cubaBlueDeep : const Color(0xFF718093))),
+            child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: selected ? Theme.of(context).colorScheme.onSurface : Theme.of(context).colorScheme.onSurfaceVariant)),
           ),
         ),
       );
@@ -923,7 +923,7 @@ class _AuthField extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cubaBlueDeep)),
+          Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Theme.of(context).colorScheme.onSurface)), 
           const SizedBox(height: 7),
           TextField(
             controller: controller,
@@ -934,10 +934,10 @@ class _AuthField extends StatelessWidget {
             decoration: InputDecoration(
               hintText: hint,
               filled: true,
-              fillColor: Colors.white,
+              fillColor: Theme.of(context).colorScheme.surfaceContainerHighest,
               contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: Color(0xFFDFE5ED))),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: Color(0xFFDFE5ED))),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: Theme.of(context).dividerColor)), 
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: BorderSide(color: Theme.of(context).dividerColor)), 
               focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: cubaBlue, width: 1.4)),
             ),
           ),
@@ -970,9 +970,9 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: cubaBlueDeep, letterSpacing: -0.7)),
+          Text(title, style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface, letterSpacing: -0.7)), 
           const SizedBox(height: 5),
-          Text(subtitle, style: const TextStyle(fontSize: 13, height: 1.5, color: Color(0xFF718093))),
+          Text(subtitle, style: TextStyle(fontSize: 13, height: 1.5, color: Theme.of(context).colorScheme.onSurfaceVariant)), 
         ],
       );
 }
@@ -988,8 +988,8 @@ class _FeatureTile extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: Colors.white,
-          border: Border.all(color: const Color(0xFFE5EAF0)),
+          color: Theme.of(context).colorScheme.surface,
+          border: Border.all(color: Theme.of(context).dividerColor.withOpacity(.55)), 
           borderRadius: BorderRadius.circular(14),
         ),
         child: Row(
@@ -1025,9 +1025,9 @@ class _MessageCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: cubaPaper,
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
           borderRadius: BorderRadius.circular(15),
-          border: Border.all(color: const Color(0xFFE5EAF0)),
+          border: Border.all(color: Theme.of(context).dividerColor.withOpacity(.45)), 
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: const TextStyle(color: cubaBlueDeep, fontWeight: FontWeight.w800)),
