@@ -1491,11 +1491,14 @@ body[data-theme="dark"] .store-panel-heading h1{color:#eef4fb}
 /* Insignias públicas del plan de cada tienda */
 .public-store-title-row{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;min-width:0}
 .public-store-title-row h2{min-width:0;overflow-wrap:anywhere;flex:1 1 auto}
-.public-store-title-row .store-tier-badge{margin-left:auto;flex:0 0 auto}
+.public-store-title-row .store-tier-badge{margin-left:auto;margin-right:-10px;flex:0 0 auto}
 .store-detail-title-row{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:5px 0 8px}
 .store-detail-title-row h2{min-width:0;flex:1 1 auto}
-.store-detail-title-row .store-tier-badge{margin-left:auto;flex:0 0 auto}
-@media(max-width:380px){.public-store-title-row,.store-detail-title-row{gap:14px}}
+.store-detail-title-row .store-tier-badge{margin-left:auto;margin-right:-10px;flex:0 0 auto}
+@media(max-width:380px){
+  .public-store-title-row,.store-detail-title-row{gap:14px}
+  .public-store-title-row .store-tier-badge,.store-detail-title-row .store-tier-badge{margin-right:-7px}
+}
 .store-tier-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:5px 9px;border-radius:999px;font-size:9px;font-weight:850;line-height:1;letter-spacing:.035em;white-space:nowrap;border:1px solid transparent}
 .store-tier-badge.plan-free{background:#eef2f6;color:#5f6d7d;border-color:#dce3eb}
 .store-tier-badge.plan-basic{background:#eaf1f9;color:#174c83;border-color:#c9d9eb}
