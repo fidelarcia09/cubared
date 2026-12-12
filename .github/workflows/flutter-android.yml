@@ -43,6 +43,8 @@ jobs:
           if permission not in content:
               content = content.replace('<application', permission + '\n    <application', 1)
           path.write_text(content)
+          wrapper = Path("android/gradle/wrapper/gradle-wrapper.properties")
+          wrapper.write_text(wrapper.read_text().replace("-all.zip", "-bin.zip"))
           PY
       - run: flutter pub get
       - name: Commit Android platform files and dependency lock
