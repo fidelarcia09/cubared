@@ -1880,12 +1880,59 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
   margin-right:-10px!important;
 }
 
+
+/* Personalización pública de tiendas: fondo, botones y marco. */
+.store-detail{
+  position:relative;
+  padding:clamp(10px,2vw,22px);
+  border-radius:24px;
+  background-repeat:no-repeat;
+  background-attachment:local;
+  transition:border-color .2s,box-shadow .2s;
+}
+.store-detail.store-frame-none{border:1px solid transparent;box-shadow:none}
+.store-detail.store-frame-soft{border:1px solid color-mix(in srgb,var(--store-primary,#123b70) 22%,transparent);box-shadow:0 12px 34px rgba(17,48,83,.08)}
+.store-detail.store-frame-strong{border:3px solid var(--store-primary,#123b70);box-shadow:0 16px 40px rgba(17,48,83,.14)}
+.store-detail .store-detail-hero{border-color:color-mix(in srgb,var(--store-primary,#123b70) 20%,#e4eaf1)}
+.store-detail .store-contact,
+.store-detail .store-product-add{
+  border-radius:var(--store-button-radius,10px);
+  transition:background .18s,border-color .18s,transform .18s;
+}
+.store-detail.store-buttons-solid{--store-button-radius:9px}
+.store-detail.store-buttons-outline{--store-button-radius:9px}
+.store-detail.store-buttons-outline .store-contact-primary,
+.store-detail.store-buttons-outline .store-product-add{
+  color:var(--store-primary,#123b70)!important;
+  background:transparent!important;
+  border:1.5px solid var(--store-primary,#123b70)!important;
+}
+.store-detail.store-buttons-outline .store-contact:not(.store-contact-primary){
+  border-color:var(--store-primary,#123b70);
+  color:var(--store-primary,#123b70);
+}
+.store-detail.store-buttons-pill{--store-button-radius:999px}
+.store-detail.store-buttons-pill .store-contact,
+.store-detail.store-buttons-pill .store-product-add{border-radius:999px!important}
+.store-detail.store-buttons-pill .store-contact-primary,
+.store-detail.store-buttons-pill .store-product-add{
+  background:var(--store-primary,#123b70);
+  border-color:var(--store-primary,#123b70);
+  color:#fff;
+}
+.store-detail .store-detail-products-heading,
+.store-detail .store-reviews{position:relative}
+@media(max-width:680px){
+  .store-detail{padding:9px;border-radius:18px}
+  .store-detail.store-frame-strong{border-width:2px}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
   <script src="auth.js?v=account-session-password-fix-20261212-01" defer></script>
 <script src="assistant.js?v=session-restore-20261212-01" defer></script>
-  <script src="store.js?v=directory-description-location-20261212-01" defer></script>
+  <script src="store.js?v=store-design-session-fix-20261212-02" defer></script>
   <script src="plans.js?v=auth-callback-safe-20261212-02" defer></script>
 </head>
 <body>
