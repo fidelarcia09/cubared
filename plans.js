@@ -90,7 +90,7 @@
     if(!request)return;
     $("customer-chat-title").textContent="Plan "+(planNames[request.plan_code]||request.plan_code);
     const duration=Number(request.duration_months||1);
-    $("customer-chat-status").textContent="Estado: "+(statusNames[request.status]||request.status)+" · "+duration+" mes(es) · "+(request.total_cup==null?"Presupuesto a negociar":money(request.total_cup));
+    $("customer-chat-status").textContent="Estado: "+(statusNames[request.status]||request.status)+" · "+duration+" mes(es) · "+(request.total_cup==null?"Presupuesto a negociar":money(request.total_cup))+" · Descuento "+Number(request.discount_percent||0)+" %";
     const rows=await getMessages(request.id);if(rows!==null){$("customer-chat-messages").innerHTML=messagesMarkup(rows,request);$("customer-chat-messages").scrollTop=$("customer-chat-messages").scrollHeight;}
     renderMyRequests();
   }
@@ -140,8 +140,9 @@
     $("admin-chat-empty").hidden=!!request;$("admin-chat-active").hidden=!request;
     if(!request)return;
     $("admin-chat-title").textContent=request.customer_name||request.customer_email||"Cliente";
-    $("admin-chat-subtitle").textContent=(request.customer_email||"")+" · Plan "+(planNames[request.plan_code]||request.plan_code)+" · "+Number(request.duration_months||1)+" mes(es) · "+(request.total_cup==null?"Presupuesto a negociar":money(request.total_cup))+" · Transferencia CUP";
+    $("admin-chat-subtitle").textContent=(request.customer_email||"")+" · Plan "+(planNames[request.plan_code]||request.plan_code)+" · "+Number(request.duration_months||1)+" mes(es) · "+(request.total_cup==null?"Presupuesto a negociar":money(request.total_cup))+" · Descuento "+Number(request.discount_percent||0)+" % · Transferencia CUP";
     $("admin-request-status").value=request.status;
+    const approveButton=document.querySelector("[data-admin-approve]");if(approveButton)approveButton.disabled=request.status==="approved";
     const rows=await getMessages(request.id);if(rows!==null){$("admin-chat-messages").innerHTML=messagesMarkup(rows,request);$("admin-chat-messages").scrollTop=$("admin-chat-messages").scrollHeight;}
     renderAdminRequests();
   }
@@ -156,6 +157,15 @@
     if(e.target.closest("[data-close-plan-contract]")){$("plan-contract-modal").hidden=true;selectedPlan=null;return;}
     if(e.target.id==="my-plan-review-link"){if(myRequests.length){customerActive=myRequests[0].id;go("plan-chat");}return;}
     const customer=e.target.closest("[data-customer-request]");if(customer){customerActive=customer.dataset.customerRequest;await renderCustomerChat();return;}
+    if(e.target.closest("[data-admin-approve]")&&isAdmin&&adminActive){
+      const request=adminRequests.find(r=>r.id===adminActive);
+      if(request&&request.status!=="approved"){
+        const {error}=await supa.from("plan_requests").update({status:"approved",updated_at:new Date().toISOString()}).eq("id",adminActive);
+        if(error){alert("No se pudo aprobar. Comprueba que tu cuenta tenga permisos de administrador.");await loadAdminRequests();return;}
+        await loadAdminRequests();alert("Solicitud aprobada. La suscripción quedó activada automáticamente.");
+      }
+      return;
+    }
     if(e.target.closest("[data-admin-open-requests]")&&isAdmin){showAdminRequests();await loadAdminRequests();return;}
     if(e.target.closest("[data-admin-open-users]")&&isAdmin){showAdminUsers();await loadAdminUsers();return;}
     if(e.target.closest("[data-admin-back]")&&isAdmin){showAdminHome();return;}
