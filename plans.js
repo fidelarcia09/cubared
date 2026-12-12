@@ -1,0 +1,114 @@
+(() => {
+  "use strict";
+  const supa=window.cubaRedSupabase;
+  const $=id=>document.getElementById(id);
+  if(!supa)return;
+  const planNames={basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
+  const statusNames={pending:"Pendiente",in_progress:"En gestión",approved:"Aprobada",rejected:"No aprobada",closed:"Cerrada"};
+  let user=null,isAdmin=false,myRequests=[],adminRequests=[],customerActive=null,adminActive=null,polling=null;
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const date=v=>new Date(v).toLocaleString("es",{dateStyle:"short",timeStyle:"short"});
+  function go(view){document.dispatchEvent(new CustomEvent("cubared:navigate",{detail:{view}}));}
+  function statusBadge(s){return '<span class="request-status '+esc(s)+'">'+esc(statusNames[s]||s)+'</span>';}
+  async function identify(session){
+    let found=session?.user||null;
+    try{const {data}=await supa.auth.getUser();if(data?.user)found=data.user;}catch(_){}
+    user=found;isAdmin=found?.app_metadata?.role==="admin";
+    const adminLink=$("nav-admin");if(adminLink)adminLink.hidden=!isAdmin;
+    if(isAdmin){try{const refreshed=await supa.auth.refreshSession();if(refreshed.data?.user)user=refreshed.data.user;}catch(_){}}
+    if(!isAdmin&&document.body.dataset.view==="admin")go("home");
+    if(user){await loadMyRequests();if(isAdmin)await loadAdminRequests();}
+  }
+  async function loadMyRequests(){
+    const {data,error}=await supa.from("plan_requests").select("id,plan_code,status,created_at,updated_at").eq("user_id",user.id).order("created_at",{ascending:false});
+    if(error){$("my-plan-requests").innerHTML='<p class="workspace-muted">No se pudieron cargar tus solicitudes. Vuelve a intentarlo.</p>';return;}
+    myRequests=data||[];renderMyRequests();
+    if(customerActive&&!myRequests.some(r=>r.id===customerActive))customerActive=null;
+    if(!customerActive&&myRequests.length)customerActive=myRequests[0].id;
+    await renderCustomerChat();
+  }
+  function renderMyRequests(){
+    const el=$("my-plan-requests");if(!el)return;
+    if(!myRequests.length){el.innerHTML='<p class="workspace-muted">Todavía no tienes solicitudes. Elige Básico, Pro, Ultra o Socio en Planes.</p>';return;}
+    el.innerHTML=myRequests.map(r=>'<button type="button" class="plan-request-item '+(r.id===customerActive?'is-selected':'')+'" data-customer-request="'+r.id+'"><strong>'+esc(planNames[r.plan_code]||r.plan_code)+'</strong><small>'+date(r.created_at)+'</small><div class="request-item-meta">'+statusBadge(r.status)+'</div></button>').join("");
+  }
+  async function createRequest(plan){
+    if(!user){go("account");return;}
+    const {data:profile}=await supa.from("profiles").select("display_name").eq("id",user.id).maybeSingle();
+    const {data,error}=await supa.from("plan_requests").insert({user_id:user.id,plan_code:plan,customer_name:profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Cliente",customer_email:user.email||""}).select("id").single();
+    if(error){alert("No se pudo crear la solicitud. Comprueba tu conexión e inténtalo de nuevo.");return;}
+    customerActive=data.id;await loadMyRequests();go("plan-chat");
+  }
+  async function getMessages(requestId){
+    const {data,error}=await supa.from("plan_chat_messages").select("id,sender_id,body,created_at").eq("request_id",requestId).order("created_at",{ascending:true});
+    if(error)return null;return data||[];
+  }
+  function messagesMarkup(rows,request){
+    if(!rows?.length)return '<p class="workspace-muted">Todavía no hay mensajes. Puedes escribir el primero.</p>';
+    return rows.map(m=>'<article class="chat-message '+(m.sender_id===user?.id?'is-mine':'')+'"><p>'+esc(m.body)+'</p><small>'+(m.sender_id===request.user_id?'Cliente':'Equipo CubaRed')+' · '+date(m.created_at)+'</small></article>').join("");
+  }
+  async function renderCustomerChat(){
+    const request=myRequests.find(r=>r.id===customerActive);
+    $("customer-chat-empty").hidden=!!request;$("customer-chat-active").hidden=!request;
+    if(!request)return;
+    $("customer-chat-title").textContent="Plan "+(planNames[request.plan_code]||request.plan_code);
+    $("customer-chat-status").textContent="Estado: "+(statusNames[request.status]||request.status);
+    const rows=await getMessages(request.id);if(rows!==null){$("customer-chat-messages").innerHTML=messagesMarkup(rows,request);$("customer-chat-messages").scrollTop=$("customer-chat-messages").scrollHeight;}
+    renderMyRequests();
+  }
+  async function loadAdminRequests(){
+    const {data,error}=await supa.from("plan_requests").select("id,user_id,plan_code,status,customer_name,customer_email,created_at,updated_at").order("created_at",{ascending:false});
+    if(error){$("admin-request-list").innerHTML='<p class="workspace-muted">No se pudieron cargar las solicitudes.</p>';return;}
+    adminRequests=data||[];
+    $("admin-total").textContent=adminRequests.length;
+    $("admin-pending").textContent=adminRequests.filter(r=>r.status==="pending").length;
+    $("admin-active").textContent=adminRequests.filter(r=>r.status==="in_progress").length;
+    renderAdminRequests();
+    if(adminActive&&!adminRequests.some(r=>r.id===adminActive))adminActive=null;
+    if(!adminActive&&adminRequests.length)adminActive=adminRequests[0].id;
+    await renderAdminChat();
+  }
+  function renderAdminRequests(){
+    const el=$("admin-request-list");if(!el)return;
+    if(!adminRequests.length){el.innerHTML='<p class="workspace-muted">Aún no hay solicitudes de planes.</p>';return;}
+    el.innerHTML=adminRequests.map(r=>'<button type="button" class="plan-request-item '+(r.id===adminActive?'is-selected':'')+'" data-admin-request="'+r.id+'"><strong>'+esc(r.customer_name||r.customer_email||"Cliente")+'</strong><small>'+esc(r.customer_email||"")+' · '+esc(planNames[r.plan_code]||r.plan_code)+'</small><div class="request-item-meta">'+statusBadge(r.status)+'<small>'+date(r.created_at)+'</small></div></button>').join("");
+  }
+  async function renderAdminChat(){
+    const request=adminRequests.find(r=>r.id===adminActive);
+    $("admin-chat-empty").hidden=!!request;$("admin-chat-active").hidden=!request;
+    if(!request)return;
+    $("admin-chat-title").textContent=request.customer_name||request.customer_email||"Cliente";
+    $("admin-chat-subtitle").textContent=(request.customer_email||"")+" · Plan "+(planNames[request.plan_code]||request.plan_code);
+    $("admin-request-status").value=request.status;
+    const rows=await getMessages(request.id);if(rows!==null){$("admin-chat-messages").innerHTML=messagesMarkup(rows,request);$("admin-chat-messages").scrollTop=$("admin-chat-messages").scrollHeight;}
+    renderAdminRequests();
+  }
+  async function sendMessage(requestId,inputId,formId,refresh){
+    const input=$(inputId),body=input.value.trim();if(!body||!requestId)return;
+    const {error}=await supa.from("plan_chat_messages").insert({request_id:requestId,sender_id:user.id,body});
+    if(error){alert("No se pudo enviar el mensaje. Inténtalo otra vez.");return;}
+    input.value="";await refresh();
+  }
+  document.addEventListener("click",async e=>{
+    const plan=e.target.closest("[data-plan-request]");if(plan){await createRequest(plan.dataset.planRequest);return;}
+    const customer=e.target.closest("[data-customer-request]");if(customer){customerActive=customer.dataset.customerRequest;await renderCustomerChat();return;}
+    const admin=e.target.closest("[data-admin-request]");if(admin&&isAdmin){adminActive=admin.dataset.adminRequest;await renderAdminChat();return;}
+    if(e.target.closest("[data-return-home]"))go("home");
+  });
+  $("customer-chat-form").addEventListener("submit",async e=>{e.preventDefault();await sendMessage(customerActive,"customer-chat-input","customer-chat-form",renderCustomerChat);});
+  $("admin-chat-form").addEventListener("submit",async e=>{e.preventDefault();await sendMessage(adminActive,"admin-chat-input","admin-chat-form",renderAdminChat);});
+  $("admin-request-status").addEventListener("change",async e=>{
+    if(!isAdmin||!adminActive)return;
+    const {error}=await supa.from("plan_requests").update({status:e.target.value,updated_at:new Date().toISOString()}).eq("id",adminActive);
+    if(error){alert("No se pudo actualizar el estado.");await loadAdminRequests();return;}
+    await loadAdminRequests();
+  });
+  document.addEventListener("cubared:navigate",async e=>{
+    const view=e.detail?.view;
+    if(view==="plan-chat"){if(!user){go("account");return;}await loadMyRequests();}
+    if(view==="admin"){if(!isAdmin){go("home");return;}await loadAdminRequests();}
+  });
+  supa.auth.onAuthStateChange((_event,session)=>{identify(session).catch(()=>{});});
+  supa.auth.getSession().then(({data})=>identify(data.session)).catch(()=>{});
+  polling=setInterval(async()=>{if(!user)return;if(document.body.dataset.view==="plan-chat")await loadMyRequests();if(isAdmin&&document.body.dataset.view==="admin")await loadAdminRequests();},7000);
+})();
