@@ -942,6 +942,7 @@ body[data-theme="dark"] .store-plan-pill{
  body[data-theme="dark"] nav.bottom-nav a:focus-visible{outline-color:#d62839!important}
 }
 
+body.cr-assistant-open .bottom-nav{display:none!important}
 /* Asistente de CubaRed: chat a pantalla completa */
 #cubared-assistant{position:fixed;inset:auto 22px 24px auto;z-index:120;font-family:inherit}
 #cr-assistant-toggle{width:60px;height:60px;border:0;border-radius:20px;background:var(--blue);color:#fff;box-shadow:0 12px 34px rgba(18,59,112,.28);display:grid;place-items:center;cursor:pointer}
@@ -986,7 +987,7 @@ body[data-theme="dark"] #cr-assistant-status{color:#aab9cc}
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=theme-nav-selection-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
-<script src="assistant.js?v=fullscreen-typing-20261212-02" defer></script>
+<script src="assistant.js?v=hide-nav-20261212-03" defer></script>
   <script src="store.js?v=plan-colors-20261212-01" defer></script>
   <script src="plans.js?v=chat-alignment-20261212-01" defer></script>
 </head>
