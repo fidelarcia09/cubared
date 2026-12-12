@@ -243,7 +243,7 @@
   async function loadDirectory() {
     const grid = $("store-directory-grid"), empty = $("store-directory-empty");
     if (!grid || !empty || !supa) return;
-    const result = await supa.from("stores").select("id,name,description,email,whatsapp,province,municipality,cover_image_path,review_style,created_at").eq("is_published",true).order("created_at",{ascending:false});
+    const result = await supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,review_style,created_at").eq("is_published",true).order("created_at",{ascending:false});
     if (result.error) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "No se pudieron cargar las tiendas. Inténtalo de nuevo."; return; }
     directoryStores = result.data || [];
     directoryProducts = new Map();
