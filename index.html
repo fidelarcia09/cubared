@@ -1481,6 +1481,12 @@ body[data-theme="dark"] .info-plan-list article>strong{color:#9fc2e8}
  .info-plan-list article{gap:10px}
 }
 
+  
+/* Encabezado del Panel alineado visualmente con el título de Tiendas */
+.store-panel-heading{margin:0 0 28px}
+.store-panel-heading h1{font-size:clamp(34px,4vw,46px);line-height:1.15;letter-spacing:-1.5px;font-weight:800;color:#0d2d55;margin:0}
+body[data-theme="dark"] .store-panel-heading h1{color:#eef4fb}
+
   </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
@@ -1854,9 +1860,7 @@ body[data-theme="dark"] .info-plan-list article>strong{color:#9fc2e8}
   <section class="app-view panel-view" id="panel-view" aria-label="Panel" hidden>
     <div class="store-panel-wrap">
       <div class="store-panel-heading">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> MI NEGOCIO</div>
-        <h1>Tu tienda, <span>tu espacio.</span></h1>
-        <p>Presenta tu negocio cubano y organiza tus productos desde un solo lugar.</p>
+        <h1>Panel</h1>
       </div>
       <div id="store-message" class="store-message" role="status" aria-live="polite"></div>
       <div id="store-loading" class="store-card store-loading" hidden><span class="store-loader"></span><p>Cargando tu espacio…</p></div>
