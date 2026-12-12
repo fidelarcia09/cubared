@@ -93,12 +93,15 @@
     $("owned-store-name").textContent = currentStore.name;
     $("owned-store-location").textContent = locationText(currentStore);
     $("owned-store-description").textContent = currentStore.description || "Sin descripción";
+    const reviewStyle = currentStore.review_style || "cards";
+    const choice = document.querySelector('input[name="store-review-style"][value="' + reviewStyle + '"]');
+    if (choice) choice.checked = true;
   }
   async function loadPanel(session) {
     currentUser = session && session.user ? session.user : null;
     if (!currentUser) { currentStore = null; currentProducts = []; setPanelMode("login"); return; }
     setPanelMode("loading");
-    const result = await supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,created_at").eq("owner_id",currentUser.id).maybeSingle();
+    const result = await supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,created_at").eq("owner_id",currentUser.id).maybeSingle();
     if (result.error) { setPanelMode("error"); showMessage("No se pudo cargar tu tienda. Comprueba tu conexión e inténtalo de nuevo.","error"); return; }
     if (!result.data) { currentStore = null; currentProducts = []; setPanelMode("create"); return; }
     currentStore = result.data;
@@ -111,7 +114,7 @@
   let directoryStores = [];
   let directoryProducts = new Map();
 
-  function showStoreDetail(storeId) {
+  async function showStoreDetail(storeId) {
     const store = directoryStores.find((item) => item.id === storeId);
     if (!store) return;
     const detail = $("store-detail"), grid = $("store-directory-grid"), empty = $("store-directory-empty");
@@ -119,6 +122,7 @@
     const cover = imageUrl(store.cover_image_path);
     const digits = String(store.whatsapp || "").replace(/\\D/g,"");
     const wa = digits ? "https://wa.me/" + digits + "?text=" + encodeURIComponent("Hola, vi tu tienda en CubaRed.") : "";
+    const style = ["cards","minimal","featured"].includes(store.review_style) ? store.review_style : "cards";
     detail.innerHTML = '<button class="store-detail-back" type="button" id="store-detail-back">← Volver a las tiendas</button>' +
       '<article class="store-detail-hero">' +
       '<img class="store-detail-cover" src="' + esc(cover) + '" alt="Foto de ' + esc(store.name) + '">' +
@@ -134,24 +138,112 @@
           '<div class="store-detail-product-copy"><h4>' + esc(product.name) + '</h4>' +
           (product.description ? '<p>' + esc(product.description) + '</p>' : '') +
           '<span class="store-detail-product-price">' + esc(product.price_label || "Consultar") + '</span></div></article>';
-      }).join("") + '</div>' : '<div class="store-detail-empty">Esta tienda todavía no ha añadido productos.</div>');
+      }).join("") + '</div>' : '<div class="store-detail-empty">Esta tienda todavía no ha añadido productos.</div>') +
+      '<section class="store-reviews store-reviews-style-' + style + '" id="store-reviews"><div class="store-reviews-heading"><h3>Reseñas de clientes</h3><span class="store-reviews-summary" id="store-reviews-summary">Cargando opiniones…</span></div><div id="store-review-content"></div></section>';
     grid.hidden = true;
     empty.hidden = true;
     detail.hidden = false;
     detail.scrollIntoView({behavior:"smooth",block:"start"});
+    await loadAndRenderReviews(store);
   }
 
+  async function loadAndRenderReviews(store) {
+    const target = $("store-review-content");
+    const summary = $("store-reviews-summary");
+    if (!target) return;
+    target.innerHTML = '<div class="store-reviews-empty">Cargando reseñas…</div>';
+    const result = await supa.from("store_reviews").select("id,user_id,author_name,rating,comment,created_at").eq("store_id",store.id).order("created_at",{ascending:false});
+    if (result.error) {
+      target.innerHTML = '<div class="store-reviews-empty">No se pudieron cargar las reseñas en este momento.</div>';
+      if (summary) summary.textContent = "";
+      return;
+    }
+    const reviews = result.data || [];
+    const average = reviews.length ? reviews.reduce((sum,item)=>sum+Number(item.rating),0)/reviews.length : 0;
+    if (summary) summary.textContent = reviews.length ? average.toFixed(1) + " ★ · " + reviews.length + (reviews.length===1?" opinión":" opiniones") : "Aún sin reseñas";
+    const owner = currentUser && currentUser.id === store.owner_id;
+    const myReview = currentUser ? reviews.find(item=>item.user_id===currentUser.id) : null;
+    let form = "";
+    if (owner) {
+      form = '<div class="store-review-login">Esta es tu tienda. Puedes consultar las opiniones de tus clientes aquí.</div>';
+    } else if (!currentUser) {
+      form = '<div class="store-review-login">Para dejar una reseña, <a href="#mi-cuenta" data-view-target="account">inicia sesión o crea tu cuenta</a>.</div>';
+    } else {
+      const fallbackName = currentUser.user_metadata?.display_name || (currentUser.email ? currentUser.email.split("@")[0] : "");
+      form = '<form id="store-review-form" class="store-review-form" data-store-id="' + esc(store.id) + '">' +
+        '<h4>' + (myReview ? "Actualizar mi reseña" : "Comparte tu experiencia") + '</h4>' +
+        '<div class="store-review-form-grid">' +
+        '<div class="store-review-field"><label for="review-author">Tu nombre</label><input id="review-author" name="author_name" maxlength="80" required value="' + esc(myReview ? myReview.author_name : fallbackName) + '"></div>' +
+        '<div class="store-review-field"><label for="review-rating">Valoración</label><select id="review-rating" name="rating" required><option value="5">★★★★★ · Excelente</option><option value="4">★★★★ · Muy buena</option><option value="3">★★★ · Buena</option><option value="2">★★ · Regular</option><option value="1">★ · Puede mejorar</option></select></div>' +
+        '<div class="store-review-field store-review-field-wide"><label for="review-comment">Tu opinión</label><textarea id="review-comment" name="comment" maxlength="1000" minlength="5" placeholder="Cuéntales a otros clientes cómo fue tu experiencia…" required>' + esc(myReview ? myReview.comment : "") + '</textarea></div></div>' +
+        '<button class="account-primary store-review-submit" type="submit">' + (myReview ? "Guardar cambios" : "Publicar reseña") + '</button><span class="review-style-status" id="review-submit-status" role="status" aria-live="polite"></span></form>';
+      if (myReview) {
+        const selectMarkup = '<option value="5">★★★★★ · Excelente</option><option value="4">★★★★ · Muy buena</option><option value="3">★★★ · Buena</option><option value="2">★★ · Regular</option><option value="1">★ · Puede mejorar</option>';
+        form=form.replace(selectMarkup,selectMarkup.replace('value="'+myReview.rating+'"','value="'+myReview.rating+'" selected'));
+      }
+    }
+    const list = reviews.length ? '<div class="store-review-list">' + reviews.map(review => {
+      const stars = "★".repeat(Number(review.rating)) + "☆".repeat(5-Number(review.rating));
+      const date = new Date(review.created_at).toLocaleDateString("es",{year:"numeric",month:"short",day:"numeric"});
+      return '<article class="store-review-item"><div class="store-review-author"><strong>' + esc(review.author_name) + '</strong><span class="store-review-stars" aria-label="' + review.rating + ' de 5 estrellas">' + stars + '</span></div><p>' + esc(review.comment) + '</p><span class="store-review-date">' + esc(date) + '</span></article>';
+    }).join("") + '</div>' : '<div class="store-reviews-empty">Sé el primero en compartir tu experiencia con esta tienda.</div>';
+    target.innerHTML = form + list;
+  }
   function showStoreDirectory() {
     $("store-detail").hidden = true;
     $("store-directory-grid").hidden = false;
     $("store-directory-empty").hidden = directoryStores.length > 0;
     $("store-directory-grid").scrollIntoView({behavior:"smooth",block:"start"});
-  }
+  } 
+  $("save-review-style")?.addEventListener("click",async () => {
+    if (!currentStore) return;
+    const selected = document.querySelector('input[name="store-review-style"]:checked');
+    const status = $("review-style-status");
+    if (!selected) { if(status) status.textContent = "Selecciona un diseño."; return; }
+    const button = $("save-review-style");
+    button.disabled = true; button.textContent = "Guardando…";
+    const result = await supa.from("stores").update({review_style:selected.value}).eq("id",currentStore.id);
+    button.disabled = false; button.textContent = "Guardar diseño";
+    if (result.error) { if(status) status.textContent = "No se pudo guardar. Inténtalo de nuevo."; return; }
+    currentStore.review_style = selected.value;
+    const directoryStore = directoryStores.find(item=>item.id===currentStore.id);
+    if (directoryStore) directoryStore.review_style = selected.value;
+    if(status) status.textContent = "Diseño guardado.";
+  });
+
+  document.addEventListener("submit",async (event) => {
+    const form = event.target;
+    if (!form || form.id !== "store-review-form") return;
+    event.preventDefault();
+    if (!currentUser) return;
+    const button = form.querySelector('[type="submit"]');
+    const status = $("review-submit-status");
+    const values = new FormData(form);
+    const authorName = String(values.get("author_name")||"").trim();
+    const comment = String(values.get("comment")||"").trim();
+    const rating = Number(values.get("rating"));
+    if (authorName.length<2 || authorName.length>80 || comment.length<5 || comment.length>1000 || !Number.isInteger(rating) || rating<1 || rating>5) {
+      if(status) status.textContent = "Revisa el nombre, la valoración y el comentario.";
+      return;
+    }
+    button.disabled = true; button.textContent = "Publicando…";
+    const result = await supa.from("store_reviews").upsert({
+      store_id:form.dataset.storeId,user_id:currentUser.id,author_name:authorName,rating,comment
+    },{onConflict:"store_id,user_id"});
+    button.disabled = false; button.textContent = "Publicar reseña";
+    if (result.error) {
+      if(status) status.textContent = "No se pudo publicar. Comprueba que no sea tu propia tienda e inténtalo de nuevo.";
+      return;
+    }
+    const store = directoryStores.find(item=>item.id===form.dataset.storeId);
+    if (store) await loadAndRenderReviews(store);
+  });
+
 
   async function loadDirectory() {
     const grid = $("store-directory-grid"), empty = $("store-directory-empty");
     if (!grid || !empty || !supa) return;
-    const result = await supa.from("stores").select("id,name,description,email,whatsapp,province,municipality,cover_image_path,created_at").eq("is_published",true).order("created_at",{ascending:false});
+    const result = await supa.from("stores").select("id,name,description,email,whatsapp,province,municipality,cover_image_path,review_style,created_at").eq("is_published",true).order("created_at",{ascending:false});
     if (result.error) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "No se pudieron cargar las tiendas. Inténtalo de nuevo."; return; }
     directoryStores = result.data || [];
     directoryProducts = new Map();
