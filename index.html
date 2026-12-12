@@ -1712,12 +1712,37 @@ body[data-theme="dark"] .store-form-section-label small{color:#9aaabd}
  .store-edit-card .store-card-heading>.account-primary{width:100%}
 }
 
+
+/* Identidad de color elegida por cada tienda pública. */
+.public-store-card .public-store-location,.store-detail-hero .public-store-location{color:var(--store-accent,#d62839)}
+.public-store-card .public-store-body h2,.store-detail-hero .store-detail-info h2,.store-detail-hero .store-detail-products-heading h3{color:var(--store-primary,#123b70)}
+.store-detail-hero .store-contact-primary{background:var(--store-primary,#123b70);border-color:var(--store-primary,#123b70)}
+.store-detail-hero .store-detail-product-price{color:var(--store-accent,#d62839)}
+.store-detail-hero .store-product-add{background:var(--store-primary,#123b70);border-color:var(--store-primary,#123b70)}
+.managed-product{grid-template-columns:68px minmax(0,1fr) auto}
+.managed-product-actions{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.product-edit,.product-delete{min-width:64px;min-height:31px;padding:6px 8px;border:1px solid #dce5ef;border-radius:8px;background:#f6f9fc;color:#123b70;font-size:10px;font-weight:800;cursor:pointer}
+.product-delete{border-color:#f0d5d8;background:#fff7f7;color:#b72c39}
+.managed-product-edit{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px;border:1px solid #dce5ef;border-radius:14px;background:#f8fafd}
+.managed-product-edit .account-field{min-width:0;margin:0}
+.managed-product-edit .account-field input,.managed-product-edit .account-field textarea{width:100%;min-width:0;min-height:42px;padding:10px;border:1px solid #dfe6ee;border-radius:9px;background:#fff;font:inherit;font-size:12px}
+.managed-product-edit-actions{grid-column:1/-1;display:flex;gap:9px}
+.managed-product-edit-actions button{flex:1;min-height:40px}
+.managed-product-edit-actions .product-edit-cancel{border:1px solid #dce5ef;border-radius:9px;background:#fff;color:#52657c;font-size:11px;font-weight:800}
+@media(max-width:760px){
+ .managed-product{grid-template-columns:58px minmax(0,1fr) auto;gap:9px}
+ .managed-product-actions{gap:5px}
+ .product-edit,.product-delete{min-width:54px;padding:6px 5px}
+ .managed-product-edit{grid-template-columns:minmax(0,1fr);padding:13px}
+ .managed-product-edit-actions{grid-column:auto}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
   <script src="auth.js?v=account-session-password-fix-20261212-01" defer></script>
 <script src="assistant.js?v=hide-nav-fix-20261212-04" defer></script>
-  <script src="store.js?v=full-store-editor-themes-20261212-01" defer></script>
+  <script src="store.js?v=full-store-editor-themes-20261212-02" defer></script>
   <script src="plans.js?v=auth-callback-safe-20261212-02" defer></script>
 </head>
 <body>
