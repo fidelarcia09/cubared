@@ -4,11 +4,11 @@ Plataforma en desarrollo para que pequeños negocios cubanos puedan crear y admi
 
 ## Estado actual
 
-Esta primera entrega contiene una landing page responsive de presentación. Es una interfaz visual inicial; todavía no incluye registro, creación real de tiendas, base de datos, pagos ni gestión funcional de pedidos.
+Esta entrega contiene una landing page responsive y una pantalla funcional de registro e inicio de sesión conectada a Supabase Auth. La creación y administración real de tiendas, catálogo, pagos y pedidos todavía están pendientes.
 
 ## Estructura del repositorio
 
-- `index.html`: web pública de presentación (HTML, CSS y JavaScript).
+- `index.html`: web pública de presentación (HTML, CSS y JavaScript).\n- `auth.html` y `auth.js`: registro, inicio de sesión, recuperación de contraseña y sesión con Supabase Auth.
 - `android-app/`: carpeta reservada exclusivamente para la futura aplicación Android desarrollada con Flutter.
 - La web y Android compartirán el mismo backend y los mismos datos; Android no tendrá una base de datos independiente.
 
