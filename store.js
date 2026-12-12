@@ -181,7 +181,7 @@
     const reviewStyle = currentStore.review_style || "cards";
     const choice = document.querySelector('input[name="store-review-style"][value="' + reviewStyle + '"]');
     if (choice) choice.checked = true;
-    const fields={"edit-store-name":currentStore.name,"edit-store-description":currentStore.description,"edit-store-email":currentStore.email,"edit-store-whatsapp":currentStore.whatsapp,"edit-store-province":currentStore.province,"edit-store-municipality":currentStore.municipality};
+    const fields={"edit-store-name":currentStore.name,"edit-store-description":currentStore.description,"edit-store-email":currentStore.email,"edit-store-whatsapp":currentStore.whatsapp,"edit-store-province":currentStore.province,"edit-store-municipality":currentStore.municipality,"edit-store-background-color":currentStore.page_background_color||"#F5F7FA","edit-store-button-style":currentStore.button_style||"solid","edit-store-frame-style":currentStore.frame_style||"soft"};
     Object.entries(fields).forEach(([id,value])=>{if($(id))$(id).value=value||"";});
     populateThemeEditor();
   }
@@ -206,7 +206,7 @@
       setPanelMode("loading");
       await withTimeout(refreshCurrentPlan(),12000);
       if(version!==panelLoadVersion)return;
-      const result=await withTimeout(supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,theme_preset,theme_primary,theme_accent,created_at").eq("owner_id",currentUser.id).maybeSingle(),15000);
+      const result=await withTimeout(supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,background_image_path,page_background_color,button_style,frame_style,is_published,review_style,theme_preset,theme_primary,theme_accent,created_at").eq("owner_id",currentUser.id).maybeSingle(),15000);
       if(version!==panelLoadVersion)return;
       if(result.error){setPanelMode("error");showMessage("No se pudo cargar tu tienda. Comprueba tu conexión e inténtalo de nuevo.","error");return;}
       if(!result.data){currentStore=null;currentProducts=[];setPanelMode("create");return;}
@@ -296,12 +296,20 @@
     activePublicStore = store;
     const products = directoryProducts.get(storeId) || [];
     const cover = imageUrl(store.cover_image_path);
+    const background = imageUrl(store.background_image_path);
     const digits = String(store.whatsapp || "").replace(/\D/g,"");
     const wa = digits ? "https://wa.me/" + digits + "?text=" + encodeURIComponent("Hola, vi tu tienda en CubaRed.") : "";
     const style = ["cards","minimal","featured"].includes(store.review_style) ? store.review_style : "cards";
     const colors=themeColors(store);
     detail.style.setProperty("--store-primary",colors.primary);
     detail.style.setProperty("--store-accent",colors.accent);
+    detail.style.backgroundColor = store.page_background_color || "#F5F7FA";
+    detail.style.backgroundImage = background ? 'linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.88)),url("' + background + '")' : "none";
+    detail.style.backgroundSize = "cover";
+    detail.style.backgroundPosition = "center";
+    detail.classList.remove("store-buttons-solid","store-buttons-outline","store-buttons-pill","store-frame-none","store-frame-soft","store-frame-strong");
+    detail.classList.add("store-buttons-"+(["solid","outline","pill"].includes(store.button_style)?store.button_style:"solid"));
+    detail.classList.add("store-frame-"+(["none","soft","strong"].includes(store.frame_style)?store.frame_style:"soft"));
     detail.innerHTML = '<div class="store-detail-toolbar"><button class="store-detail-back" type="button" id="store-detail-back">← Volver a las tiendas</button>' +
       '<button class="store-cart-toggle" type="button" id="store-cart-toggle" aria-expanded="false">Carrito <span class="store-cart-count" id="store-cart-count">0</span></button></div>' +
       '<section class="store-cart-panel" id="store-cart-panel" hidden></section><p class="store-cart-feedback" id="store-cart-feedback" role="status" aria-live="polite"></p>' +
@@ -532,7 +540,7 @@
   async function loadDirectory() {
     const grid = $("store-directory-grid"), empty = $("store-directory-empty");
     if (!grid || !empty || !supa) return;
-    const result = await supa.from("public_store_directory").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,review_style,created_at,plan_code,plan_label,theme_preset,theme_primary,theme_accent").order("created_at",{ascending:false});
+    const result = await supa.from("public_store_directory").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,background_image_path,page_background_color,button_style,frame_style,review_style,created_at,plan_code,plan_label,theme_preset,theme_primary,theme_accent").order("created_at",{ascending:false});
     if (result.error) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "No se pudieron cargar las tiendas. Inténtalo de nuevo."; return; }
     directoryStores = result.data || [];
     directoryProducts = new Map();
@@ -780,6 +788,7 @@
   const editStoreButton=$("toggle-store-edit");
   const storeEditForm=$("store-edit-form");
   const storeEditFile=$("edit-store-cover");
+  const storeEditBackgroundFile=$("edit-store-background-image");
   const storeEditStatus=$("store-edit-status");
   editStoreButton?.addEventListener("click",()=>{
     if(!storeEditForm)return;
@@ -806,6 +815,11 @@
     $("edit-store-cover-filename").textContent=file?file.name:"Se mantiene la portada actual";
     if(storeEditStatus){storeEditStatus.textContent="";storeEditStatus.className="store-cover-edit-status";}
   });
+  storeEditBackgroundFile?.addEventListener("change",(event)=>{
+    const file=event.target.files[0];
+    $("edit-store-background-filename").textContent=file?file.name:"Se mantiene el fondo actual";
+    if(storeEditStatus){storeEditStatus.textContent="";storeEditStatus.className="store-cover-edit-status";}
+  });
   storeEditForm?.addEventListener("submit",async(event)=>{
     event.preventDefault();
     if(!currentUser||!currentStore)return setPanelMode("login");
@@ -817,41 +831,60 @@
     const municipality=$("edit-store-municipality").value.trim();
     const theme=$("edit-store-theme").value;
     const file=storeEditFile.files[0];
+    const backgroundFile=storeEditBackgroundFile.files[0];
     const allowed=allowedThemes();
     if(name.length<2||name.length>100||!description||description.length>1200||!email||!$("edit-store-email").checkValidity()||!whatsapp||!(/^[+]?[0-9 ()-]{7,24}$/.test(whatsapp))||!province||municipality.length<2)
       return setEditStatus("Revisa los datos del negocio, el correo, WhatsApp y la ubicación.","error");
     if(!allowed.includes(theme)&&!(theme==="custom"&&currentPlan.label==="Socio"))
       return setEditStatus("Esa combinación no está incluida en tu plan actual.","error");
-    try{validateImage(file,false);}catch(error){return setEditStatus(error.message,"error");}
+    try{validateImage(file,false);validateImage(backgroundFile,false);}catch(error){return setEditStatus(error.message,"error");}
+    const backgroundColor=$("edit-store-background-color").value;
+    const buttonStyle=$("edit-store-button-style").value;
+    const frameStyle=$("edit-store-frame-style").value;
+    if(!validHex(backgroundColor)||!["solid","outline","pill"].includes(buttonStyle)||!["none","soft","strong"].includes(frameStyle))
+      return setEditStatus("Revisa el fondo, el estilo de los botones y el marco.","error");
     const button=$("store-edit-submit");
     button.disabled=true;button.textContent="Guardando cambios…";
-    let newPath=null;
+    let newPath=null, newBackgroundPath=null;
     const oldPath=currentStore.cover_image_path;
+    const oldBackgroundPath=currentStore.background_image_path;
     try{
-      // Asegura que el cliente tenga un JWT vigente antes de escribir en stores.
-      const refreshed=await supa.auth.refreshSession();
-      if(refreshed.error)throw new Error("Tu sesión no pudo renovarse. Cierra sesión y vuelve a entrar.");
-      const activeSession=refreshed.data?.session;
-      if(!activeSession?.user||activeSession.user.id!==currentUser.id)
-        throw new Error("Tu sesión no está autenticada para guardar estos cambios. Vuelve a iniciar sesión.");
-      currentUser=activeSession.user;
+      // Usa la sesión persistida; no bloquea el guardado por un fallo aislado al renovar el token.
+      const sessionResult=await supa.auth.getSession();
+      const activeSession=sessionResult.data?.session;
+      if(sessionResult.error||!activeSession?.user||activeSession.user.id!==currentUser.id||!activeSession.access_token){
+        const userResult=await supa.auth.getUser();
+        if(userResult.error||userResult.data?.user?.id!==currentUser.id)
+          throw new Error("No se pudo verificar tu sesión. Comprueba la conexión y vuelve a intentarlo.");
+        currentUser=userResult.data.user;
+      }else{
+        currentUser=activeSession.user;
+      }
       if(file){
         newPath=currentUser.id+"/"+currentStore.id+"/cover-"+crypto.randomUUID()+"."+extensionFor(file);
         await uploadImage(file,newPath);
       }
+      if(backgroundFile){
+        newBackgroundPath=currentUser.id+"/"+currentStore.id+"/background-"+crypto.randomUUID()+"."+extensionFor(backgroundFile);
+        await uploadImage(backgroundFile,newBackgroundPath);
+      }
       const colors=theme==="custom"?{primary:$("edit-store-primary").value,accent:$("edit-store-accent").value}:THEME_PRESETS[theme];
       if(!validHex(colors.primary)||!validHex(colors.accent))throw new Error("Selecciona dos colores válidos.");
-      const values={name,description,email,whatsapp,province,municipality,theme_preset:theme,theme_primary:theme==="custom"?colors.primary:null,theme_accent:theme==="custom"?colors.accent:null};
+      const values={name,description,email,whatsapp,province,municipality,theme_preset:theme,theme_primary:theme==="custom"?colors.primary:null,theme_accent:theme==="custom"?colors.accent:null,page_background_color:backgroundColor,button_style:buttonStyle,frame_style:frameStyle};
       if(newPath)values.cover_image_path=newPath;
+      if(newBackgroundPath)values.background_image_path=newBackgroundPath;
       const updated=await supa.from("stores").update(values).eq("id",currentStore.id).eq("owner_id",currentUser.id)
-        .select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,theme_preset,theme_primary,theme_accent,created_at").maybeSingle();
+        .select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,background_image_path,page_background_color,button_style,frame_style,is_published,review_style,theme_preset,theme_primary,theme_accent,created_at").maybeSingle();
       if(updated.error)throw updated.error;
       if(!updated.data)throw new Error("No se pudo confirmar la actualización de tu tienda.");
       currentStore=updated.data;
       renderOwnedStore();
-      if(oldPath&&newPath&&oldPath!==newPath){
-        const removed=await supa.storage.from(BUCKET).remove([oldPath]);
-        if(removed.error)console.warn("No se pudo limpiar la portada anterior.",removed.error);
+      const pathsToRemove=[];
+      if(oldPath&&newPath&&oldPath!==newPath)pathsToRemove.push(oldPath);
+      if(oldBackgroundPath&&newBackgroundPath&&oldBackgroundPath!==newBackgroundPath)pathsToRemove.push(oldBackgroundPath);
+      if(pathsToRemove.length){
+        const removed=await supa.storage.from(BUCKET).remove(pathsToRemove);
+        if(removed.error)console.warn("No se pudieron limpiar algunas imágenes anteriores.",removed.error);
       }
       await loadDirectory();
       if(storeEditStatus){storeEditStatus.textContent="¡Tu tienda se actualizó correctamente!";storeEditStatus.className="store-cover-edit-status is-success";}
@@ -859,7 +892,8 @@
       storeEditForm.hidden=true;
       editStoreButton.innerHTML='Editar tienda <span>→</span>';
     }catch(error){
-      if(newPath)await supa.storage.from(BUCKET).remove([newPath]);
+      const failedUploads=[newPath,newBackgroundPath].filter(Boolean);
+      if(failedUploads.length)await supa.storage.from(BUCKET).remove(failedUploads);
       setEditStatus(error.message||"No se pudieron guardar los cambios.","error");
     }finally{button.disabled=false;button.innerHTML='Guardar todos los cambios <span>→</span>';}
   });
