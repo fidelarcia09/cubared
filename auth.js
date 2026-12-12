@@ -1,8 +1,8 @@
 (() => {
 "use strict";
-const URL="https://auocjrjxauoeyrbrmxhy.supabase.co";
+const SUPABASE_URL="https://auocjrjxauoeyrbrmxhy.supabase.co";
 const KEY="sb_publishable_4erIFajLhkb8T0iRuNFhxw__o8h8jjQ";
-const supa=window.supabase?.createClient(URL,KEY);
+const supa=window.supabase?.createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 const ids=["login-form","signup-form","forgot-form","recovery-form"];
 const msg=$("message");let recovery=new URLSearchParams(location.search).get("mode")==="recovery";
