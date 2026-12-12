@@ -64,8 +64,8 @@ class _StoreCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: const Color(0xFFE5EAF0)),
+        color: Theme.of(context).colorScheme.surface,
+        border: Border.all(color: Theme.of(context).dividerColor.withOpacity(.55)),
         borderRadius: BorderRadius.circular(15),
       ),
       child: InkWell(
@@ -274,7 +274,7 @@ class _PlanVisualCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.baseline,
                       textBaseline: TextBaseline.alphabetic,
                       children: [
-                        Text(plan.price, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: cubaBlueDeep, letterSpacing: -0.7)),
+                        Text(plan.price, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.onSurface, letterSpacing: -0.7)),
                         if (!isFree && !isPartner) const Padding(
                           padding: EdgeInsets.only(left: 5),
                           child: Text('/ mes', style: TextStyle(fontSize: 11, color: Color(0xFF8290A0))),
@@ -282,9 +282,9 @@ class _PlanVisualCard extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(plan.capacity, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: cubaBlue)),
+                    Text(plan.capacity, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Theme.of(context).colorScheme.primary)),
                     const SizedBox(height: 5),
-                    Text(plan.detail, style: const TextStyle(fontSize: 11, height: 1.45, color: Color(0xFF718093))),
+                    Text(plan.detail, style: TextStyle(fontSize: 11, height: 1.45, color: Theme.of(context).colorScheme.onSurfaceVariant)),
                     if (!isFree) ...[
                       const SizedBox(height: 13),
                       SizedBox(
@@ -589,11 +589,45 @@ Future<void> load()async{try{final data=await supabase.from('platform_reviews').
 Future<void> submit()async{final u=supabase.auth.currentUser;if(u==null){widget.onSignIn();return;}final text=comment.text.trim();if(text.length<10||text.length>500){_msg(context,'La reseña debe tener entre 10 y 500 caracteres.');return;}setState(()=>sending=true);try{await supabase.from('platform_reviews').insert({'rating':rating,'comment':text});comment.clear();await load();if(mounted)_msg(context,'Gracias por compartir tu opinión.');}catch(_){if(mounted)_msg(context,'No se pudo publicar. Puede que ya hayas compartido una reseña recientemente.');}finally{if(mounted)setState(()=>sending=false);}}
 @override Widget build(BuildContext context){final signed=supabase.auth.currentUser!=null;return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const _Heading('Referencias de CubaRed','Opiniones de nuestra comunidad.'),if(signed&&allowed)Container(margin:const EdgeInsets.only(top:10),padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:cubaPaper,borderRadius:BorderRadius.circular(14)),child:Column(children:[DropdownButtonFormField<int>(value:rating,decoration:const InputDecoration(labelText:'Valoración'),items:[5,4,3,2,1].map((v)=>DropdownMenuItem(value:v,child:Text(List.filled(v,'★').join()))).toList(),onChanged:(v)=>setState(()=>rating=v??5)),TextField(controller:comment,minLines:3,maxLines:5,maxLength:500,decoration:const InputDecoration(labelText:'Tu reseña')),FilledButton(onPressed:sending?null:submit,style:_primary(),child:Text(sending?'Publicando…':'Publicar reseña'))]))else if(!signed)TextButton(onPressed:widget.onSignIn,child:const Text('Inicia sesión para dejar una reseña')),if(loading)const Center(child:CircularProgressIndicator())else ...rows.map((r)=>_ReviewRow(r))]);}}
 
-class _AssistantEntry extends StatelessWidget{const _AssistantEntry({required this.onSignIn});final VoidCallback onSignIn;@override Widget build(BuildContext context)=>Card(color:const Color(0xFFF3F6FA),elevation:0,child:ListTile(leading:const CircleAvatar(backgroundColor:cubaBlue,child:Icon(Icons.auto_awesome,color:Colors.white)),title:const Text('Asistente de CubaRed',style:TextStyle(fontWeight:FontWeight.w800,color:cubaBlueDeep)),subtitle:const Text('Resuelve dudas sobre la plataforma.'),trailing:const Icon(Icons.arrow_forward_ios,size:14),onTap:(){if(supabase.auth.currentUser==null){onSignIn();_msg(context,'Inicia sesión para utilizar el asistente.');}else{Navigator.push(context,MaterialPageRoute(builder:(_)=>const CubaRedAssistantScreen()));}}));}
+class _AssistantEntry extends StatelessWidget{const _AssistantEntry({required this.onSignIn});final VoidCallback onSignIn;@override Widget build(BuildContext context)=>Card(color:Theme.of(context).colorScheme.surfaceContainerHighest,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:Theme.of(context).dividerColor.withOpacity(.45))),child:ListTile(leading:const CircleAvatar(backgroundColor:cubaBlue,child:Icon(Icons.auto_awesome,color:Colors.white)),title:Text('Asistente de CubaRed',style:TextStyle(fontWeight:FontWeight.w800,color:Theme.of(context).colorScheme.onSurface)),subtitle:Text('Resuelve dudas sobre la plataforma.',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant)),trailing:const Icon(Icons.arrow_forward_ios,size:14),onTap:(){if(supabase.auth.currentUser==null){onSignIn();_msg(context,'Inicia sesión para utilizar el asistente.');}else{Navigator.push(context,MaterialPageRoute(builder:(_)=>const CubaRedAssistantScreen()));}}));}
 class CubaRedAssistantScreen extends StatefulWidget{const CubaRedAssistantScreen({super.key});@override State<CubaRedAssistantScreen> createState()=>_CubaRedAssistantScreenState();}
-class _CubaRedAssistantScreenState extends State<CubaRedAssistantScreen>{final input=TextEditingController();final messages=<Map<String,dynamic>>[{'text':'¡Hola! Soy el Asistente de CubaRed. Puedo orientarte sobre la plataforma.','mine':false}];final history=<Map<String,String>>[];bool busy=false;@override void dispose(){input.dispose();super.dispose();}Future<void> send()async{final text=input.text.trim();if(text.isEmpty||busy)return;setState(() { messages.add({'text':text,'mine':true}); input.clear(); busy=true; });try{final response=await supabase.functions.invoke('cubared-assistant',body:{'message':text,'history':history.take(8).toList()});final data=response.data;if(data is! Map||data['answer']==null)throw Exception();final answer=data['answer'].toString();history.add({'role':'user','text':text});history.add({'role':'model','text':answer});if(mounted)setState(()=>messages.add({'text':answer,'mine':false}));}catch(_){if(mounted)setState(()=>messages.add({'text':'No pude conectar ahora. Inténtalo de nuevo.','mine':false}));}finally{if(mounted)setState(()=>busy=false);}}@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:const Text('Asistente de CubaRed')),body:Column(children:[Expanded(child:ListView(padding:const EdgeInsets.all(14),children:[...messages.map((m)=>Align(alignment:m['mine']==true?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(12),constraints:const BoxConstraints(maxWidth:300),decoration:BoxDecoration(color:m['mine']==true?const Color(0xFFEAF1F9):cubaPaper,borderRadius:BorderRadius.circular(13)),child:Text(m['text'].toString())))),if(busy)const Align(alignment:Alignment.centerLeft,child:Chip(label:Text('Escribiendo…')))])),SafeArea(top:false,child:Padding(padding:const EdgeInsets.all(10),child:Row(children:[Expanded(child:TextField(controller:input,onSubmitted:(_)=>send(),decoration:const InputDecoration(hintText:'Pregúntale a CubaRed…'))),IconButton.filled(onPressed:busy?null:send,icon:const Icon(Icons.send))])))]));}
+class _CubaRedAssistantScreenState extends State<CubaRedAssistantScreen>{
+  final input=TextEditingController();
+  final scroll=ScrollController();
+  final messages=<Map<String,dynamic>>[{'text':'¡Hola! Soy el Asistente de CubaRed. Puedo orientarte sobre la plataforma.','mine':false}];
+  final history=<Map<String,String>>[];
+  bool busy=false;
+  @override void dispose(){input.dispose();scroll.dispose();super.dispose();}
+  Future<void> send()async{
+    final text=input.text.trim();if(text.isEmpty||busy)return;
+    setState((){messages.add({'text':text,'mine':true});input.clear();busy=true;});
+    try{
+      final response=await supabase.functions.invoke('cubared-assistant',body:{'message':text,'history':history.take(8).toList()});
+      final data=response.data;if(data is! Map||data['answer']==null)throw Exception();
+      final answer=data['answer'].toString();history.add({'role':'user','text':text});history.add({'role':'model','text':answer});
+      if(mounted)setState(()=>messages.add({'text':answer,'mine':false}));
+    }catch(_){if(mounted)setState(()=>messages.add({'text':'No pude conectar ahora. Inténtalo de nuevo.','mine':false}));}
+    finally{if(mounted)setState(()=>busy=false);}
+  }
+  @override Widget build(BuildContext context){
+    final colors=Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar:AppBar(title:const CubaRedBrand(),actions:[IconButton(onPressed:()=>cubaThemeMode.value=cubaThemeMode.value==ThemeMode.dark?ThemeMode.light:ThemeMode.dark,icon:Icon(Theme.of(context).brightness==Brightness.dark?Icons.light_mode_outlined:Icons.dark_mode_outlined))]),
+      body:Column(children:[
+        Expanded(child:ListView(controller:scroll,padding:const EdgeInsets.fromLTRB(16,16,16,20),children:[
+          ...messages.map((m){final mine=m['mine']==true;return Align(alignment:mine?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:10),padding:const EdgeInsets.all(14),constraints:const BoxConstraints(maxWidth:320),decoration:BoxDecoration(color:mine?(Theme.of(context).brightness==Brightness.dark?const Color(0xFF263D58):const Color(0xFFEAF1F9)):colors.surfaceContainerHighest,borderRadius:BorderRadius.circular(15),border:Border.all(color:Theme.of(context).dividerColor.withOpacity(.35))),child:Text(m['text'].toString(),style:TextStyle(color:colors.onSurface,height:1.5))));}),
+          if(busy)Align(alignment:Alignment.centerLeft,child:Chip(label:Text('Escribiendo…',style:TextStyle(color:colors.onSurfaceVariant)))),
+        ])),
+        SafeArea(top:false,child:Padding(padding:const EdgeInsets.fromLTRB(12,8,12,12),child:Row(children:[
+          Expanded(child:TextField(controller:input,minLines:1,maxLines:4,onSubmitted:(_)=>send(),decoration:const InputDecoration(hintText:'Pregúntale a CubaRed…'))),
+          const SizedBox(width:8),IconButton.filled(onPressed:busy?null:send,icon:const Icon(Icons.send)),
+        ]))),
+      ]),
+    );
+  }
+}
 
-class _Heading extends StatelessWidget{const _Heading(this.title,this.subtitle);final String title,subtitle;@override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(fontSize:23,fontWeight:FontWeight.w800,color:cubaBlueDeep)),Text(subtitle,style:const TextStyle(fontSize:12,color:Color(0xFF748195)))]);}
+class _Heading extends StatelessWidget{const _Heading(this.title,this.subtitle);final String title,subtitle;@override Widget build(BuildContext context)=>Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:TextStyle(fontSize:23,fontWeight:FontWeight.w800,color:Theme.of(context).colorScheme.onSurface,letterSpacing:-.6)),Text(subtitle,style:TextStyle(fontSize:12,color:Theme.of(context).colorScheme.onSurfaceVariant))]);}
 class _Feature extends StatelessWidget{const _Feature(this.icon,this.title,this.description);final IconData icon;final String title,description;@override Widget build(BuildContext context)=>ListTile(leading:CircleAvatar(backgroundColor:const Color(0xFFEAF1F9),child:Icon(icon,color:cubaBlue)),title:Text(title,style:const TextStyle(fontWeight:FontWeight.w800,color:cubaBlueDeep)),subtitle:Text(description));}
 class _Empty extends StatelessWidget{const _Empty(this.icon,this.title,this.message,{this.action,this.onPressed});final IconData icon;final String title,message;final String? action;final VoidCallback? onPressed;@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.all(18),child:Column(children:[Icon(icon,size:30,color:cubaBlue),Text(title,style:const TextStyle(fontWeight:FontWeight.w800,color:cubaBlueDeep)),Text(message,textAlign:TextAlign.center,style:const TextStyle(color:Color(0xFF748195),fontSize:12)),if(action!=null&&onPressed!=null)TextButton(onPressed:onPressed,child:Text(action!))]));}
 class _Placeholder extends StatelessWidget{const _Placeholder();@override Widget build(BuildContext context)=>Container(color:cubaPaper,alignment:Alignment.center,child:const Icon(Icons.storefront,color:cubaBlue,size:38));}
