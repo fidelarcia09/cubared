@@ -514,7 +514,9 @@
       const cover = imageUrl(store.cover_image_path);
       return '<article class="public-store-card" style="' + esc(themeStyle(store)) + '" role="button" tabindex="0" data-open-store="' + esc(store.id) + '" aria-label="Ver tienda ' + esc(store.name) + '">' +
         '<img class="public-store-cover" src="' + esc(cover) + '" alt="" loading="lazy">' +
-        '<div class="public-store-body"><div class="public-store-title-row"><h2>' + esc(store.name) + '</h2>' + publicPlanBadge(store) + '</div>' +
+        '<div class="public-store-body">' +
+        (store.review_count ? '<div class="public-store-rating" aria-label="Valoración media ' + Number(store.review_average).toFixed(1) + ' de 5"><span>★</span> ' + Number(store.review_average).toFixed(1) + '</div>' : '<div class="public-store-rating is-empty">Sin reseñas</div>') +
+        '<div class="public-store-title-row"><h2>' + esc(store.name) + '</h2>' + publicPlanBadge(store) + '</div>' +
         '<div class="public-store-location">' + esc(locationText(store)) + '</div></div></article>';
     }).join("");
     grid.hidden = filtered.length === 0;
@@ -534,10 +536,25 @@
     selectedProvince = "";
     if (directoryStores.length) {
       const ids = directoryStores.map((store) => store.id);
-      const productResult = await supa.from("products").select("id,store_id,name,description,price_label,image_path,created_at").in("store_id",ids).order("created_at",{ascending:false});
+      const [productResult,reviewResult] = await Promise.all([
+        supa.from("products").select("id,store_id,name,description,price_label,image_path,created_at").in("store_id",ids).order("created_at",{ascending:false}),
+        supa.from("store_reviews").select("store_id,rating").in("store_id",ids)
+      ]);
       (productResult.data || []).forEach((product) => {
         if (!directoryProducts.has(product.store_id)) directoryProducts.set(product.store_id,[]);
         directoryProducts.get(product.store_id).push(product);
+      });
+      const ratings=new Map();
+      (reviewResult.data || []).forEach((review) => {
+        const current=ratings.get(review.store_id)||{sum:0,count:0};
+        current.sum+=Number(review.rating)||0;
+        current.count+=1;
+        ratings.set(review.store_id,current);
+      });
+      directoryStores.forEach((store) => {
+        const rating=ratings.get(store.id);
+        store.review_count=rating?.count||0;
+        store.review_average=rating?.count ? rating.sum/rating.count : 0;
       });
     }
     renderDirectoryResults();
