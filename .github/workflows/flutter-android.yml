@@ -1,0 +1,27 @@
+name: Flutter Android checks
+
+on:
+  push:
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/flutter-android.yml'
+  pull_request:
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/flutter-android.yml'
+
+jobs:
+  analyze-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
