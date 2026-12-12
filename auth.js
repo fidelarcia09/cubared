@@ -2,8 +2,7 @@
 "use strict";
 const URL="https://auocjrjxauoeyrbrmxhy.supabase.co";
 const KEY="sb_publishable_4erIFajLhkb8T0iRuNFhxw__o8h8jjQ";
-const fetchWithTimeout=(input,init={})=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);return fetch(input,{...init,signal:controller.signal}).finally(()=>clearTimeout(timer))};
-const supa=window.supabase?.createClient(URL,KEY,{global:{fetch:fetchWithTimeout}});
+const supa=window.supabase?.createClient(URL,KEY);
 const $=id=>document.getElementById(id);
 const ids=["login-form","signup-form","forgot-form","recovery-form"];
 const msg=$("message");let recovery=new URLSearchParams(location.search).get("mode")==="recovery";
@@ -33,6 +32,7 @@ if(error){notice(err(error),"error");return}
 if(data.session&&data.user)showAccount(data.user);
 else{notice("¡Registro creado! Revisa tu correo y pulsa el enlace de confirmación para activar tu cuenta. Comprueba también spam.","success");f.reset()}
 }catch(error){
+console.error("CubaRed signup error:",error);
 const timedOut=error?.name==="AbortError";
 notice(timedOut?"La conexión tardó más de 25 segundos. Comprueba tu conexión; antes de volver a intentarlo, verifica si la cuenta llegó a crearse.":"No se pudo completar el registro por un problema de conexión. Inténtalo de nuevo cuando tengas conexión estable.","error");
 }finally{formBusy(f,false)}
