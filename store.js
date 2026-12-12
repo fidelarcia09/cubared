@@ -81,10 +81,16 @@
     const result = await supa.from("products").select("id,store_id,name,description,price_label,image_path,created_at").eq("store_id",currentStore.id).order("created_at",{ascending:false});
     if (result.error) throw result.error;
     currentProducts = result.data || [];
-    $("product-count").textContent = currentProducts.length + " de 5 productos";
-    $("product-progress").style.width = Math.min(100,currentProducts.length / 5 * 100) + "%";
-    $("product-submit").disabled = currentProducts.length >= 5;
-    $("product-submit").textContent = currentProducts.length >= 5 ? "Límite del plan Gratis alcanzado" : "Añadir producto";
+    let productLimit=5,planLabel="Gratis";
+    const subscription=await supa.from("plan_subscriptions").select("plan_code,product_limit,expires_at").eq("user_id",currentUser.id).maybeSingle();
+    if(subscription.data && new Date(subscription.data.expires_at)>new Date()){
+      planLabel=({basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"})[subscription.data.plan_code]||"Gratis";
+      productLimit=subscription.data.product_limit || ({basico:20,pro:45,ultra:80,socio:5})[subscription.data.plan_code] || 5;
+    }
+    $("product-count").textContent = currentProducts.length + " de " + productLimit + " productos · Plan " + planLabel;
+    $("product-progress").style.width = Math.min(100,currentProducts.length / productLimit * 100) + "%";
+    $("product-submit").disabled = currentProducts.length >= productLimit;
+    $("product-submit").textContent = currentProducts.length >= productLimit ? "Límite de " + productLimit + " productos alcanzado" : "Añadir producto";
     renderProducts(currentProducts,"managed-products",true);
   }
   function renderOwnedStore() {
@@ -527,7 +533,7 @@
     } catch (error) {
       if (uploadedPath) await supa.storage.from(BUCKET).remove([uploadedPath]);
       const message = error && error.message ? error.message : "";
-      showMessage(message.indexOf("FREE_PRODUCT_LIMIT_REACHED") >= 0 ? "Alcanzaste el límite de 5 productos del plan Gratis." : "No se pudo guardar el producto: " + (message || "comprueba tu conexión"),"error");
+      showMessage(message.indexOf("FREE_PRODUCT_LIMIT_REACHED") >= 0 ? "Alcanzaste el límite de productos de tu plan. Actualiza tu plan para ampliar tu catálogo." : "No se pudo guardar el producto: " + (message || "comprueba tu conexión"),"error");
     } finally { busy(productForm,false); }
   });
 
