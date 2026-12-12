@@ -1688,12 +1688,36 @@ body[data-theme="dark"] .store-form-section-label small{color:#9aaabd}
  .account-view .account-card:has(.account-profile:not([hidden])){padding:20px}
 }
 
+
+/* Editor integral de tienda y selector de identidad visual por plan. */
+.store-full-edit-form{margin-top:22px;padding-top:22px;border-top:1px solid #edf1f5}
+.store-full-edit-form[hidden]{display:none!important}
+.store-full-edit-form .store-form-grid{gap:19px 22px}
+.store-full-edit-form .account-field input,.store-full-edit-form .account-field textarea,.store-full-edit-form .account-field select{
+ width:100%;min-width:0;min-height:48px;padding:12px 13px;border:1px solid #dfe6ee;border-radius:11px;background:#fbfcfe;color:#172333;font:inherit;font-size:13px
+}
+.store-full-edit-form .account-field textarea{min-height:105px;resize:vertical}
+.store-full-edit-form .account-field input:focus,.store-full-edit-form .account-field textarea:focus,.store-full-edit-form .account-field select:focus{outline:0;border-color:#4776ac;box-shadow:0 0 0 3px rgba(18,59,112,.09)}
+.store-custom-colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;padding:16px;border:1px solid #e4eaf1;border-radius:14px;background:#f8fafd}
+.store-custom-colors[hidden]{display:none!important}
+.store-custom-colors input[type=color]{height:48px;padding:5px;cursor:pointer}
+.store-edit-card .store-card-heading{align-items:center}
+.store-edit-card .store-card-heading>div{min-width:0}
+.store-edit-card .store-card-heading>.account-primary{width:auto;min-width:150px;flex:none;padding:0 16px}
+#store-edit-status{margin:14px 0 0}
+@media(max-width:760px){
+ .store-full-edit-form .store-form-grid{grid-template-columns:minmax(0,1fr)}
+ .store-custom-colors{grid-template-columns:1fr}
+ .store-edit-card .store-card-heading{align-items:flex-start;flex-direction:column}
+ .store-edit-card .store-card-heading>.account-primary{width:100%}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
   <script src="auth.js?v=account-session-password-fix-20261212-01" defer></script>
 <script src="assistant.js?v=hide-nav-fix-20261212-04" defer></script>
-  <script src="store.js?v=panel-business-polish-20261212-01" defer></script>
+  <script src="store.js?v=full-store-editor-themes-20261212-01" defer></script>
   <script src="plans.js?v=auth-callback-safe-20261212-02" defer></script>
 </head>
 <body>
@@ -2100,16 +2124,28 @@ body[data-theme="dark"] .store-form-section-label small{color:#9aaabd}
           <div class="store-overview-copy"><span class="store-plan-pill">PLAN GRATIS</span><h2 id="owned-store-name"></h2><p id="owned-store-description"></p><span class="store-overview-location" id="owned-store-location"></span></div>
         </section>
         <section class="store-card store-edit-card">
-          <div class="store-card-heading"><div><span class="store-step">PERSONALIZACIÓN</span><h2>Imagen de portada</h2><p>Actualiza la fotografía principal que representa tu negocio en CubaRed.</p></div><button class="account-primary" type="button" id="toggle-store-edit">Editar tienda <span>→</span></button></div>
-          <form id="store-cover-edit-form" class="store-cover-edit-form" hidden>
-            <label class="store-upload store-cover-edit-upload" for="store-cover-edit-file">
-              <span class="store-upload-icon" aria-hidden="true">↥</span>
-              <span class="store-upload-copy"><strong>Elegir nueva foto</strong><small id="store-cover-edit-filename">Selecciona una imagen para reemplazar la portada actual</small></span>
-              <span class="store-upload-limit">Máximo 5 MB</span>
-            </label>
-            <input class="store-file-input" id="store-cover-edit-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
-            <div class="store-cover-edit-actions"><small>JPG, PNG, WEBP o AVIF. La foto anterior se sustituye al guardar.</small><button class="account-primary" type="submit" id="store-cover-edit-submit">Guardar nueva foto <span>→</span></button></div>
-            <p class="store-cover-edit-status" id="store-cover-edit-status" role="status" aria-live="polite"></p>
+          <div class="store-card-heading"><div><span class="store-step">CENTRO DE PERSONALIZACIÓN</span><h2>Editar mi tienda</h2><p>Actualiza toda la información, el contacto, la ubicación, la portada y la identidad visual de tu negocio.</p></div><button class="account-primary" type="button" id="toggle-store-edit">Editar tienda <span>→</span></button></div>
+          <form id="store-edit-form" class="store-form store-full-edit-form" hidden>
+            <div class="store-form-grid">
+              <div class="store-form-section-label store-field-wide"><span>01</span><div><strong>Información del negocio</strong><small>Nombre y presentación pública.</small></div></div>
+              <div class="account-field store-field-wide"><label for="edit-store-name">Nombre de la tienda</label><input id="edit-store-name" type="text" maxlength="100" required></div>
+              <div class="account-field store-field-wide"><label for="edit-store-description">Descripción</label><textarea id="edit-store-description" maxlength="1200" rows="4" required></textarea></div>
+              <div class="store-form-section-label store-field-wide"><span>02</span><div><strong>Contacto y ubicación</strong><small>Datos que verán tus clientes.</small></div></div>
+              <div class="account-field"><label for="edit-store-email">Correo electrónico</label><input id="edit-store-email" type="email" maxlength="254" required></div>
+              <div class="account-field"><label for="edit-store-whatsapp">WhatsApp</label><input id="edit-store-whatsapp" type="tel" inputmode="tel" maxlength="24" required></div>
+              <div class="account-field"><label for="edit-store-province">Provincia</label><select id="edit-store-province" required><option value="">Selecciona tu provincia</option></select></div>
+              <div class="account-field"><label for="edit-store-municipality">Municipio</label><input id="edit-store-municipality" type="text" maxlength="100" required></div>
+              <div class="store-form-section-label store-field-wide"><span>03</span><div><strong>Colores y apariencia</strong><small>Elige una combinación disponible según tu plan.</small></div></div>
+              <div class="account-field store-field-wide"><label for="edit-store-theme">Combinación de colores</label><select id="edit-store-theme"></select><small id="edit-store-theme-note">Tu plan determina las combinaciones disponibles.</small></div>
+              <div class="store-custom-colors store-field-wide" id="edit-store-custom-colors" hidden>
+                <div class="account-field"><label for="edit-store-primary">Color principal</label><input id="edit-store-primary" type="color" value="#123B70"></div>
+                <div class="account-field"><label for="edit-store-accent">Color de acento</label><input id="edit-store-accent" type="color" value="#D62839"></div>
+              </div>
+              <div class="store-form-section-label store-field-wide"><span>04</span><div><strong>Foto de portada</strong><small>Si no eliges otra imagen, se conservará la actual.</small></div></div>
+              <div class="account-field store-field-wide"><label for="edit-store-cover">Nueva foto de portada (opcional)</label><label class="store-upload" for="edit-store-cover"><span class="store-upload-icon">↑</span><span><strong>Seleccionar nueva foto</strong><small id="edit-store-cover-filename">Se mantiene la portada actual</small></span><span class="store-upload-limit">Máximo 5 MB</span></label><input class="store-file-input" id="edit-store-cover" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></div>
+            </div>
+            <div class="store-form-footer"><p>Los cambios se reflejarán en tu tienda pública.</p><button class="account-primary store-submit" type="submit" id="store-edit-submit">Guardar todos los cambios <span>→</span></button></div>
+            <p class="store-cover-edit-status" id="store-edit-status" role="status" aria-live="polite"></p>
           </form>
         </section>
         <section class="store-card review-style-settings">
