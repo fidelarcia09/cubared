@@ -849,9 +849,100 @@ body[data-theme="dark"] .plans-card,.body[data-theme="dark"] .dashboard{box-shad
 body[data-theme="dark"] .store-window,body[data-theme="dark"] .dashboard{filter:brightness(.88)}
 body[data-theme="dark"] .main-nav .button{color:#fff}
 body[data-theme="dark"] .store-message{color:#e6edf6}
+
+/* Refinamiento del modo oscuro: superficies oscuras, textos claros y marca intacta */
+body[data-theme="dark"] .app-view-shell,
+body[data-theme="dark"] .account-view .account-card,
+body[data-theme="dark"] .account-card,
+body[data-theme="dark"] .account-panel,
+body[data-theme="dark"] .store-card,
+body[data-theme="dark"] .store-overview-card,
+body[data-theme="dark"] .public-store-card,
+body[data-theme="dark"] .store-detail-hero,
+body[data-theme="dark"] .store-detail-product,
+body[data-theme="dark"] .store-cart-panel,
+body[data-theme="dark"] .store-review-item,
+body[data-theme="dark"] .store-review-form,
+body[data-theme="dark"] .store-cart-item,
+body[data-theme="dark"] .store-cart-empty,
+body[data-theme="dark"] .admin-user-card,
+body[data-theme="dark"] .plan-contract-card,
+body[data-theme="dark"] .plans-card,
+body[data-theme="dark"] .subscription-card,
+body[data-theme="dark"] .directory-filter-card,
+body[data-theme="dark"] .store-directory-card,
+body[data-theme="dark"] .plan-chat-card,
+body[data-theme="dark"] .plan-request-item,
+body[data-theme="dark"] .managed-product,
+body[data-theme="dark"] .panel-preview,
+body[data-theme="dark"] .store-step,
+body[data-theme="dark"] .store-upload,
+body[data-theme="dark"] .store-products-empty,
+body[data-theme="dark"] .store-detail-empty,
+body[data-theme="dark"] .store-reviews-empty{
+  background-color:#142136!important;
+  border-color:#2b3d55!important;
+  color:#e6edf6;
+}
+body[data-theme="dark"] .store-detail-back,
+body[data-theme="dark"] .store-cart-toggle,
+body[data-theme="dark"] .store-cart-close,
+body[data-theme="dark"] .product-delete{
+  background:#1a2a40!important;border-color:#354a65!important;color:#e7eef8!important;
+}
+body[data-theme="dark"] .app-view h1,
+body[data-theme="dark"] .app-view h2,
+body[data-theme="dark"] .app-view h3,
+body[data-theme="dark"] .account-card h1,
+body[data-theme="dark"] .account-card h2,
+body[data-theme="dark"] .account-card h3,
+body[data-theme="dark"] .store-detail-info h2,
+body[data-theme="dark"] .store-detail-products-heading h3,
+body[data-theme="dark"] .store-detail-product-copy h4,
+body[data-theme="dark"] .store-cart-panel h3,
+body[data-theme="dark"] .admin-user-card h3,
+body[data-theme="dark"] .public-store-card h3{
+  color:#edf3fb;
+}
+body[data-theme="dark"] .app-view p,
+body[data-theme="dark"] .account-card p,
+body[data-theme="dark"] .store-detail-info>p,
+body[data-theme="dark"] .store-detail-product-copy p,
+body[data-theme="dark"] .store-detail-products-heading span,
+body[data-theme="dark"] .admin-user-card-head p,
+body[data-theme="dark"] .store-review-date,
+body[data-theme="dark"] .store-cart-note,
+body[data-theme="dark"] .store-cart-empty,
+body[data-theme="dark"] .store-directory-empty{
+  color:#aab9cc;
+}
+/* Los acentos de identidad CubaRed no se neutralizan en modo oscuro. */
+body[data-theme="dark"] .brand-red,
+body[data-theme="dark"] h1 span,
+body[data-theme="dark"] h2 span,
+body[data-theme="dark"] .store-detail-product-price,
+body[data-theme="dark"] .account-card a:not(.button),
+body[data-theme="dark"] .bottom-nav a[aria-current="page"] .bn-icon,
+body[data-theme="dark"] .store-review-stars,
+body[data-theme="dark"] .plan-number,
+body[data-theme="dark"] .eyebrow,
+body[data-theme="dark"] .store-plan-pill{
+  color:var(--red);
+}
+@media(max-width:760px){
+ body[data-theme="dark"] nav.bottom-nav{
+  background:rgba(12,20,33,.97)!important;
+  border-top-color:#2b3d55!important;
+  box-shadow:0 -8px 26px rgba(0,0,0,.28)!important;
+ }
+ body[data-theme="dark"] nav.bottom-nav a{color:#b8c5d6!important}
+ body[data-theme="dark"] nav.bottom-nav a[aria-current="page"]{color:#eaf1f9!important}
+ body[data-theme="dark"] nav.bottom-nav a[aria-current="page"] .bn-icon{color:#d62839!important}
+ body[data-theme="dark"] nav.bottom-nav a:focus-visible{outline-color:#d62839!important}
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=theme-toggle-20261212-01" defer></script>
+  <script src="app.js?v=theme-surfaces-20261212-02" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
   <script src="store.js?v=plan-colors-20261212-01" defer></script>
   <script src="plans.js?v=chat-alignment-20261212-01" defer></script>
