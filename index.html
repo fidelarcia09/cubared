@@ -740,6 +740,12 @@ html{scroll-padding-top:76px}
 @media(max-width:760px){.plans-workspace{width:calc(100% - 24px);padding-top:20px}.plan-chat-layout,.admin-layout{grid-template-columns:1fr}.plan-request-sidebar{padding:13px}.plan-request-list{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-chat-card,.chat-empty{min-height:390px}.chat-messages{height:280px}.chat-head{padding:14px}.chat-compose{padding:10px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stats div{padding:11px}.admin-stats strong{font-size:20px}.admin-open-requests{padding:14px}.admin-open-icon{width:40px;height:40px}}
 @media(max-width:420px){.plan-request-list{grid-template-columns:1fr}.chat-message{max-width:90%}.chat-compose button{padding:0 12px}}
 
+/* Corrección definitiva: cinco columnas cuando Admin está visible */
+@media(max-width:760px){
+  nav.bottom-nav:has(#nav-admin:not([hidden])){
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  }
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=plans-admin-20261212-01" defer></script>
