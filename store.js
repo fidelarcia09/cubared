@@ -582,6 +582,77 @@
     await loadOwnedProducts(); await loadDirectory(); showMessage("Producto eliminado.","success");
   });
 
+  const editStoreButton = $("toggle-store-edit");
+  const coverEditForm = $("store-cover-edit-form");
+  const coverEditFile = $("store-cover-edit-file");
+  const coverEditStatus = $("store-cover-edit-status");
+
+  editStoreButton?.addEventListener("click",() => {
+    if (!coverEditForm) return;
+    coverEditForm.hidden = !coverEditForm.hidden;
+    editStoreButton.innerHTML = coverEditForm.hidden ? 'Editar tienda <span>→</span>' : 'Cerrar edición <span>×</span>';
+    if (!coverEditForm.hidden) coverEditForm.scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+
+  coverEditFile?.addEventListener("change",(event) => {
+    const file = event.target.files[0];
+    $("store-cover-edit-filename").textContent = file ? file.name : "Selecciona una imagen para reemplazar la portada actual";
+    if (coverEditStatus) { coverEditStatus.textContent = ""; coverEditStatus.className = "store-cover-edit-status"; }
+  });
+
+  coverEditForm?.addEventListener("submit",async (event) => {
+    event.preventDefault();
+    if (!currentUser || !currentStore) return setPanelMode("login");
+    const file = coverEditFile.files[0];
+    try { validateImage(file,true); }
+    catch (error) {
+      if (coverEditStatus) { coverEditStatus.textContent = error.message; coverEditStatus.className = "store-cover-edit-status is-error"; }
+      return;
+    }
+    const oldPath = currentStore.cover_image_path;
+    const newPath = currentUser.id + "/" + currentStore.id + "/cover-" + crypto.randomUUID() + "." + extensionFor(file);
+    const button = $("store-cover-edit-submit");
+    button.disabled = true;
+    button.textContent = "Actualizando foto…";
+    if (coverEditStatus) { coverEditStatus.textContent = ""; coverEditStatus.className = "store-cover-edit-status"; }
+    try {
+      await uploadImage(file,newPath);
+      const updated = await supa.from("stores")
+        .update({cover_image_path:newPath})
+        .eq("id",currentStore.id)
+        .eq("owner_id",currentUser.id)
+        .select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,created_at")
+        .maybeSingle();
+      if (updated.error) throw updated.error;
+      if (!updated.data) throw new Error("No se pudo confirmar el cambio de portada. Comprueba los permisos de tu tienda.");
+      currentStore = updated.data;
+      renderOwnedStore();
+      const directoryStore = directoryStores.find((item) => item.id === currentStore.id);
+      if (directoryStore) directoryStore.cover_image_path = newPath;
+      if (oldPath && oldPath !== newPath) {
+        const removed = await supa.storage.from(BUCKET).remove([oldPath]);
+        if (removed.error) console.warn("La portada anterior no pudo limpiarse del almacenamiento.",removed.error);
+      }
+      await loadDirectory();
+      coverEditForm.reset();
+      $("store-cover-edit-filename").textContent = "Selecciona una imagen para reemplazar la portada actual";
+      if (coverEditStatus) {
+        coverEditStatus.textContent = "¡Foto de la tienda actualizada correctamente!";
+        coverEditStatus.className = "store-cover-edit-status is-success";
+      }
+      showMessage("La foto de portada de tu tienda se actualizó correctamente.","success");
+    } catch (error) {
+      await supa.storage.from(BUCKET).remove([newPath]);
+      if (coverEditStatus) {
+        coverEditStatus.textContent = error.message || "No se pudo actualizar la foto. Inténtalo de nuevo.";
+        coverEditStatus.className = "store-cover-edit-status is-error";
+      }
+    } finally {
+      button.disabled = false;
+      button.innerHTML = 'Guardar nueva foto <span>→</span>';
+    }
+  });
+
   $("store-cover-file")?.addEventListener("change",(event) => {
     const file = event.target.files[0]; $("store-cover-filename").textContent = file ? file.name : "Ninguna imagen seleccionada";
   });
