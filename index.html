@@ -746,6 +746,27 @@ html{scroll-padding-top:76px}
     grid-template-columns:repeat(5,minmax(0,1fr))!important;
   }
 }
+
+.admin-open-users{margin-top:12px}
+.admin-users-toolbar{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+.admin-users-search{flex:1;display:flex;align-items:center;gap:10px;min-width:0;padding:0 14px;border:1px solid #dce6f1;border-radius:13px;background:#fff;color:#718095}
+.admin-users-search>span{font-size:23px;line-height:1}
+.admin-users-search input{width:100%;min-width:0;height:46px;border:0;outline:0;background:transparent;color:#173b62;font:inherit;font-size:12px}
+.admin-users-total{display:grid;gap:2px;white-space:nowrap;text-align:right}
+.admin-users-total strong{color:#123b70;font-size:23px}
+.admin-users-total span{color:#718095;font-size:10px}
+.admin-users-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.admin-user-card{min-width:0;padding:16px;border:1px solid #e1e9f1;border-radius:15px;background:#fff;box-shadow:0 8px 22px rgba(18,59,112,.04)}
+.admin-user-card-head{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.admin-user-avatar{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:13px;background:#eaf1f9;color:#123b70;font-size:15px;font-weight:850}
+.admin-user-card h3{margin:0;color:#15395f;font-size:14px;overflow-wrap:anywhere}
+.admin-user-card-head p{margin:3px 0 0;color:#758396;font-size:10px;overflow-wrap:anywhere}
+.admin-user-meta{display:grid;gap:7px;padding-top:10px;border-top:1px solid #edf1f5}
+.admin-user-meta div{display:flex;justify-content:space-between;gap:10px;font-size:10px}
+.admin-user-meta span{color:#8190a1}
+.admin-user-meta strong{color:#39536f;text-align:right;font-weight:750;overflow-wrap:anywhere}
+@media(max-width:760px){.admin-users-toolbar{align-items:stretch;flex-direction:column}.admin-users-total{display:flex;align-items:baseline;gap:7px;text-align:left}.admin-users-list{grid-template-columns:1fr}}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=plans-admin-20261212-01" defer></script>
@@ -1031,6 +1052,7 @@ html{scroll-padding-top:76px}
         <div class="workspace-heading"><span class="eyebrow">CUBARED · CONTROL INTERNO</span><h1>Administración</h1><p>Gestiona solicitudes de planes y conversa con cada negocio.</p></div>
         <div class="admin-stats"><div><span>Solicitudes</span><strong id="admin-total">—</strong></div><div><span>Pendientes</span><strong id="admin-pending">—</strong></div><div><span>En gestión</span><strong id="admin-active">—</strong></div><div><span>Completadas</span><strong id="admin-completed">—</strong></div></div>
         <button class="admin-open-requests" type="button" data-admin-open-requests><span class="admin-open-icon" aria-hidden="true">▤</span><span><strong>Ver solicitudes de planes</strong><small>Revisa cada usuario, responde sus mensajes y conserva el historial.</small></span><span class="admin-open-arrow" aria-hidden="true">→</span></button>
+        <button class="admin-open-requests admin-open-users" type="button" data-admin-open-users><span class="admin-open-icon" aria-hidden="true">♙</span><span><strong>Usuarios</strong><small>Consulta las cuentas registradas, sus datos de contacto y sus tiendas.</small></span><span class="admin-open-arrow" aria-hidden="true">→</span></button>
       </div>
       <div id="admin-requests-view" hidden>
         <button class="workspace-back" type="button" data-admin-back>← Volver a administración</button>
@@ -1048,6 +1070,15 @@ html{scroll-padding-top:76px}
         </div>
       </div>
     </div>
+    <section id="admin-users-view" class="admin-users-view" hidden>
+      <button class="workspace-back" type="button" data-admin-back>← Volver a administración</button>
+      <div class="workspace-heading"><span class="eyebrow">CUBARED · COMUNIDAD</span><h1>Usuarios</h1><p>Consulta las cuentas registradas y la actividad de sus tiendas.</p></div>
+      <div class="admin-users-toolbar">
+        <label class="admin-users-search"><span aria-hidden="true">⌕</span><input id="admin-user-search" type="search" placeholder="Buscar por nombre, correo o teléfono…" autocomplete="off"></label>
+        <div class="admin-users-total"><strong id="admin-users-count">—</strong><span>usuarios registrados</span></div>
+      </div>
+      <div id="admin-users-list" class="admin-users-list" aria-live="polite"><p class="workspace-muted">Carga de usuarios pendiente…</p></div>
+    </section>
   </section>
   <nav class="bottom-nav" aria-label="Navegación inferior">
     <a href="#inicio" data-view-target="home" aria-current="page"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
