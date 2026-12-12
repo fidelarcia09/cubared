@@ -684,10 +684,10 @@
   if (!supa) { setPanelMode("login"); showMessage("No se pudo cargar el servicio de tiendas. Comprueba tu conexión.","error"); return; }
   populateProvinces();
   loadDirectory();
-  supa.auth.getSession().then((result) => loadPanel(result.data.session)).catch(() => { setPanelMode("error"); showMessage("No se pudo comprobar tu sesión. Recarga e inténtalo de nuevo.","error"); });
+  withTimeout(supa.auth.getSession(),12000).then((result) => loadPanel(result.data.session)).catch(() => { setPanelMode("error"); showMessage("No se pudo comprobar tu sesión. Recarga e inténtalo de nuevo.","error"); });
   supa.auth.onAuthStateChange((event,session) => { if(event==="TOKEN_REFRESHED")return; setTimeout(() => { loadPanel(session).catch(() => { setPanelMode("error"); }); },0); });
   const refreshPanelOnEntry = () => {
-    supa.auth.getSession().then((result) => loadPanel(result.data.session)).catch(() => { setPanelMode("error"); showMessage("No se pudo actualizar el panel. Comprueba tu conexión.","error"); });
+    withTimeout(supa.auth.getSession(),12000).then((result) => loadPanel(result.data.session)).catch(() => { setPanelMode("error"); showMessage("No se pudo actualizar el panel. Comprueba tu conexión.","error"); });
   };
   document.addEventListener("cubared:navigate", (event) => {
     if (event.detail?.view === "panel") refreshPanelOnEntry();
