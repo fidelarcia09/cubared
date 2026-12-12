@@ -1,64 +1,68 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'cuba_config.dart';
 import 'features.dart';
 
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(
-    url: supabaseUrl,
-    anonKey: supabasePublishableKey,
-  );
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabasePublishableKey);
+  final preferences = await SharedPreferences.getInstance();
+  cubaThemeMode.value = preferences.getString('cubared-theme') == 'dark' ? ThemeMode.dark : ThemeMode.light;
   runApp(const CubaRedApp());
 }
 
 class CubaRedApp extends StatelessWidget {
   const CubaRedApp({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'CubaRed',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: Colors.white,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: cubaBlue,
-          primary: cubaBlue,
-          secondary: cubaRed,
-          surface: Colors.white,
-        ),
-        fontFamily: 'Roboto',
-        appBarTheme: const AppBarTheme(
-          backgroundColor: Colors.white,
-          foregroundColor: cubaBlueDeep,
-          elevation: 0,
-          centerTitle: false,
-          surfaceTintColor: Colors.transparent,
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: cubaPaper,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
-            borderSide: const BorderSide(color: Color(0xFFE5EAF0)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(13),
-            borderSide: const BorderSide(color: cubaBlue, width: 1.4),
-          ),
-        ),
+  ThemeData _theme(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final scheme = ColorScheme.fromSeed(
+      seedColor: cubaBlue,
+      brightness: brightness,
+      primary: dark ? const Color(0xFF8BB8EA) : cubaBlue,
+      secondary: cubaRed,
+      surface: dark ? const Color(0xFF111D2D) : Colors.white,
+    );
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: dark ? const Color(0xFF0B1523) : Colors.white,
+      fontFamily: 'Roboto',
+      appBarTheme: AppBarTheme(
+        backgroundColor: scheme.surface,
+        foregroundColor: dark ? const Color(0xFFEAF1F9) : cubaBlueDeep,
+        elevation: 0,
+        centerTitle: false,
+        surfaceTintColor: Colors.transparent,
       ),
-      home: const AppShell(),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: dark ? const Color(0xFF1A2A3E) : cubaPaper,
+        hintStyle: TextStyle(color: dark ? const Color(0xFF9BAEC4) : const Color(0xFF8794A5)),
+        labelStyle: TextStyle(color: dark ? const Color(0xFFB9C9DA) : const Color(0xFF637184)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: BorderSide(color: dark ? const Color(0xFF31445D) : const Color(0xFFE5EAF0))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: cubaBlue, width: 1.4)),
+      ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeMode>(
+    valueListenable: cubaThemeMode,
+    builder: (context, mode, _) => MaterialApp(
+      title: 'CubaRed',
+      debugShowCheckedModeBanner: false,
+      theme: _theme(Brightness.light),
+      darkTheme: _theme(Brightness.dark),
+      themeMode: mode,
+      home: const AppShell(),
+    ),
+  );
 }
 
 class AppShell extends StatefulWidget {
@@ -92,6 +96,13 @@ class _AppShellState extends State<AppShell> {
     });
   }
 
+  Future<void> _toggleTheme() async {
+    final next = cubaThemeMode.value == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    cubaThemeMode.value = next;
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setString('cubared-theme', next == ThemeMode.dark ? 'dark' : 'light');
+  }
+
   void goTo(int index) => setState(() => selectedIndex = index);
 
   @override
@@ -121,6 +132,7 @@ class _AppShellState extends State<AppShell> {
     ];
 
     return Scaffold(
+      extendBody: true,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(66),
         child: AppBar(
@@ -128,19 +140,26 @@ class _AppShellState extends State<AppShell> {
           titleSpacing: 18,
           title: const CubaRedBrand(),
           actions: [
+            ValueListenableBuilder<ThemeMode>(
+              valueListenable: cubaThemeMode,
+              builder: (context, mode, _) => IconButton(
+                tooltip: mode == ThemeMode.dark ? 'Cambiar a tema claro' : 'Cambiar a tema oscuro',
+                onPressed: _toggleTheme,
+                icon: Icon(mode == ThemeMode.dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.only(right: 16),
+              padding: const EdgeInsets.only(right: 14),
               child: PopupMenuButton<int>(
                 tooltip: 'Abrir menú',
                 onSelected: (value) => goTo(value < 0 ? 0 : value),
                 offset: const Offset(0, 48),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 icon: Container(
-                  width: 42,
-                  height: 42,
+                  width: 42, height: 42,
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: const Color(0xFFE5EAF0)),
+                    color: Theme.of(context).colorScheme.surface,
+                    border: Border.all(color: Theme.of(context).dividerColor.withOpacity(.45)),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: const Icon(Icons.menu_rounded, color: cubaBlue, size: 22),
@@ -151,85 +170,97 @@ class _AppShellState extends State<AppShell> {
                   const PopupMenuItem(value: -1, child: _MenuItem(icon: Icons.workspace_premium_outlined, label: 'Planes y referencias')),
                   PopupMenuItem(value: panelIndex, child: const _MenuItem(icon: Icons.dashboard_outlined, label: 'Panel')),
                   PopupMenuItem(value: accountIndex, child: const _MenuItem(icon: Icons.person_outline_rounded, label: 'Mi cuenta')),
-                  if (isAdmin)
-                    const PopupMenuItem(value: 2, child: _MenuItem(icon: Icons.admin_panel_settings_outlined, label: 'Administración')),
+                  if (isAdmin) const PopupMenuItem(value: 2, child: _MenuItem(icon: Icons.admin_panel_settings_outlined, label: 'Administración')),
                 ],
               ),
             ),
           ],
-          backgroundColor: Colors.white,
-          foregroundColor: cubaBlueDeep,
-          elevation: 0,
-          surfaceTintColor: Colors.transparent,
-          shape: const Border(bottom: BorderSide(color: Color(0xFFE5EAF0), width: 0.7)),
         ),
       ),
-      body: IndexedStack(index: selectedIndex, children: pages),
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 480),
-              child: Container(
-                padding: const EdgeInsets.all(7),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border.all(color: const Color(0x262D5680)),
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: const [
-                    BoxShadow(color: Color(0x21123B70), blurRadius: 28, offset: Offset(0, 9)),
-                    BoxShadow(color: Colors.white, blurRadius: 0, offset: Offset(0, 1)),
-                  ],
-                ),
-                child: Row(
-                  children: destinations.map((item) {
-                    final active = selectedIndex == item.index;
-                    return Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                        child: Material(
-                          color: active ? const Color(0xFFEAF1F9) : Colors.transparent,
-                          borderRadius: BorderRadius.circular(15),
-                          child: InkWell(
-                            onTap: () => goTo(item.index),
-                            borderRadius: BorderRadius.circular(15),
-                            child: SizedBox(
-                              height: 54,
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    active ? item.selectedIcon : item.icon,
-                                    size: 22,
-                                    color: active ? cubaRed : const Color(0xFF748195),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    item.label,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 9.5,
-                                      height: 1.1,
-                                      fontWeight: active ? FontWeight.w800 : FontWeight.w700,
-                                      color: active ? cubaBlue : const Color(0xFF748195),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: 104 + MediaQuery.of(context).padding.bottom),
+              child: IndexedStack(index: selectedIndex, children: pages),
+            ),
+          ),
+          Positioned(
+            left: 14, right: 14, bottom: 0,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    child: Container(
+                      padding: const EdgeInsets.all(7),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).colorScheme.surface,
+                        border: Border.all(color: Theme.of(context).dividerColor.withOpacity(.55)),
+                        borderRadius: BorderRadius.circular(22),
+                        boxShadow: [BoxShadow(color: cubaBlue.withOpacity(.14), blurRadius: 28, offset: const Offset(0, 9))],
+                      ),
+                      child: Row(
+                        children: destinations.map((item) {
+                          final active = selectedIndex == item.index;
+                          final dark = Theme.of(context).brightness == Brightness.dark;
+                          return Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 2),
+                              child: Material(
+                                color: active ? (dark ? const Color(0xFF263D58) : const Color(0xFFEAF1F9)) : Colors.transparent,
+                                borderRadius: BorderRadius.circular(15),
+                                child: InkWell(
+                                  onTap: () => goTo(item.index),
+                                  borderRadius: BorderRadius.circular(15),
+                                  child: SizedBox(
+                                    height: 54,
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(active ? item.selectedIcon : item.icon, size: 22, color: active ? cubaRed : const Color(0xFF8999AD)),
+                                        const SizedBox(height: 3),
+                                        Text(item.label, maxLines: 1, overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(fontSize: 9.5, height: 1.1, fontWeight: active ? FontWeight.w800 : FontWeight.w700,
+                                            color: active ? (dark ? const Color(0xFFEAF1F9) : cubaBlue) : const Color(0xFF8999AD))),
+                                      ],
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
                             ),
-                          ),
-                        ),
+                          );
+                        }).toList(),
                       ),
-                    );
-                  }).toList(),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
+          Positioned(
+            right: 18,
+            bottom: 104 + MediaQuery.of(context).padding.bottom,
+            child: FloatingActionButton.small(
+              heroTag: 'cubared-assistant-shortcut',
+              tooltip: 'Asistente de CubaRed',
+              backgroundColor: cubaBlue,
+              foregroundColor: Colors.white,
+              onPressed: () {
+                if (supabase.auth.currentUser == null) {
+                  goTo(accountIndex);
+                  ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Inicia sesión para utilizar el asistente.')));
+                } else {
+                  Navigator.push(context, MaterialPageRoute(builder: (_) => const CubaRedAssistantScreen()));
+                }
+              },
+              child: const Icon(Icons.auto_awesome_rounded, size: 20),
+            ),
+          ),
+        ],
       ),
     );
   }
