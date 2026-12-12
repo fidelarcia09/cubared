@@ -94,7 +94,7 @@
 
 .bottom-nav{display:none}.bottom-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:760px){body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}.bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5eaf0;box-shadow:0 -8px 26px rgba(18,59,112,.08);backdrop-filter:blur(16px)}.bottom-nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 1px;color:#748195;font-size:10px;font-weight:700;line-height:1.2}.bottom-nav .bn-icon{height:23px;display:grid;place-items:center;color:#718093}.bottom-nav a[aria-current=page]{color:#123b70}.bottom-nav a[aria-current=page] .bn-icon{color:#d62839}}
-body[data-view="stores"] main>*:not(#ver-tiendas){display:none!important}body[data-view="stores"] #ver-tiendas{display:block!important;min-height:calc(100vh - 150px)}
+body[data-view="stores"] main>*:not(#ver-tiendas){display:none!important}body[data-view="stores"] #ver-tiendas{display:block!important;min-height:calc(100vh - 150px)}body:not([data-view="stores"]) #ver-tiendas{display:none!important}
 body[data-view="panel"] main,body[data-view="account"] main{display:none}
 .app-view{min-height:calc(100vh - 150px);padding:clamp(52px,8vw,100px) 24px}.app-view[hidden]{display:none!important}
 .app-view-shell{width:min(850px,100%);margin:auto;background:#fff;border:1px solid #e5eaf0;border-radius:20px;padding:clamp(28px,6vw,58px);box-shadow:0 20px 55px rgba(18,59,112,.07)}
