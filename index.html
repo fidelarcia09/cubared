@@ -792,7 +792,7 @@ html{scroll-padding-top:76px}
 .plan-contract-submit:disabled{opacity:.6;cursor:wait}
 .request-review-label{display:block;margin-top:8px;color:#123b70;font-size:11px;font-weight:800}
 @media(max-width:560px){.plan-contract-card{padding:21px;border-radius:18px}.plan-contract-card h2{font-size:25px}}
-</style>
+.customer-subscription-status{margin:0 0 18px;padding:14px 16px;border:1px solid #dce8e1;background:#f2f8f4;border-radius:13px;color:#276044;font-size:12px;font-weight:700}.customer-subscription-status small{display:block;margin-top:4px;color:#688477;font-weight:500}</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=plans-admin-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
@@ -1069,6 +1069,7 @@ html{scroll-padding-top:76px}
     <div class="plans-workspace">
       <button class="workspace-back" type="button" data-return-home>← Volver al inicio</button>
       <div class="workspace-heading"><span class="eyebrow">CUBARED · ATENCIÓN</span><h1>Tu solicitud</h1><p>Habla directamente con el equipo de CubaRed sobre tu plan.</p></div>
+      <div id="customer-subscription-status" class="customer-subscription-status" hidden></div>
       <div class="plan-chat-layout">
         <aside class="plan-request-sidebar"><div class="workspace-section-title">Mis solicitudes</div><div id="my-plan-requests" class="plan-request-list"><p class="workspace-muted">Cargando solicitudes…</p></div></aside>
         <section class="plan-chat-card">
