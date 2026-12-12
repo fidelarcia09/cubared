@@ -89,11 +89,24 @@
         };
       }
     }
+    const planClasses = {Gratis:"plan-free",Básico:"plan-basic",Pro:"plan-pro",Ultra:"plan-ultra",Socio:"plan-partner"};
+    const planClass = planClasses[currentPlan.label] || "plan-free";
     document.querySelectorAll(".store-plan-pill").forEach((pill) => {
       pill.textContent = "PLAN " + currentPlan.label.toLocaleUpperCase("es");
+      pill.classList.remove("plan-free","plan-basic","plan-pro","plan-ultra","plan-partner");
+      pill.classList.add(planClass);
     });
     const planLabel = $("current-plan-label");
-    if (planLabel) planLabel.textContent = "Plan " + currentPlan.label;
+    if (planLabel) {
+      planLabel.textContent = "Plan " + currentPlan.label;
+      planLabel.classList.remove("plan-free","plan-basic","plan-pro","plan-ultra","plan-partner");
+      planLabel.classList.add(planClass);
+    }
+    const progress = $("product-progress");
+    if (progress && progress.parentElement) {
+      progress.parentElement.classList.remove("plan-free","plan-basic","plan-pro","plan-ultra","plan-partner");
+      progress.parentElement.classList.add(planClass);
+    }
     return currentPlan;
   }
   async function loadOwnedProducts() {
