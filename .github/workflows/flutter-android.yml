@@ -10,6 +10,9 @@ on:
       - 'android-app/**'
       - '.github/workflows/flutter-android.yml'
 
+permissions:
+  contents: write
+
 jobs:
   analyze-test-build:
     runs-on: ubuntu-latest
@@ -37,6 +40,15 @@ jobs:
           path.write_text(content)
           PY
       - run: flutter pub get
+      - name: Commit Android platform files and dependency lock
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android pubspec.lock
+          if ! git diff --cached --quiet; then
+            git commit -m "Add generated CubaRed Android project and Flutter lockfile"
+            git push
+          fi
       - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - name: Build debug APK
