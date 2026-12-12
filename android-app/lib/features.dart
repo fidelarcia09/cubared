@@ -49,18 +49,62 @@ class _StoresHubScreenState extends State<StoresHubScreen>{
   });
 }
 
-class _StoreCard extends StatelessWidget{
-  const _StoreCard({required this.store,required this.onTap});final Map<String,dynamic> store;final VoidCallback onTap;
-  @override Widget build(BuildContext context){final url=publicImageUrl(store['cover_image_path']?.toString());return Card(elevation:0,margin:const EdgeInsets.only(bottom:12),clipBehavior:Clip.antiAlias,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:const BorderSide(color:Color(0xFFE5EAF0))),child:InkWell(onTap:onTap,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-    AspectRatio(aspectRatio:16/8,child:url.isEmpty?const _Placeholder():Image.network(url,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const _Placeholder())),
-    Padding(padding:const EdgeInsets.all(14),child:Row(children:[
-      Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Text(store['name']?.toString()??'Tienda',style:const TextStyle(fontWeight:FontWeight.w800,fontSize:17,color:cubaBlueDeep)),
-        Text([store['municipality'],store['province']].whereType<String>().join(', '),style:const TextStyle(fontSize:12,color:Color(0xFF788597))),
-        if((store['description']??'').toString().isNotEmpty)Text(store['description'].toString(),maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(fontSize:12,color:Color(0xFF637184))),
-      ])),const Icon(Icons.arrow_forward_ios,size:15,color:cubaBlue),
-    ])),
-  ])));}
+class _StoreCard extends StatelessWidget {
+  const _StoreCard({required this.store, required this.onTap});
+  final Map<String, dynamic> store;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = publicImageUrl(store['cover_image_path']?.toString());
+    final location = [store['municipality'], store['province']]
+        .whereType<String>()
+        .where((value) => value.isNotEmpty)
+        .join(', ');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFE5EAF0)),
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(15),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(11),
+              child: SizedBox(
+                width: 76,
+                height: 76,
+                child: image.isEmpty
+                    ? const _Placeholder()
+                    : Image.network(image, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const _Placeholder()),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(store['name']?.toString() ?? 'Tienda', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: cubaBlueDeep)),
+                if (location.isNotEmpty) Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(location, style: const TextStyle(fontSize: 11, color: Color(0xFF788597))),
+                ),
+                if ((store['description'] ?? '').toString().isNotEmpty) Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: Text(store['description'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Color(0xFF637184))),
+                ),
+              ]),
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.chevron_right_rounded, color: cubaBlue),
+          ]),
+        ),
+      ),
+    );
+  }
 }
 
 class StoreDetailsSheet extends StatefulWidget{const StoreDetailsSheet({required this.store,super.key});final Map<String,dynamic> store;@override State<StoreDetailsSheet> createState()=>_StoreDetailsSheetState();}
