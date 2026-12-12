@@ -108,40 +108,85 @@
     catch (error) { showMessage("La tienda cargó, pero no se pudieron consultar los productos.","error"); }
   }
 
+  let directoryStores = [];
+  let directoryProducts = new Map();
+
+  function showStoreDetail(storeId) {
+    const store = directoryStores.find((item) => item.id === storeId);
+    if (!store) return;
+    const detail = $("store-detail"), grid = $("store-directory-grid"), empty = $("store-directory-empty");
+    const products = directoryProducts.get(storeId) || [];
+    const cover = imageUrl(store.cover_image_path);
+    const digits = String(store.whatsapp || "").replace(/\\D/g,"");
+    const wa = digits ? "https://wa.me/" + digits + "?text=" + encodeURIComponent("Hola, vi tu tienda en CubaRed.") : "";
+    detail.innerHTML = '<button class="store-detail-back" type="button" id="store-detail-back">← Volver a las tiendas</button>' +
+      '<article class="store-detail-hero">' +
+      '<img class="store-detail-cover" src="' + esc(cover) + '" alt="Foto de ' + esc(store.name) + '">' +
+      '<div class="store-detail-info"><div class="public-store-location">' + esc(locationText(store)) + '</div>' +
+      '<h2>' + esc(store.name) + '</h2><p>' + esc(store.description) + '</p>' +
+      '<div class="store-detail-actions">' + (wa ? '<a class="store-contact store-contact-primary" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">Contactar por WhatsApp ↗</a>' : '') +
+      '<a class="store-contact" href="mailto:' + esc(store.email) + '">Enviar correo</a></div></div></article>' +
+      '<div class="store-detail-products-heading"><h3>Productos</h3><span>' + products.length + (products.length === 1 ? ' producto' : ' productos') + '</span></div>' +
+      (products.length ? '<div class="store-detail-products">' + products.map((product) => {
+        const photo = imageUrl(product.image_path);
+        return '<article class="store-detail-product">' +
+          (photo ? '<img class="store-detail-product-image" src="' + esc(photo) + '" alt="' + esc(product.name) + '" loading="lazy">' : '<div class="store-detail-product-placeholder">CR</div>') +
+          '<div class="store-detail-product-copy"><h4>' + esc(product.name) + '</h4>' +
+          (product.description ? '<p>' + esc(product.description) + '</p>' : '') +
+          '<span class="store-detail-product-price">' + esc(product.price_label || "Consultar") + '</span></div></article>';
+      }).join("") + '</div>' : '<div class="store-detail-empty">Esta tienda todavía no ha añadido productos.</div>');
+    grid.hidden = true;
+    empty.hidden = true;
+    detail.hidden = false;
+    detail.scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  function showStoreDirectory() {
+    $("store-detail").hidden = true;
+    $("store-directory-grid").hidden = false;
+    $("store-directory-empty").hidden = directoryStores.length > 0;
+    $("store-directory-grid").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
   async function loadDirectory() {
     const grid = $("store-directory-grid"), empty = $("store-directory-empty");
     if (!grid || !empty || !supa) return;
     const result = await supa.from("stores").select("id,name,description,email,whatsapp,province,municipality,cover_image_path,created_at").eq("is_published",true).order("created_at",{ascending:false});
     if (result.error) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "No se pudieron cargar las tiendas. Inténtalo de nuevo."; return; }
-    const stores = result.data || [];
-    if (!stores.length) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "Todavía no hay tiendas publicadas."; return; }
-    const ids = stores.map((store) => store.id);
-    const productResult = await supa.from("products").select("id,store_id,name,description,price_label,image_path").in("store_id",ids).order("created_at",{ascending:false});
-    const grouped = new Map();
+    directoryStores = result.data || [];
+    directoryProducts = new Map();
+    if (!directoryStores.length) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "Todavía no hay tiendas publicadas."; return; }
+    const ids = directoryStores.map((store) => store.id);
+    const productResult = await supa.from("products").select("id,store_id,name,description,price_label,image_path,created_at").in("store_id",ids).order("created_at",{ascending:false});
     (productResult.data || []).forEach((product) => {
-      if (!grouped.has(product.store_id)) grouped.set(product.store_id,[]);
-      grouped.get(product.store_id).push(product);
+      if (!directoryProducts.has(product.store_id)) directoryProducts.set(product.store_id,[]);
+      directoryProducts.get(product.store_id).push(product);
     });
-    grid.innerHTML = stores.map((store) => {
+    grid.innerHTML = directoryStores.map((store) => {
       const cover = imageUrl(store.cover_image_path);
-      const digits = String(store.whatsapp || "").replace(/\D/g,"");
-      const wa = digits ? "https://wa.me/" + digits + "?text=" + encodeURIComponent("Hola, vi tu tienda en CubaRed.") : "";
-      const products = (grouped.get(store.id) || []).map((product) => {
-        const photo = imageUrl(product.image_path);
-        return '<article class="public-product">' +
-          (photo ? '<img src="' + esc(photo) + '" alt="' + esc(product.name) + '" loading="lazy">' : '<div class="public-product-placeholder">CR</div>') +
-          '<div><strong>' + esc(product.name) + '</strong><span>' + esc(product.price_label || "Consultar") + '</span></div></article>';
-      }).join("");
-      return '<article class="public-store-card">' +
-        '<img class="public-store-cover" src="' + esc(cover) + '" alt="Portada de ' + esc(store.name) + '" loading="lazy">' +
+      return '<article class="public-store-card" role="button" tabindex="0" data-open-store="' + esc(store.id) + '" aria-label="Ver tienda ' + esc(store.name) + '">' +
+        '<img class="public-store-cover" src="' + esc(cover) + '" alt="" loading="lazy">' +
         '<div class="public-store-body"><div class="public-store-location">' + esc(locationText(store)) + '</div>' +
-        '<h2>' + esc(store.name) + '</h2><p>' + esc(store.description) + '</p>' +
-        (products ? '<div class="public-store-products">' + products + '</div>' : '') +
-        '<div class="public-store-actions">' + (wa ? '<a class="store-contact store-contact-primary" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>' : '') +
-        '<a class="store-contact" href="mailto:' + esc(store.email) + '">Correo</a></div></div></article>';
+        '<h2>' + esc(store.name) + '</h2></div></article>';
     }).join("");
     empty.hidden = true;
+    grid.hidden = false;
+    $("store-detail").hidden = true;
   }
+
+  $("store-directory-grid")?.addEventListener("click",(event) => {
+    const card = event.target.closest("[data-open-store]");
+    if (card) showStoreDetail(card.dataset.openStore);
+  });
+  $("store-directory-grid")?.addEventListener("keydown",(event) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const card = event.target.closest("[data-open-store]");
+    if (!card) return;
+    event.preventDefault(); showStoreDetail(card.dataset.openStore);
+  });
+  $("store-detail")?.addEventListener("click",(event) => {
+    if (event.target.closest("#store-detail-back")) showStoreDirectory();
+  });
 
   const createForm = $("store-create-form");
   if (createForm) createForm.addEventListener("submit", async (event) => {
