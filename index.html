@@ -228,6 +228,37 @@ body{max-width:100%;overflow-x:clip}
  .account-panel-heading{margin-bottom:17px}
 }
 
+
+/* Ancho de Mi cuenta alineado con el contenedor principal de Inicio. */
+.account-view{padding-inline:24px}
+.account-view .account-layout,
+.account-layout.is-authenticated{width:min(1160px,100%);max-width:1160px;margin-inline:auto}
+.account-view .account-card{width:100%}
+@media(max-width:760px){
+ .account-view{padding-inline:18px}
+ .account-view .account-layout,
+ .account-layout.is-authenticated{width:100%;max-width:none}
+}
+
+/* Barra inferior fija y estable en todas las vistas móviles. */
+@media(max-width:760px){
+ body{padding-bottom:calc(112px + env(safe-area-inset-bottom))!important}
+ body nav.bottom-nav,
+ body[data-view] nav.bottom-nav{
+   display:grid!important;
+   position:fixed!important;
+   inset:auto 14px calc(12px + env(safe-area-inset-bottom)) 14px!important;
+   width:auto!important;
+   max-width:480px!important;
+   margin-inline:auto!important;
+   z-index:2147483000!important;
+   transform:none!important;
+   -webkit-transform:none!important;
+   will-change:auto!important;
+   contain:layout paint!important;
+ }
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
