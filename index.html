@@ -522,6 +522,42 @@ body{max-width:100%;overflow-x:clip}
 .store-reviews-empty{padding:20px;border:1px dashed #dce5ef;border-radius:13px;text-align:center;color:#7c8998;font-size:13px}
 @media(max-width:560px){.review-style-options{grid-template-columns:1fr}.review-style-option{display:grid;grid-template-columns:86px 1fr;align-items:center;column-gap:10px}.review-style-option input{grid-column:1/-1}.review-style-preview{grid-row:2/4;height:56px}.review-style-preview i{height:34px}.store-review-form-grid{grid-template-columns:1fr}.store-review-field-wide{grid-column:auto}.store-reviews-heading{align-items:start;flex-direction:column}}
 
+
+/* Directorio de tiendas: total, búsqueda y provincias */
+.store-directory-heading{margin-bottom:25px}
+.directory-title-row{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.directory-title-row h2{font-size:clamp(32px,4vw,42px);letter-spacing:-1.4px;color:#0d2d55;margin:0}
+.directory-total{min-width:34px;height:30px;padding:0 9px;border-radius:9px;background:#eaf1f9;color:#123b70;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.store-directory-search{height:50px;max-width:560px;display:flex;align-items:center;gap:11px;padding:0 15px;background:#fff;border:1px solid #dfe6ef;border-radius:13px;box-shadow:0 5px 16px rgba(18,59,112,.045);color:#718093}
+.store-directory-search>span{font-size:25px;line-height:1;color:#123b70}
+.store-directory-search input{width:100%;min-width:0;height:100%;border:0;outline:0;background:transparent;color:#172333;font:inherit;font-size:13px}
+.store-directory-search:focus-within{border-color:#6f91b8;box-shadow:0 0 0 3px rgba(18,59,112,.09)}
+.store-province-list{display:flex;gap:8px;overflow-x:auto;padding:16px 1px 5px;scrollbar-width:thin;scrollbar-color:#cbd6e3 transparent}
+.store-province-filter{flex:0 0 auto;min-height:36px;padding:0 14px;border:1px solid #dfe6ef;border-radius:20px;background:#fff;color:#536276;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,color .18s}
+.store-province-filter:hover{border-color:#9eb2ca;color:#123b70}
+.store-province-filter[aria-pressed=true]{background:#123b70;border-color:#123b70;color:#fff}
+.store-directory-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.public-store-card{display:flex;align-items:center;gap:13px;min-width:0;padding:10px;border-radius:14px;cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+.public-store-card:hover{border-color:#c5d4e5;box-shadow:0 12px 28px rgba(17,48,83,.10);transform:translateY(-1px)}
+.public-store-cover{width:76px;height:76px;flex:0 0 76px;border-radius:10px}
+.public-store-body{min-width:0;padding:2px 4px}
+.public-store-body h2{font-size:14px;line-height:1.35;margin:0 0 5px;overflow-wrap:anywhere}
+.public-store-body>p{display:none}
+.public-store-location{font-size:10px;line-height:1.4}
+@media(max-width:760px){
+ .store-directory-heading{margin-bottom:20px}
+ .directory-title-row{margin-bottom:14px}
+ .directory-title-row h2{font-size:31px}
+ .store-directory-search{height:47px;max-width:none}
+ .store-province-list{gap:7px;padding-top:13px;padding-bottom:6px;margin-right:-2px}
+ .store-province-filter{min-height:34px;padding:0 12px;font-size:10px}
+ .store-directory-grid{grid-template-columns:1fr;gap:10px}
+ .public-store-card{padding:9px;gap:12px}
+ .public-store-cover{width:68px;height:68px;flex-basis:68px}
+ .public-store-body h2{font-size:13px}
+}
+@media(min-width:761px) and (max-width:1050px){.store-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
@@ -591,7 +627,11 @@ body{max-width:100%;overflow-x:clip}
 
     <section class="directory-section" id="ver-tiendas" aria-labelledby="store-directory-title">
       <div class="directory-inner">
-        <div class="store-directory-heading"><div><div class="eyebrow"><span class="eyebrow-dot"></span> COMERCIO CUBANO</div><h2 id="store-directory-title">Tiendas de <span>CubaRed.</span></h2><p>Descubre negocios locales y contacta directamente con sus propietarios.</p></div></div>
+        <div class="store-directory-heading">
+          <div class="directory-title-row"><h2 id="store-directory-title">Tiendas</h2><span class="directory-total" id="store-directory-total">0</span></div>
+          <label class="store-directory-search"><span aria-hidden="true">⌕</span><input id="store-directory-search" type="search" placeholder="Buscar tienda, provincia o municipio…" autocomplete="off" aria-label="Buscar tiendas"></label>
+          <nav class="store-province-list" id="store-province-list" aria-label="Filtrar tiendas por provincia"></nav>
+        </div>
         <div id="store-directory-empty" class="store-directory-empty">Cargando tiendas…</div>
         <div id="store-directory-grid" class="store-directory-grid"></div>
         <section id="store-detail" class="store-detail" hidden aria-live="polite"></section>
