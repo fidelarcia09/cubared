@@ -825,6 +825,13 @@
     let newPath=null;
     const oldPath=currentStore.cover_image_path;
     try{
+      // Asegura que el cliente tenga un JWT vigente antes de escribir en stores.
+      const refreshed=await supa.auth.refreshSession();
+      if(refreshed.error)throw new Error("Tu sesión no pudo renovarse. Cierra sesión y vuelve a entrar.");
+      const activeSession=refreshed.data?.session;
+      if(!activeSession?.user||activeSession.user.id!==currentUser.id)
+        throw new Error("Tu sesión no está autenticada para guardar estos cambios. Vuelve a iniciar sesión.");
+      currentUser=activeSession.user;
       if(file){
         newPath=currentUser.id+"/"+currentStore.id+"/cover-"+crypto.randomUUID()+"."+extensionFor(file);
         await uploadImage(file,newPath);
