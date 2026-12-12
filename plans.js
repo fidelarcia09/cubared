@@ -4,7 +4,7 @@
   const $=id=>document.getElementById(id);
   if(!supa)return;
   const planNames={basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
-  const statusNames={pending:"Pendiente",in_progress:"En gestión",approved:"Aprobada",rejected:"No aprobada",closed:"Cerrada"};
+  const statusNames={pending:"Pendiente",in_progress:"En gestión",approved:"Aprobada",rejected:"No aprobada",closed:"Cerrada",completed:"Completado"};
   let user=null,isAdmin=false,myRequests=[],adminRequests=[],customerActive=null,adminActive=null,polling=null,roleRefreshPromise=null;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>new Date(v).toLocaleString("es",{dateStyle:"short",timeStyle:"short"});
@@ -56,6 +56,8 @@
     const rows=await getMessages(request.id);if(rows!==null){$("customer-chat-messages").innerHTML=messagesMarkup(rows,request);$("customer-chat-messages").scrollTop=$("customer-chat-messages").scrollHeight;}
     renderMyRequests();
   }
+  function showAdminHome(){const home=$("admin-home"),view=$("admin-requests-view");if(home)home.hidden=false;if(view)view.hidden=true;}
+  function showAdminRequests(){const home=$("admin-home"),view=$("admin-requests-view");if(home)home.hidden=true;if(view)view.hidden=false;}
   async function loadAdminRequests(){
     const {data,error}=await supa.from("plan_requests").select("id,user_id,plan_code,status,customer_name,customer_email,created_at,updated_at").order("created_at",{ascending:false});
     if(error){$("admin-request-list").innerHTML='<p class="workspace-muted">No se pudieron cargar las solicitudes.</p>';return;}
@@ -63,6 +65,7 @@
     $("admin-total").textContent=adminRequests.length;
     $("admin-pending").textContent=adminRequests.filter(r=>r.status==="pending").length;
     $("admin-active").textContent=adminRequests.filter(r=>r.status==="in_progress").length;
+    $("admin-completed").textContent=adminRequests.filter(r=>r.status==="completed").length;
     renderAdminRequests();
     if(adminActive&&!adminRequests.some(r=>r.id===adminActive))adminActive=null;
     if(!adminActive&&adminRequests.length)adminActive=adminRequests[0].id;
@@ -92,6 +95,8 @@
   document.addEventListener("click",async e=>{
     const plan=e.target.closest("[data-plan-request]");if(plan){await createRequest(plan.dataset.planRequest);return;}
     const customer=e.target.closest("[data-customer-request]");if(customer){customerActive=customer.dataset.customerRequest;await renderCustomerChat();return;}
+    if(e.target.closest("[data-admin-open-requests]")&&isAdmin){showAdminRequests();await loadAdminRequests();return;}
+    if(e.target.closest("[data-admin-back]")&&isAdmin){showAdminHome();return;}
     const admin=e.target.closest("[data-admin-request]");if(admin&&isAdmin){adminActive=admin.dataset.adminRequest;await renderAdminChat();return;}
     if(e.target.closest("[data-return-home]"))go("home");
   });
@@ -106,7 +111,7 @@
   document.addEventListener("cubared:navigate",async e=>{
     const view=e.detail?.view;
     if(view==="plan-chat"){if(!user){go("account");return;}await loadMyRequests();}
-    if(view==="admin"){if(!isAdmin){go("home");return;}await loadAdminRequests();}
+    if(view==="admin"){if(!isAdmin){go("home");return;}showAdminHome();await loadAdminRequests();}
   });
   supa.auth.onAuthStateChange((_event,session)=>{identify(session).catch(()=>{});});
   supa.auth.getSession().then(({data})=>identify(data.session)).catch(()=>{});
