@@ -2,7 +2,7 @@
 "use strict";
 const SUPABASE_URL="https://auocjrjxauoeyrbrmxhy.supabase.co";
 const KEY="sb_publishable_4erIFajLhkb8T0iRuNFhxw__o8h8jjQ";
-const supa=window.supabase?.createClient(SUPABASE_URL,KEY);
+const supa=window.cubaRedSupabase || window.supabase?.createClient(SUPABASE_URL,KEY);
 const $=id=>document.getElementById(id);
 const ids=["login-form","signup-form","forgot-form","recovery-form"];
 const msg=$("message");let activeUser=null;let recovery=new URLSearchParams(location.search).get("mode")==="recovery";
@@ -47,7 +47,18 @@ function resetPasswordVisibility(root){root.querySelectorAll("[data-password-tog
 document.addEventListener("click",e=>{const button=e.target.closest("[data-password-toggle]");if(!button)return;const input=$(button.dataset.passwordToggle);if(!input)return;const visible=input.type==="password";input.type=visible?"text":"password";button.classList.toggle("is-visible",visible);button.setAttribute("aria-pressed",String(visible));if(!button.dataset.showLabel){button.dataset.showLabel=button.getAttribute("aria-label")||"Mostrar contraseña";button.dataset.hideLabel=button.dataset.showLabel.replace("Mostrar","Ocultar")}button.setAttribute("aria-label",visible?button.dataset.hideLabel:button.dataset.showLabel)});
 $("change-password-form").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,current=$("current-password").value,next=$("new-account-password").value,repeat=$("repeat-account-password").value;const el=$("password-message");el.textContent="";el.className="msg";if(!activeUser?.email)return passwordNotice("No se pudo identificar tu cuenta. Cierra sesión y vuelve a entrar.","error");if(!current)return passwordNotice("Escribe tu contraseña actual.","error");if(next.length<8)return passwordNotice("La nueva contraseña debe tener al menos 8 caracteres.","error");if(next!==repeat)return passwordNotice("Las dos contraseñas nuevas no coinciden.","error");if(next===current)return passwordNotice("La nueva contraseña debe ser diferente de la actual.","error");formBusy(f,true,"Actualizando…");try{const{error:verifyError}=await supa.auth.signInWithPassword({email:activeUser.email,password:current});if(verifyError){passwordNotice("La contraseña actual no es correcta. Revísala e inténtalo de nuevo.","error");return}const{data,error:updateError}=await supa.auth.updateUser({password:next});if(updateError){passwordNotice(err(updateError),"error");return}if(data?.user)activeUser=data.user;f.reset();resetPasswordVisibility(f);passwordNotice("Tu contraseña se actualizó correctamente.","success")}catch(error){passwordNotice(err(error),"error")}finally{formBusy(f,false)}});
 
-supa.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){recovery=true;showForms();showForm("recovery-form");return}if(session?.user&&!recovery)showAccount(session.user);if(!session&&!recovery)showForms()});
+let authEventVersion=0;
+supa.auth.onAuthStateChange((event,session)=>{authEventVersion++;if(event==="PASSWORD_RECOVERY"){recovery=true;showForms();showForm("recovery-form");return}if(session?.user&&!recovery)showAccount(session.user);if(!session&&!recovery)showForms()});
 if(new URLSearchParams(location.search).get("verified")==="1")notice("¡Correo confirmado! Tu cuenta de CubaRed ya está activada. Puedes iniciar sesión.","success");
-if(recovery)showForm("recovery-form");else tab("login-form");
+if(recovery){showForm("recovery-form")}else{
+  $("forms").hidden=true;
+  $("account").hidden=true;
+  const initialVersion=authEventVersion;
+  supa.auth.getSession().then(({data,error})=>{
+    if(initialVersion!==authEventVersion)return;
+    if(error){showForms();return}
+    if(data?.session?.user)showAccount(data.session.user);
+    else showForms();
+  }).catch(()=>{if(initialVersion===authEventVersion)showForms()});
+}
 })();
