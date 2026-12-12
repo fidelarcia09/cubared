@@ -984,9 +984,65 @@ body[data-theme="dark"] #cr-assistant-status{color:#aab9cc}
  .cr-assistant-message{max-width:92%;font-size:14px}
 }
 body.cr-assistant-open nav.bottom-nav,body.cr-assistant-open[data-view] nav.bottom-nav{display:none!important;visibility:hidden!important;pointer-events:none!important;opacity:0!important}
+
+/* Referencias públicas de CubaRed */
+.platform-reviews-section{padding:88px 24px 96px;background:#fff}
+.platform-reviews-shell{width:min(1060px,100%);margin:auto}
+.platform-reviews-heading{display:flex;align-items:end;justify-content:space-between;gap:28px;margin-bottom:32px}
+.platform-reviews-kicker{display:block;color:var(--red);font-size:10px;font-weight:800;letter-spacing:.14em;margin-bottom:12px}
+.platform-reviews-heading h2{font-size:clamp(32px,4vw,44px);line-height:1.1;letter-spacing:-.045em;color:var(--blue-deep);margin:0 0 10px}
+.platform-reviews-heading h2 span{color:var(--red)}
+.platform-reviews-heading p{color:#718093;font-size:13px;margin:0;max-width:520px}
+.platform-reviews-frequency{flex:0 0 auto;padding:12px 16px;border:1px solid #e5eaf0;border-radius:12px;background:#f7f9fc;display:grid;gap:2px}
+.platform-reviews-frequency strong{font-size:13px;color:var(--blue)}
+.platform-reviews-frequency span{font-size:10px;color:#758294}
+.platform-reviews-layout{display:grid;grid-template-columns:.82fr 1.18fr;gap:22px;align-items:start}
+.platform-review-form,.platform-review-signin{background:#f7f9fc;border:1px solid #e5eaf0;border-radius:16px;padding:23px}
+.platform-review-form-head{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.platform-review-icon,.platform-review-signin-mark{width:38px;height:38px;flex:0 0 auto;border-radius:11px;display:grid;place-items:center;background:#fff0f1;color:var(--red);font-size:20px}
+.platform-review-form h3,.platform-review-signin h3{font-size:16px;color:var(--blue-deep);margin:0 0 3px}
+.platform-review-form-head p,.platform-review-signin p{font-size:11px;line-height:1.6;color:#718093;margin:0}
+.platform-rating-field{border:0;padding:0;margin:0 0 18px}
+.platform-rating-field legend,.platform-review-label{display:block;font-size:11px;font-weight:700;color:#43546a;margin-bottom:8px}
+.platform-rating-options{display:flex;flex-direction:row-reverse;justify-content:flex-end;gap:4px}
+.platform-rating-options input{position:absolute;opacity:0;pointer-events:none}
+.platform-rating-options label{font-size:27px;line-height:1.2;color:#cbd3de;cursor:pointer;transition:color .15s}
+.platform-rating-options label:hover,.platform-rating-options label:hover~label,.platform-rating-options input:checked~label{color:#e6a62f}
+.platform-rating-options input:focus-visible+label{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+#platform-review-comment{width:100%;min-height:108px;resize:vertical;border:1px solid #dce3eb;border-radius:10px;background:#fff;padding:12px;color:#243449;font:inherit;font-size:12px;outline:none}
+#platform-review-comment:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(18,59,112,.1)}
+.platform-review-form-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.platform-review-form-bottom small{font-size:9px;color:#8793a2}
+.platform-review-feedback{min-height:17px;margin:8px 0 0;font-size:11px;color:var(--blue)}
+.platform-review-feedback.is-error{color:var(--red)}
+.platform-review-feedback.is-success{color:#28764d}
+.platform-review-signin{text-align:center;padding:30px 22px}
+.platform-review-signin-mark{margin:0 auto 13px;font-size:18px}
+.platform-review-signin p{max-width:260px;margin:0 auto 17px}
+.platform-reviews-feed-wrap{min-width:0}
+.platform-reviews-feed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.platform-reviews-feed-head h3{font-size:15px;color:var(--blue-deep);margin:0}
+.platform-reviews-feed-head span{font-size:10px;color:#8793a2}
+.platform-reviews-feed{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.platform-review-item{min-width:0;border:1px solid #e6ebf1;border-radius:13px;padding:16px;background:#fff;box-shadow:0 8px 22px rgba(17,48,83,.035)}
+.platform-review-item-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.platform-review-author{font-size:11px;font-weight:800;color:var(--blue-deep);overflow-wrap:anywhere}
+.platform-review-date{font-size:9px;color:#98a3b0;white-space:nowrap}
+.platform-review-stars{color:#e6a62f;letter-spacing:1px;font-size:12px;margin-bottom:8px}
+.platform-review-item p{font-size:11px;line-height:1.7;color:#657487;margin:0;overflow-wrap:anywhere}
+.platform-reviews-loading,.platform-reviews-empty{grid-column:1/-1;margin:0;padding:20px;border:1px dashed #dce3eb;border-radius:12px;text-align:center;color:#8793a2;font-size:12px}
+body[data-theme="dark"] .platform-reviews-section{background:#0d1726}
+body[data-theme="dark"] .platform-reviews-heading h2,body[data-theme="dark"] .platform-review-form h3,body[data-theme="dark"] .platform-review-signin h3,body[data-theme="dark"] .platform-reviews-feed-head h3,body[data-theme="dark"] .platform-review-author{color:#edf3fb}
+body[data-theme="dark"] .platform-reviews-heading p,body[data-theme="dark"] .platform-review-form-head p,body[data-theme="dark"] .platform-review-signin p,body[data-theme="dark"] .platform-review-item p{color:#b7c4d5}
+body[data-theme="dark"] .platform-reviews-frequency,body[data-theme="dark"] .platform-review-form,body[data-theme="dark"] .platform-review-signin,body[data-theme="dark"] .platform-review-item{background:#142136;border-color:#2b3d55}
+body[data-theme="dark"] .platform-reviews-frequency strong,body[data-theme="dark"] .platform-rating-field legend,body[data-theme="dark"] .platform-review-label{color:#e5edf7}
+body[data-theme="dark"] #platform-review-comment{background:#0d1726;border-color:#344761;color:#edf3fb}
+body[data-theme="dark"] .platform-reviews-loading,body[data-theme="dark"] .platform-reviews-empty{border-color:#344761;color:#b7c4d5}
+@media(max-width:760px){.platform-reviews-section{padding:68px 18px 76px}.platform-reviews-heading{display:block}.platform-reviews-frequency{display:inline-grid;margin-top:17px}.platform-reviews-layout{grid-template-columns:1fr;gap:20px}.platform-reviews-feed{grid-template-columns:1fr}.platform-review-form,.platform-review-signin{padding:19px}}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=theme-nav-selection-20261212-01" defer></script>
+  <script src="app.js?v=platform-reviews-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
 <script src="assistant.js?v=hide-nav-fix-20261212-04" defer></script>
   <script src="store.js?v=plan-colors-20261212-01" defer></script>
@@ -1136,6 +1192,53 @@ body.cr-assistant-open nav.bottom-nav,body.cr-assistant-open[data-view] nav.bott
             </ul>
             <button class="plan-action plan-action-partner" type="button" data-plan-request="socio">Ser Socio <span aria-hidden="true">↗</span></button>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="platform-reviews-section" id="referencias" aria-labelledby="platform-reviews-title">
+      <div class="platform-reviews-shell">
+        <div class="platform-reviews-heading">
+          <div>
+            <span class="platform-reviews-kicker">COMUNIDAD CUBARED</span>
+            <h2 id="platform-reviews-title">Referencias de <span>CubaRed</span></h2>
+            <p>Experiencias y opiniones de personas que forman parte de nuestra comunidad.</p>
+          </div>
+          <div class="platform-reviews-frequency"><strong>1 reseña</strong><span>cada 7 días por cuenta</span></div>
+        </div>
+        <div class="platform-reviews-layout">
+          <form class="platform-review-form" id="platform-review-form" hidden>
+            <div class="platform-review-form-head">
+              <span class="platform-review-icon" aria-hidden="true">★</span>
+              <div><h3>Comparte tu experiencia</h3><p>Tu opinión ayuda a que CubaRed siga creciendo.</p></div>
+            </div>
+            <fieldset class="platform-rating-field">
+              <legend>¿Cómo valorarías CubaRed?</legend>
+              <div class="platform-rating-options" role="radiogroup" aria-label="Valoración de CubaRed">
+                <input type="radio" name="platform-rating" id="platform-rating-5" value="5" checked><label for="platform-rating-5" aria-label="5 estrellas">★</label>
+                <input type="radio" name="platform-rating" id="platform-rating-4" value="4"><label for="platform-rating-4" aria-label="4 estrellas">★</label>
+                <input type="radio" name="platform-rating" id="platform-rating-3" value="3"><label for="platform-rating-3" aria-label="3 estrellas">★</label>
+                <input type="radio" name="platform-rating" id="platform-rating-2" value="2"><label for="platform-rating-2" aria-label="2 estrellas">★</label>
+                <input type="radio" name="platform-rating" id="platform-rating-1" value="1"><label for="platform-rating-1" aria-label="1 estrella">★</label>
+              </div>
+            </fieldset>
+            <label class="platform-review-label" for="platform-review-comment">Tu reseña</label>
+            <textarea id="platform-review-comment" name="comment" rows="4" minlength="10" maxlength="500" placeholder="Cuéntanos qué te ha parecido CubaRed..." required></textarea>
+            <div class="platform-review-form-bottom"><small>Entre 10 y 500 caracteres.</small><button class="button button-small" type="submit" id="platform-review-submit">Publicar reseña <span aria-hidden="true">→</span></button></div>
+            <p class="platform-review-feedback" id="platform-review-feedback" role="status" aria-live="polite"></p>
+          </form>
+          <div class="platform-review-signin" id="platform-review-signin" hidden>
+            <span class="platform-review-signin-mark" aria-hidden="true">✦</span>
+            <h3>Tu experiencia también cuenta</h3>
+            <p>Inicia sesión para compartir una reseña. Cada cuenta puede publicar una nueva cada 7 días.</p>
+            <a class="button button-small" href="#mi-cuenta" data-view-target="account">Iniciar sesión <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="platform-reviews-feed-wrap">
+            <div class="platform-reviews-feed-head"><h3>Opiniones recientes</h3><span id="platform-reviews-count">Cargando…</span></div>
+            <div class="platform-reviews-feed" id="platform-reviews-feed" aria-live="polite">
+              <p class="platform-reviews-loading">Cargando opiniones de la comunidad…</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
