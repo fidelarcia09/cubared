@@ -34,7 +34,8 @@ if (year) year.textContent = new Date().getFullYear();
 (() => {
   const SUPABASE_URL = "https://auocjrjxauoeyrbrmxhy.supabase.co";
   const KEY = "sb_publishable_4erIFajLhkb8T0iRuNFhxw__o8h8jjQ";
-  const client = window.supabase?.createClient(SUPABASE_URL, KEY);
+  window.cubaRedSupabase = window.cubaRedSupabase || window.supabase?.createClient(SUPABASE_URL, KEY);
+  const client = window.cubaRedSupabase;
   if (!client) return;
   const login = document.querySelector("#nav-login");
   const account = document.querySelector("#nav-account");
