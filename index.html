@@ -619,6 +619,28 @@ html{scroll-padding-top:76px}
  .trust-inner{min-height:50px}
 }
 
+
+/* Identidad visual individual para los cinco planes de CubaRed. */
+.subscription-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.subscription-card{--plan-accent:#64748b;--plan-tint:#f1f5f9;--plan-border:#dce3eb;border:1px solid var(--plan-border);border-top:4px solid var(--plan-accent);background:linear-gradient(155deg,#fff 0%,var(--plan-tint) 180%);box-shadow:0 12px 32px rgba(20,53,87,.065)}
+.subscription-card:hover{border-color:var(--plan-accent);box-shadow:0 18px 38px rgba(20,53,87,.11)}
+.subscription-card .plan-number{background:var(--plan-tint);color:var(--plan-accent)}
+.subscription-card .plan-audience{background:var(--plan-tint);color:var(--plan-accent)}
+.subscription-card h3{color:var(--blue-deep)}
+.subscription-card .plan-price{border-color:var(--plan-border)}
+.subscription-card .plan-price span{color:var(--plan-accent)}
+.subscription-card .plan-features li span{background:var(--plan-tint);color:var(--plan-accent)}
+.subscription-card .plan-action-light{background:var(--plan-tint);color:var(--plan-accent)}
+.subscription-card .plan-action-light:hover{filter:brightness(.96)}
+.plan-free{--plan-accent:#64748b;--plan-tint:#f1f5f9;--plan-border:#dce3eb}
+.plan-basic{--plan-accent:#2684ff;--plan-tint:#edf5ff;--plan-border:#d4e6ff}
+.plan-pro{--plan-accent:#109b78;--plan-tint:#eaf8f3;--plan-border:#cceee1}
+.plan-ultra{--plan-accent:#8056d9;--plan-tint:#f3efff;--plan-border:#e2d8ff}
+.plan-partner{--plan-accent:#b88622;--plan-tint:#fff8e8;--plan-border:#f0dfb5;background:linear-gradient(155deg,#fff 0%,#fff9eb 100%);box-shadow:0 16px 38px rgba(151,111,28,.12)}
+.plan-partner .plan-action-partner{background:#b88622;color:#fff;box-shadow:0 8px 18px rgba(184,134,34,.2)}
+.plan-partner .plan-action-partner:hover{background:#9e7118;transform:translateY(-2px)}
+@media(max-width:1050px){.subscription-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.subscription-grid{grid-template-columns:1fr}.subscription-card{padding:23px 21px}.plan-description{min-height:0}}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
@@ -721,7 +743,7 @@ html{scroll-padding-top:76px}
             <div class="plan-feature-title">Incluye</div>
             <ul class="plan-features">
               <li><span>✓</span> Una tienda por cuenta</li>
-              <li><span>✓</span> Hasta 10 productos publicados</li>
+              <li><span>✓</span> Hasta 5 productos publicados</li>
               <li><span>✓</span> Página adaptable a móviles</li>
               <li><span>✓</span> Contacto directo por WhatsApp</li>
               <li><span>✓</span> Espacio para reseñas de clientes</li>
@@ -729,54 +751,67 @@ html{scroll-padding-top:76px}
             <a class="plan-action plan-action-light" href="#mi-cuenta" data-view-target="account">Empezar gratis <span aria-hidden="true">→</span></a>
           </article>
 
-          <article class="subscription-card plan-essential">
-            <div class="plan-card-top"><span class="plan-number">01</span><span class="plan-audience">Para una presencia profesional</span></div>
-            <h3>Profesional</h3>
-            <p class="plan-description">Más espacio para tu catálogo y mejores opciones para personalizar la apariencia de tu tienda.</p>
+          <article class="subscription-card plan-basic">
+            <div class="plan-card-top"><span class="plan-number">01</span><span class="plan-audience">El siguiente paso</span></div>
+            <h3>Básico</h3>
+            <p class="plan-description">Más posibilidades para presentar tu negocio y hacer crecer tu catálogo.</p>
             <div class="plan-price"><strong>Precio</strong><span>Próximamente</span></div>
-            <div class="plan-feature-title">Pensado para incluir</div>
+            <div class="plan-feature-title">Detalles del plan</div>
             <ul class="plan-features">
-              <li><span>✓</span> Todo lo del plan Gratis</li>
-              <li><span>✓</span> Más de 10 productos</li>
-              <li><span>✓</span> Más opciones de diseño y personalización</li>
-              <li><span>✓</span> Más herramientas para tu negocio</li>
+              <li><span>✓</span> Todo lo incluido en Gratis</li>
+              <li><span>✓</span> Mayor capacidad para tu catálogo</li>
+              <li><span>✓</span> Opciones adicionales para tu tienda</li>
+              <li><span>✓</span> Más detalles por anunciar</li>
             </ul>
-            <a class="plan-action plan-action-light" href="#mi-cuenta" data-view-target="account">Me interesa este plan <span aria-hidden="true">→</span></a>
+            <a class="plan-action plan-action-light" href="#contacto">Me interesa <span aria-hidden="true">→</span></a>
           </article>
 
-          <article class="subscription-card plan-growth">
-            <div class="plan-card-top"><span class="plan-number">02</span><span class="plan-audience">Para negocios en expansión</span></div>
-            <h3>Negocio</h3>
-            <p class="plan-description">Más capacidad y herramientas para organizar un catálogo y una operación comercial en expansión.</p>
+          <article class="subscription-card plan-pro">
+            <div class="plan-card-top"><span class="plan-number">02</span><span class="plan-audience">Para crecer</span></div>
+            <h3>Pro</h3>
+            <p class="plan-description">Herramientas y personalización ampliadas para negocios que siguen creciendo.</p>
             <div class="plan-price"><strong>Precio</strong><span>Próximamente</span></div>
-            <div class="plan-feature-title">Pensado para incluir</div>
+            <div class="plan-feature-title">Detalles del plan</div>
             <ul class="plan-features">
-              <li><span>✓</span> Todo lo del plan Profesional</li>
-              <li><span>✓</span> Capacidad ampliada de productos</li>
-              <li><span>✓</span> Opciones adicionales de personalización</li>
-              <li><span>✓</span> Herramientas avanzadas de gestión</li>
+              <li><span>✓</span> Todo lo incluido en Básico</li>
+              <li><span>✓</span> Más capacidad y opciones</li>
+              <li><span>✓</span> Herramientas adicionales de gestión</li>
+              <li><span>✓</span> Detalles por anunciar</li>
             </ul>
-            <a class="plan-action plan-action-dark" href="#mi-cuenta" data-view-target="account">Me interesa este plan <span aria-hidden="true">→</span></a>
-            <span class="plan-glow" aria-hidden="true"></span>
+            <a class="plan-action plan-action-light" href="#contacto">Me interesa <span aria-hidden="true">→</span></a>
           </article>
 
-          <article class="subscription-card plan-professional">
-            <div class="plan-card-top"><span class="plan-number">03</span><span class="plan-audience">Para una operación consolidada</span></div>
-            <h3>Empresarial</h3>
-            <p class="plan-description">La experiencia más completa de CubaRed, con la mayor capacidad y las opciones de diseño más avanzadas.</p>
+          <article class="subscription-card plan-ultra">
+            <div class="plan-card-top"><span class="plan-number">03</span><span class="plan-audience">Experiencia avanzada</span></div>
+            <h3>Ultra</h3>
+            <p class="plan-description">La experiencia más completa entre los planes de suscripción de CubaRed.</p>
             <div class="plan-price"><strong>Precio</strong><span>Próximamente</span></div>
-            <div class="plan-feature-title">Pensado para incluir</div>
+            <div class="plan-feature-title">Detalles del plan</div>
             <ul class="plan-features">
-              <li><span>✓</span> Todo lo del plan Negocio</li>
-              <li><span>✓</span> Mayor capacidad de productos</li>
-              <li><span>✓</span> Personalización de diseño avanzada</li>
-              <li><span>✓</span> Herramientas premium de administración</li>
+              <li><span>✓</span> Todo lo incluido en Pro</li>
+              <li><span>✓</span> Capacidad ampliada para tu negocio</li>
+              <li><span>✓</span> Opciones avanzadas de diseño</li>
+              <li><span>✓</span> Más detalles por anunciar</li>
             </ul>
-            <a class="plan-action plan-action-light" href="#mi-cuenta" data-view-target="account">Me interesa este plan <span aria-hidden="true">→</span></a>
+            <a class="plan-action plan-action-light" href="#contacto">Me interesa <span aria-hidden="true">→</span></a>
+          </article>
+
+          <article class="subscription-card plan-partner">
+            <div class="plan-card-top"><span class="plan-number">04</span><span class="plan-audience">Diseño a tu medida</span></div>
+            <h3>Socio</h3>
+            <p class="plan-description">Solicita una tienda creada especialmente para tu negocio, con un diseño propio y atención personalizada.</p>
+            <div class="plan-price"><strong>Presupuesto</strong><span>A tu elección</span></div>
+            <div class="plan-feature-title">Una experiencia personalizada</div>
+            <ul class="plan-features">
+              <li><span>✓</span> Tienda diseñada a tu estilo</li>
+              <li><span>✓</span> Diseño adaptado a tu negocio</li>
+              <li><span>✓</span> Verificación de CubaRed</li>
+              <li><span>✓</span> Tú eliges el presupuesto de tu proyecto</li>
+            </ul>
+            <a class="plan-action plan-action-partner" href="#contacto">Ser Socio <span aria-hidden="true">↗</span></a>
           </article>
         </div>
-        <p class="plans-footnote">Los límites de los planes de pago, precios, funciones y periodicidad son preliminares y se definirán antes del lanzamiento. El plan Gratis contempla un máximo inicial de 10 productos.</p>
-        <p class="plans-footnote">La estructura es preliminar: los límites, funciones, precios y periodicidad de cada suscripción todavía no están confirmados.</p>
+        <p class="plans-footnote">Los precios y límites de los planes Básico, Pro y Ultra se anunciarán cuando estén definidos. El plan Gratis permite publicar hasta 5 productos.</p>
       </div>
     </section>
 
