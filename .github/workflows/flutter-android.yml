@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cubared-flutter
+  group: cubared-flutter-final
   cancel-in-progress: false
 
 jobs:
