@@ -317,8 +317,6 @@
       });
     }
     renderDirectoryResults();
-    grid.hidden = directoryStores.length === 0;
-    empty.hidden = directoryStores.length > 0;
     $("store-detail").hidden = true;
   }
 
