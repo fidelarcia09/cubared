@@ -1487,7 +1487,26 @@ body[data-theme="dark"] .info-plan-list article>strong{color:#9fc2e8}
 .store-panel-heading h1{font-size:clamp(34px,4vw,46px);line-height:1.15;letter-spacing:-1.5px;font-weight:800;color:#0d2d55;margin:0}
 body[data-theme="dark"] .store-panel-heading h1{color:#eef4fb}
 
-  </style>
+  
+/* Insignias públicas del plan de cada tienda */
+.public-store-title-row{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;min-width:0}
+.public-store-title-row h2{min-width:0;overflow-wrap:anywhere}
+.store-tier-badge{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:5px 9px;border-radius:999px;font-size:9px;font-weight:850;line-height:1;letter-spacing:.035em;white-space:nowrap;border:1px solid transparent}
+.store-tier-badge.plan-free{background:#eef2f6;color:#5f6d7d;border-color:#dce3eb}
+.store-tier-badge.plan-basic{background:#eaf1f9;color:#174c83;border-color:#c9d9eb}
+.store-tier-badge.plan-pro{background:#fff0f1;color:#b51f32;border-color:#f2c5ca}
+.store-tier-badge.plan-ultra{background:#eeeaff;color:#5943a6;border-color:#d8d0f6}
+.store-tier-badge.plan-partner{background:#e9f5ee;color:#28734b;border-color:#c5e3d0}
+.store-detail-title-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:5px 0 8px}
+.store-detail-title-row h2{min-width:0;margin:0!important}
+body[data-theme="dark"] .store-tier-badge.plan-free{background:#263446;color:#d5deea;border-color:#40536b}
+body[data-theme="dark"] .store-tier-badge.plan-basic{background:#193b5b;color:#c6e0ff;border-color:#315c83}
+body[data-theme="dark"] .store-tier-badge.plan-pro{background:#512630;color:#ffd5da;border-color:#85404b}
+body[data-theme="dark"] .store-tier-badge.plan-ultra{background:#342d58;color:#e1d9ff;border-color:#5a4d8d}
+body[data-theme="dark"] .store-tier-badge.plan-partner{background:#1d4935;color:#c8f0d8;border-color:#32694d}
+@media(max-width:380px){.store-tier-badge{font-size:8px;padding:4px 7px}.store-detail-title-row{gap:7px}}
+
+</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
   <script src="auth.js?v=web-auth-recovery-20261212-04" defer></script>
@@ -1580,6 +1599,7 @@ body[data-theme="dark"] .store-panel-heading h1{color:#eef4fb}
               <li><span>✓</span> Página adaptable a móviles</li>
               <li><span>✓</span> Contacto directo por WhatsApp</li>
               <li><span>✓</span> Espacio para reseñas de clientes</li>
+              <li><span>✓</span> Colores estándar de CubaRed</li>
             </ul>
             <a class="plan-action plan-action-light" href="#mi-cuenta" data-view-target="account">Empezar gratis <span aria-hidden="true">→</span></a>
           </article>
@@ -1593,7 +1613,7 @@ body[data-theme="dark"] .store-panel-heading h1{color:#eef4fb}
             <ul class="plan-features">
               <li><span>✓</span> Todo lo incluido en Gratis</li>
               <li><span>✓</span> Capacidad para hasta 20 productos</li>
-              <li><span>✓</span> Opciones adicionales para tu tienda</li>
+              <li><span>✓</span> 2 combinaciones de colores para tu tienda</li>
               <li><span>✓</span> Más detalles por anunciar</li>
             </ul>
             <button class="plan-action plan-action-light" type="button" data-plan-request="basico">Solicitar plan <span aria-hidden="true">→</span></button>
@@ -1608,8 +1628,8 @@ body[data-theme="dark"] .store-panel-heading h1{color:#eef4fb}
             <ul class="plan-features">
               <li><span>✓</span> Todo lo incluido en Básico</li>
               <li><span>✓</span> Capacidad para hasta 45 productos</li>
+              <li><span>✓</span> 4 combinaciones de colores para tu tienda</li>
               <li><span>✓</span> Herramientas adicionales de gestión</li>
-              <li><span>✓</span> Detalles por anunciar</li>
             </ul>
             <button class="plan-action plan-action-light" type="button" data-plan-request="pro">Solicitar plan <span aria-hidden="true">→</span></button>
           </article>
@@ -1623,8 +1643,8 @@ body[data-theme="dark"] .store-panel-heading h1{color:#eef4fb}
             <ul class="plan-features">
               <li><span>✓</span> Todo lo incluido en Pro</li>
               <li><span>✓</span> Capacidad para hasta 80 productos</li>
+              <li><span>✓</span> Acceso a todas las combinaciones de colores disponibles</li>
               <li><span>✓</span> Opciones avanzadas de diseño</li>
-              <li><span>✓</span> Más detalles por anunciar</li>
             </ul>
             <button class="plan-action plan-action-light" type="button" data-plan-request="ultra">Solicitar plan <span aria-hidden="true">→</span></button>
           </article>
@@ -1637,6 +1657,7 @@ body[data-theme="dark"] .store-panel-heading h1{color:#eef4fb}
             <div class="plan-feature-title">Una experiencia personalizada</div>
             <ul class="plan-features">
               <li><span>✓</span> Tienda diseñada a tu estilo</li>
+              <li><span>✓</span> Colores personalizados para tu negocio</li>
               <li><span>✓</span> Diseño adaptado a tu negocio</li>
               <li><span>✓</span> Verificación de CubaRed</li>
               <li><span>✓</span> Capacidad y condiciones negociables</li>
@@ -1819,11 +1840,11 @@ body[data-theme="dark"] .store-panel-heading h1{color:#eef4fb}
             <p>Empieza con lo esencial y amplía la capacidad de tu catálogo cuando lo necesites.</p>
           </div>
           <div class="info-plan-list">
-            <article><div><span class="info-plan-tag">PARA EMPEZAR</span><h3>Gratis</h3><p>Una tienda por cuenta y hasta 5 productos publicados.</p></div><strong>Gratis</strong></article>
-            <article><div><span class="info-plan-tag">EL SIGUIENTE PASO</span><h3>Básico</h3><p>Incluye lo de Gratis y amplía el catálogo hasta 20 productos.</p></div><strong>500 CUP <small>/ mes</small></strong></article>
-            <article><div><span class="info-plan-tag">PARA CRECER</span><h3>Pro</h3><p>Incluye lo de Básico y permite hasta 45 productos.</p></div><strong>1.500 CUP <small>/ mes</small></strong></article>
-            <article><div><span class="info-plan-tag">EXPERIENCIA AVANZADA</span><h3>Ultra</h3><p>Incluye lo de Pro, hasta 80 productos y opciones avanzadas de diseño.</p></div><strong>2.500 CUP <small>/ mes</small></strong></article>
-            <article class="info-plan-partner"><div><span class="info-plan-tag">A TU MEDIDA</span><h3>Socio</h3><p>Tienda personalizada, diseño adaptado al negocio, verificación de CubaRed y capacidad y condiciones negociables.</p></div><strong>Presupuesto personalizado</strong></article>
+            <article><div><span class="info-plan-tag">PARA EMPEZAR</span><h3>Gratis</h3><p>Una tienda por cuenta, hasta 5 productos y colores estándar de CubaRed.</p></div><strong>Gratis</strong></article>
+            <article><div><span class="info-plan-tag">EL SIGUIENTE PASO</span><h3>Básico</h3><p>Hasta 20 productos y 2 combinaciones de colores para personalizar la presentación.</p></div><strong>500 CUP <small>/ mes</small></strong></article>
+            <article><div><span class="info-plan-tag">PARA CRECER</span><h3>Pro</h3><p>Hasta 45 productos y 4 combinaciones de colores para la tienda.</p></div><strong>1.500 CUP <small>/ mes</small></strong></article>
+            <article><div><span class="info-plan-tag">EXPERIENCIA AVANZADA</span><h3>Ultra</h3><p>Hasta 80 productos, todas las combinaciones de colores disponibles y opciones avanzadas de diseño.</p></div><strong>2.500 CUP <small>/ mes</small></strong></article>
+            <article class="info-plan-partner"><div><span class="info-plan-tag">A TU MEDIDA</span><h3>Socio</h3><p>Tienda personalizada, colores elegidos a medida, verificación de CubaRed y capacidad y condiciones negociables.</p></div><strong>Presupuesto personalizado</strong></article>
           </div>
           <p class="info-note">Las opciones adicionales de cada suscripción se detallan en la sección Planes. Algunos detalles de prestaciones se irán anunciando.</p>
           <div class="info-centered-action"><a class="button" href="#planes" data-view-target="plans">Ver planes completos <span aria-hidden="true">→</span></a></div>
