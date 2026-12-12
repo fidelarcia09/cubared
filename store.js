@@ -114,7 +114,63 @@
   let directoryStores = [];
   let directoryProducts = new Map();
   let selectedProvince = "";
+  let activePublicStore = null;
+  let publicCart = [];
+  let cartVisible = false;
 
+
+  function parseCartPrice(label) {
+    const raw = String(label || "").trim();
+    if (!raw || /consultar|a convenir|gratis|sin precio/i.test(raw)) return null;
+    let value = raw.replace(/[^0-9,.-]/g, "");
+    if (!value || !/[0-9]/.test(value)) return null;
+    const comma = value.lastIndexOf(","), dot = value.lastIndexOf(".");
+    if (comma >= 0 && dot >= 0) {
+      const decimal = Math.max(comma, dot);
+      const whole = value.slice(0, decimal).replace(/[,.]/g, "");
+      const fraction = value.slice(decimal + 1).replace(/[,.]/g, "");
+      value = whole + (fraction ? "." + fraction : "");
+    } else if (comma >= 0 || dot >= 0) {
+      const separator = comma >= 0 ? "," : ".";
+      const parts = value.split(separator);
+      if (parts.length > 2 || parts[parts.length - 1].length === 3) value = parts.join("");
+      else value = parts[0] + "." + parts[1];
+    }
+    const number = Number(value);
+    return Number.isFinite(number) ? number : null;
+  }
+
+  function formatCartNumber(value) {
+    return new Intl.NumberFormat("es", {minimumFractionDigits:2,maximumFractionDigits:2}).format(value);
+  }
+
+  function renderPublicCart() {
+    const panel = $("store-cart-panel");
+    const count = $("store-cart-count");
+    if (!panel) return;
+    const quantity = publicCart.reduce((sum,item)=>sum+item.quantity,0);
+    if (count) count.textContent = String(quantity);
+    panel.hidden = !cartVisible;
+    if (!activePublicStore) return;
+    const items = publicCart.map(item => {
+      const price = item.priceValue == null ? "Precio: " + esc(item.price_label || "Consultar") : "Precio unitario: " + esc(item.price_label || "Consultar");
+      const subtotal = item.priceValue == null ? "Subtotal por confirmar" : "Subtotal: " + esc(formatCartNumber(item.priceValue * item.quantity));
+      return '<div class="store-cart-item"><div><strong>' + esc(item.name) + '</strong><small>' + price + ' · ' + subtotal + '</small></div>' +
+        '<div class="store-cart-controls"><button type="button" data-cart-qty="minus" data-product-id="' + esc(item.id) + '" aria-label="Restar una unidad">−</button><span>' + item.quantity + '</span><button type="button" data-cart-qty="plus" data-product-id="' + esc(item.id) + '" aria-label="Añadir una unidad">+</button><button type="button" data-cart-remove="' + esc(item.id) + '" aria-label="Quitar producto">×</button></div></div>';
+    }).join("");
+    const knownTotal = publicCart.every(item=>item.priceValue != null);
+    const total = publicCart.reduce((sum,item)=>sum+(item.priceValue == null ? 0 : item.priceValue * item.quantity),0);
+    const digits = String(activePublicStore.whatsapp || "").replace(/\D/g,"");
+    const orderLines = publicCart.map((item,index) => (index+1) + ". " + item.name + " × " + item.quantity + "\n   Precio: " + (item.price_label || "Consultar") + (item.priceValue == null ? "" : "\n   Subtotal: " + formatCartNumber(item.priceValue * item.quantity))).join("\n");
+    const totalLine = knownTotal ? "\n\nTotal estimado: " + formatCartNumber(total) : "\n\nTotal: por confirmar con el vendedor";
+    const message = "Hola, quiero realizar este pedido en " + activePublicStore.name + ":\n\n" + orderLines + totalLine + "\n\n¿Podrían confirmarme disponibilidad y detalles de entrega? Gracias.";
+    const whatsappUrl = digits ? "https://wa.me/" + digits + "?text=" + encodeURIComponent(message) : "";
+    panel.innerHTML = '<div class="store-cart-head"><h3>Tu carrito</h3><button type="button" class="store-cart-close" id="store-cart-close">Cerrar</button></div>' +
+      (items ? '<div class="store-cart-items">' + items + '</div><div class="store-cart-total"><span>' + (knownTotal ? 'Total estimado' : 'Total por confirmar') + '</span><strong>' + (knownTotal ? formatCartNumber(total) : 'Consultar') + '</strong></div>' +
+      (whatsappUrl ? '<a class="store-cart-whatsapp" href="' + esc(whatsappUrl) + '" target="_blank" rel="noopener noreferrer">Llevar pedido a WhatsApp ↗</a>' : '<div class="store-cart-empty">Esta tienda aún no tiene un número de WhatsApp disponible.</div>') +
+      '<small class="store-cart-note">El pedido se enviará como mensaje preparado. El vendedor confirmará disponibilidad, precio final y entrega.</small>' :
+      '<div class="store-cart-empty">Tu carrito está vacío. Añade productos para preparar tu pedido.</div>');
+  }
 
   async function showStoreDetail(storeId) {
     const store = directoryStores.find((item) => item.id === storeId);
@@ -122,12 +178,19 @@
     const detail = $("store-detail"), grid = $("store-directory-grid"), empty = $("store-directory-empty");
     const directoryHeading = document.querySelector(".store-directory-heading");
     if (directoryHeading) directoryHeading.hidden = true;
+    if (!activePublicStore || activePublicStore.id !== storeId) {
+      publicCart = [];
+      cartVisible = false;
+    }
+    activePublicStore = store;
     const products = directoryProducts.get(storeId) || [];
     const cover = imageUrl(store.cover_image_path);
-    const digits = String(store.whatsapp || "").replace(/\\D/g,"");
+    const digits = String(store.whatsapp || "").replace(/\D/g,"");
     const wa = digits ? "https://wa.me/" + digits + "?text=" + encodeURIComponent("Hola, vi tu tienda en CubaRed.") : "";
     const style = ["cards","minimal","featured"].includes(store.review_style) ? store.review_style : "cards";
-    detail.innerHTML = '<button class="store-detail-back" type="button" id="store-detail-back">← Volver a las tiendas</button>' +
+    detail.innerHTML = '<div class="store-detail-toolbar"><button class="store-detail-back" type="button" id="store-detail-back">← Volver a las tiendas</button>' +
+      '<button class="store-cart-toggle" type="button" id="store-cart-toggle" aria-expanded="false">Carrito <span class="store-cart-count" id="store-cart-count">0</span></button></div>' +
+      '<section class="store-cart-panel" id="store-cart-panel" hidden></section><p class="store-cart-feedback" id="store-cart-feedback" role="status" aria-live="polite"></p>' +
       '<article class="store-detail-hero">' +
       '<img class="store-detail-cover" src="' + esc(cover) + '" alt="Foto de ' + esc(store.name) + '">' +
       '<div class="store-detail-info"><div class="public-store-location">' + esc(locationText(store)) + '</div>' +
@@ -141,12 +204,14 @@
           (photo ? '<img class="store-detail-product-image" src="' + esc(photo) + '" alt="' + esc(product.name) + '" loading="lazy">' : '<div class="store-detail-product-placeholder">CR</div>') +
           '<div class="store-detail-product-copy"><h4>' + esc(product.name) + '</h4>' +
           (product.description ? '<p>' + esc(product.description) + '</p>' : '') +
-          '<span class="store-detail-product-price">' + esc(product.price_label || "Consultar") + '</span></div></article>';
+          '<span class="store-detail-product-price">' + esc(product.price_label || "Consultar") + '</span>' +
+          '<button class="store-product-add" type="button" data-add-to-cart="' + esc(product.id) + '">＋ Añadir al carrito</button></div></article>';
       }).join("") + '</div>' : '<div class="store-detail-empty">Esta tienda todavía no ha añadido productos.</div>') +
       '<section class="store-reviews store-reviews-style-' + style + '" id="store-reviews"><div class="store-reviews-heading"><h3>Reseñas de clientes</h3><span class="store-reviews-summary" id="store-reviews-summary">Cargando opiniones…</span></div><div id="store-review-content"></div></section>';
     grid.hidden = true;
     empty.hidden = true;
     detail.hidden = false;
+    renderPublicCart();
     detail.scrollIntoView({behavior:"smooth",block:"start"});
     await loadAndRenderReviews(store);
   }
@@ -211,6 +276,9 @@
   }
 
   function showStoreDirectory() {
+    activePublicStore = null;
+    publicCart = [];
+    cartVisible = false;
     $("store-detail").hidden = true;
     const directoryHeading = document.querySelector(".store-directory-heading");
     if (directoryHeading) directoryHeading.hidden = false;
@@ -332,6 +400,51 @@
 
   // Navegación interna del directorio: permanece siempre dentro de index.html.
   document.addEventListener("click",(event) => {
+    const addButton = event.target.closest("[data-add-to-cart]");
+    if (addButton) {
+      const productId = addButton.dataset.addToCart;
+      const product = (directoryProducts.get(activePublicStore?.id) || []).find(item=>item.id===productId);
+      if (product && activePublicStore) {
+        const existing = publicCart.find(item=>item.id===productId);
+        if (existing) existing.quantity += 1;
+        else publicCart.push({...product,quantity:1,priceValue:parseCartPrice(product.price_label)});
+        renderPublicCart();
+        const feedback = $("store-cart-feedback");
+        if (feedback) feedback.textContent = product.name + " añadido al carrito.";
+      }
+      return;
+    }
+    if (event.target.closest("#store-cart-toggle")) {
+      cartVisible = !cartVisible;
+      const toggle = $("store-cart-toggle");
+      if (toggle) toggle.setAttribute("aria-expanded",String(cartVisible));
+      renderPublicCart();
+      return;
+    }
+    if (event.target.closest("#store-cart-close")) {
+      cartVisible = false;
+      const toggle = $("store-cart-toggle");
+      if (toggle) toggle.setAttribute("aria-expanded","false");
+      renderPublicCart();
+      return;
+    }
+    const quantityButton = event.target.closest("[data-cart-qty]");
+    if (quantityButton) {
+      const item = publicCart.find(entry=>entry.id===quantityButton.dataset.productId);
+      if (item) {
+        if (quantityButton.dataset.cartQty === "plus") item.quantity += 1;
+        else item.quantity -= 1;
+        if (item.quantity <= 0) publicCart = publicCart.filter(entry=>entry.id!==item.id);
+        renderPublicCart();
+      }
+      return;
+    }
+    const removeButton = event.target.closest("[data-cart-remove]");
+    if (removeButton) {
+      publicCart = publicCart.filter(entry=>entry.id!==removeButton.dataset.cartRemove);
+      renderPublicCart();
+      return;
+    }
     const card = event.target.closest("[data-open-store]");
     if (card) {
       event.preventDefault();
