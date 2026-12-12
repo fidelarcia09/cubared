@@ -365,7 +365,14 @@
     event.preventDefault();
     const button = form.querySelector('[type="submit"]');
     const status = $("review-submit-status");
-    if (!currentUser) { if (status) status.textContent = "Inicia sesión para poder publicar tu reseña."; return; }
+    const authCheck = await supa.auth.getUser();
+    const verifiedUser = authCheck.data?.user || null;
+    if (authCheck.error || !verifiedUser) {
+      currentUser = null;
+      if (status) status.textContent = "Tu sesión no está activa. Inicia sesión nuevamente para publicar tu reseña.";
+      return;
+    }
+    currentUser = verifiedUser;
     const values = new FormData(form);
     const authorName = String(values.get("author_name")||"").trim();
     const comment = String(values.get("comment")||"").trim();
@@ -380,7 +387,11 @@
     },{onConflict:"store_id,user_id"});
     button.disabled = false; button.textContent = "Publicar reseña";
     if (result.error) {
-      if(status) status.textContent = "No se pudo publicar. Comprueba que no sea tu propia tienda e inténtalo de nuevo.";
+      const permissionError = result.error.code === "42501" ||
+        /permission denied|row.level security/i.test(result.error.message || "");
+      if (status) status.textContent = permissionError
+        ? "No se pudo validar tu sesión para publicar. Cierra sesión, vuelve a entrar e inténtalo otra vez."
+        : "No se pudo guardar la reseña. Comprueba tu conexión e inténtalo de nuevo.";
       return;
     }
     const store = directoryStores.find(item=>item.id===form.dataset.storeId);
