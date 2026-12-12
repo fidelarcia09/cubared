@@ -1378,6 +1378,13 @@ body[data-theme="dark"] .platform-review-item{
 body[data-theme="dark"] .plans-top{background:#111c2c!important}
 body[data-theme="dark"] .platform-reviews-section{background:#111c2c!important}
 
+
+/* Planes como vista independiente dentro del mismo index */
+body:not([data-view="plans"]) #planes{display:none!important}
+body[data-view="plans"] main[data-home-view]>*:not(#planes){display:none!important}
+body[data-view="plans"] #planes{display:block!important}
+body[data-view="plans"] #planes .plans-disclosure{margin-top:8px}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=reviews-layout-stats-20261212-01" defer></script>
@@ -1404,7 +1411,7 @@ body[data-theme="dark"] .platform-reviews-section{background:#111c2c!important}
       <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
         <a href="#">Inicio</a>
         <a href="#como-funciona">Información</a>
-        <a href="#planes">Planes</a>
+        <a href="#planes" data-view-target="plans">Planes</a>
         <a class="nav-login" id="nav-login" href="#mi-cuenta" data-view-target="account">Acceder</a>
         <a class="nav-login" id="nav-account" href="#mi-cuenta" data-view-target="account" hidden>Mi cuenta</a>
         <a class="button button-small" id="nav-create" href="#mi-cuenta" data-view-target="account">Crear mi tienda <span aria-hidden="true">↗</span></a>
