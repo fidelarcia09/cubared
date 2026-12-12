@@ -166,8 +166,9 @@
       const cover = imageUrl(store.cover_image_path);
       return '<article class="public-store-card" role="button" tabindex="0" data-open-store="' + esc(store.id) + '" aria-label="Ver tienda ' + esc(store.name) + '">' +
         '<img class="public-store-cover" src="' + esc(cover) + '" alt="" loading="lazy">' +
-        '<div class="public-store-body"><div class="public-store-location">' + esc(locationText(store)) + '</div>' +
-        '<h2>' + esc(store.name) + '</h2></div></article>';
+        '<div class="public-store-body"><h2>' + esc(store.name) + '</h2>' +
+        (store.description ? '<p>' + esc(store.description) + '</p>' : '') +
+        '<div class="public-store-location">' + esc(locationText(store)) + '</div></div></article>';
     }).join("");
     empty.hidden = true;
     grid.hidden = false;
