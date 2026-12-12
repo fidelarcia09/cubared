@@ -156,20 +156,19 @@
     const province = $("store-province").value;
     const municipality = $("store-municipality").value.trim();
     if (!name || !description || !email || !whatsapp || !province || !municipality) return showMessage("Completa todos los datos de tu tienda.","error");
+    if (!$("store-email").checkValidity()) return showMessage("Escribe un correo electrónico válido.","error");
     if (!/^[+]?[0-9 ()-]{7,24}$/.test(whatsapp)) return showMessage("Escribe un número de WhatsApp válido, con su código de país.","error");
     busy(createForm,true,"Creando tienda…");
     let createdStore = null, uploadedPath = null;
     try {
-      const result = await supa.from("stores").insert({owner_id:currentUser.id,name,description,email,whatsapp,province,municipality})
+      const newStoreId = crypto.randomUUID();
+      uploadedPath = currentUser.id + "/" + newStoreId + "/cover-" + crypto.randomUUID() + "." + extensionFor(file);
+      await uploadImage(file,uploadedPath);
+      const result = await supa.from("stores").insert({id:newStoreId,owner_id:currentUser.id,name,description,email,whatsapp,province,municipality,cover_image_path:uploadedPath})
         .select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,created_at").single();
       if (result.error) throw result.error;
       createdStore = result.data;
-      uploadedPath = currentUser.id + "/" + createdStore.id + "/cover-" + crypto.randomUUID() + "." + extensionFor(file);
-      await uploadImage(file,uploadedPath);
-      const updated = await supa.from("stores").update({cover_image_path:uploadedPath}).eq("id",createdStore.id)
-        .select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,created_at").single();
-      if (updated.error) throw updated.error;
-      currentStore = updated.data;
+      currentStore = result.data;
       createForm.reset(); $("store-cover-filename").textContent = "Ninguna imagen seleccionada";
       setPanelMode("manage"); renderOwnedStore(); await loadOwnedProducts(); await loadDirectory();
       showMessage("¡Tu tienda ya está creada y aparece en Tiendas!","success");
