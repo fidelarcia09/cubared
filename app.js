@@ -58,7 +58,7 @@ if (year) year.textContent = new Date().getFullYear();
   const panel=document.querySelector("#panel-view"), account=document.querySelector("#account-view"), planChat=document.querySelector("#plan-chat-view"), admin=document.querySelector("#admin-view");
   const footer=document.querySelector(".site-footer"), nav=[...document.querySelectorAll(".bottom-nav a")];
   function show(view){
-    if(!["home","stores","panel","account","plan-chat","admin","plans"].includes(view))view="home";
+    if(!["home","stores","panel","account","plan-chat","admin","plans","info"].includes(view))view="home";
     document.body.dataset.view=view;
     const directoryHeading=document.querySelector(".store-directory-heading");
     if(directoryHeading)directoryHeading.hidden=view!=="stores";
@@ -66,7 +66,7 @@ if (year) year.textContent = new Date().getFullYear();
     if(account)account.hidden=view!=="account";
     if(planChat)planChat.hidden=view!=="plan-chat";
     if(admin)admin.hidden=view!=="admin";
-    if(footer)footer.hidden=["panel","account","stores","admin","plan-chat","plans"].includes(view);
+    if(footer)footer.hidden=["panel","account","stores","admin","plan-chat","plans","info"].includes(view);
     nav.forEach(a=>{if(a.dataset.viewTarget===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
     if(view==="stores")document.querySelector("#ver-tiendas")?.scrollIntoView({behavior:"auto",block:"start"});
     else window.scrollTo({top:0,behavior:"auto"});
@@ -75,8 +75,8 @@ if (year) year.textContent = new Date().getFullYear();
   }
   targets.forEach(a=>a.addEventListener("click",e=>{const v=a.dataset.viewTarget;if(!v)return;e.preventDefault();show(v)}));
   document.addEventListener("cubared:navigate",e=>show(e.detail?.view||"home"));
-  window.addEventListener("hashchange",()=>{const h=location.hash;const recovering=new URLSearchParams(location.search).get("mode")==="recovery"||new URLSearchParams(h.slice(1)).get("type")==="recovery";if(recovering)return;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":h==="#planes"?"plans":"home")});
-  const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":h==="#planes"?"plans":"home");
+  window.addEventListener("hashchange",()=>{const h=location.hash;const recovering=new URLSearchParams(location.search).get("mode")==="recovery"||new URLSearchParams(h.slice(1)).get("type")==="recovery";if(recovering)return;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":h==="#planes"?"plans":h==="#informacion"?"info":"home")});
+  const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":h==="#planes"?"plans":h==="#informacion"?"info":"home");
 })();
 
 
