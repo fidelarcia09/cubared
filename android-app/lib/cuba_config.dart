@@ -11,6 +11,7 @@ const cubaPaper = Color(0xFFF5F7FA);
 const storeMediaBucket = 'cubared-store-media';
 
 final supabase = Supabase.instance.client;
+final ValueNotifier<ThemeMode> cubaThemeMode = ValueNotifier<ThemeMode>(ThemeMode.light);
 
 const cubaProvinces = <String>[
   'Pinar del Río','Artemisa','La Habana','Mayabeque','Matanzas',
