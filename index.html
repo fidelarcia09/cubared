@@ -170,6 +170,11 @@ body[data-view="panel"] main,body[data-view="account"] main{display:none}
 }
 @media(min-width:761px){nav.bottom-nav{display:none!important}}
 
+
+/* Evita desplazamiento horizontal y huecos vacíos al deslizar en móvil. */
+html{max-width:100%;overflow-x:clip}
+body{max-width:100%;overflow-x:clip}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
