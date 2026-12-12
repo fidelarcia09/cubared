@@ -1506,10 +1506,35 @@ body[data-theme="dark"] .store-tier-badge.plan-ultra{background:#342d58;color:#e
 body[data-theme="dark"] .store-tier-badge.plan-partner{background:#1d4935;color:#c8f0d8;border-color:#32694d}
 @media(max-width:380px){.store-tier-badge{font-size:8px;padding:4px 7px}.store-detail-title-row{gap:7px}}
 
+
+/* Mi cuenta: jerarquía visual y distribución refinadas */
+.account-view{padding:clamp(22px,4vw,48px) 20px 100px}
+.account-view .account-layout{width:min(1040px,100%);display:block}
+.account-view .account-card{max-width:100%;padding:clamp(20px,3.2vw,34px);border-radius:22px}
+.account-profile-head{padding:4px 2px 25px;margin-bottom:25px}
+.account-profile-head h2{font-size:clamp(27px,3vw,34px);letter-spacing:-1px}
+.account-profile-head p{font-size:13px}
+.account-settings-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.account-panel{padding:clamp(18px,2.4vw,26px);border-radius:19px;box-shadow:0 8px 24px rgba(18,59,112,.045)}
+.account-panel-heading{padding-bottom:15px;margin-bottom:18px;border-bottom:1px solid #edf1f6}
+.account-detail{padding:15px 0}
+.account-detail strong{font-size:14px}
+.account-panel .account-secondary{width:100%;min-height:46px;border-radius:10px;border:1px solid #e7c7cb;color:#b42336;font-weight:800;transition:background .2s,border-color .2s}
+.account-panel .account-secondary:hover{background:#fff1f2;border-color:#e9aeb5}
+.account-security .account-primary{margin-top:5px;min-height:49px;border-radius:10px}
+.account-back-home{margin-top:22px}
+body[data-theme="dark"] .account-view .account-card,body[data-theme="dark"] .account-panel{background:#111c2c;border-color:#293b52}
+body[data-theme="dark"] .account-profile-head{border-color:#293b52}
+body[data-theme="dark"] .account-profile-head h2,body[data-theme="dark"] .account-panel-heading h3,body[data-theme="dark"] .account-detail strong{color:#eaf2fb}
+body[data-theme="dark"] .account-panel-heading{border-color:#293b52}
+body[data-theme="dark"] .account-detail{border-color:#293b52}
+body[data-theme="dark"] .account-panel .account-secondary{background:#17263a;border-color:#653b45;color:#ffb7c0}
+@media(max-width:720px){.account-view{padding:18px 14px 100px}.account-settings-grid{grid-template-columns:1fr;gap:14px}.account-profile-head{align-items:flex-start;gap:13px}.account-profile-head .account-avatar{width:52px;height:52px;flex-basis:52px;border-radius:15px}.account-panel{padding:19px}}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
-  <script src="auth.js?v=web-auth-recovery-20261212-04" defer></script>
+  <script src="auth.js?v=account-session-password-fix-20261212-01" defer></script>
 <script src="assistant.js?v=hide-nav-fix-20261212-04" defer></script>
   <script src="store.js?v=single-editable-store-reviews-20261212-01" defer></script>
   <script src="plans.js?v=auth-callback-safe-20261212-02" defer></script>
@@ -1982,7 +2007,6 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#1d4935;color:
             <section class="account-panel account-security" aria-labelledby="password-title">
               <div class="account-panel-heading"><span class="account-panel-icon security-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><div><h3 id="password-title">Seguridad</h3><p>Cambia tu contraseña cuando lo necesites.</p></div></div>
               <form id="change-password-form" novalidate>
-                <div class="account-field"><label for="current-password">Contraseña actual</label><div class="password-input-wrap"><input id="current-password" name="current-password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña actual" required><button class="password-toggle" type="button" data-password-toggle="current-password" aria-label="Mostrar contraseña actual" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
                 <div class="account-field"><label for="new-account-password">Nueva contraseña</label><div class="password-input-wrap"><input id="new-account-password" name="new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres" required><button class="password-toggle" type="button" data-password-toggle="new-account-password" aria-label="Mostrar nueva contraseña" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
                 <div class="account-field"><label for="repeat-account-password">Repite la nueva contraseña</label><div class="password-input-wrap"><input id="repeat-account-password" name="confirm-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Vuelve a escribirla" required><button class="password-toggle" type="button" data-password-toggle="repeat-account-password" aria-label="Mostrar confirmación de contraseña" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
                 <p class="account-hint">La nueva contraseña debe tener al menos 8 caracteres.</p>
