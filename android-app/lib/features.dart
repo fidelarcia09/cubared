@@ -173,7 +173,159 @@ class _OwnerProduct extends StatelessWidget{const _OwnerProduct(this.p,{required
 class _ProductRow extends StatelessWidget{const _ProductRow(this.p,{this.onAdd});final Map<String,dynamic> p;final VoidCallback? onAdd;@override Widget build(BuildContext context){final url=publicImageUrl(p['image_path']?.toString());return ListTile(contentPadding:const EdgeInsets.all(8),leading:SizedBox(width:62,height:62,child:url.isEmpty?const _Placeholder():ClipRRect(borderRadius:BorderRadius.circular(9),child:Image.network(url,fit:BoxFit.cover))),title:Text(p['name'].toString(),style:const TextStyle(fontWeight:FontWeight.w800,color:cubaBlueDeep)),subtitle:Text((p['price_label']??'Consultar').toString()+' · '+(p['description']??'').toString()),trailing:onAdd==null?null:IconButton(tooltip:'Añadir al carrito',onPressed:onAdd,icon:const Icon(Icons.add_shopping_cart_rounded,color:cubaBlue)));}}
 class _ReviewRow extends StatelessWidget{const _ReviewRow(this.r);final Map<String,dynamic> r;@override Widget build(BuildContext context)=>Card(color:cubaPaper,elevation:0,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(r['author_name']?.toString()??'Cliente',style:const TextStyle(fontWeight:FontWeight.w800,color:cubaBlueDeep)),Text('★'*((r['rating'] as num?)?.toInt()??0),style:const TextStyle(color:Color(0xFFE0A52C))),Text(r['comment']?.toString()??'')])));}
 
-class _Plans extends StatelessWidget{const _Plans({required this.onSignIn});final VoidCallback onSignIn;@override Widget build(BuildContext context){const plans=[('Gratis','gratis','Sin costo','5 productos',Color(0xFF718093)),('Básico','basico','500 CUP','20 productos',cubaBlue),('Pro','pro','1 500 CUP','45 productos',Color(0xFF16865A)),('Ultra','ultra','2 500 CUP','80 productos',Color(0xFF7852B8)),('Socio','socio','A negociar','Capacidad personalizada',Color(0xFFB88727))];return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const _Heading('Planes CubaRed','Elige la capacidad que necesita tu negocio.'),const SizedBox(height:10),...plans.map((p)=>Card(elevation:0,child:ListTile(leading:Container(width:4,height:44,color:p.$5),title:Text(p.$1,style:TextStyle(fontWeight:FontWeight.w800,color:p.$5)),subtitle:Text(p.$3+' · '+p.$4),trailing:p.$2=='gratis'?const Text('Incluido',style:TextStyle(fontSize:11,color:Color(0xFF718093))):TextButton(onPressed:()=>_request(context,p.$2,p.$1,onSignIn),child:Text(p.$2=='socio'?'Ser Socio':'Elegir'))))),Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const MyPlanRequestsScreen())),icon:const Icon(Icons.receipt_long),label:const Text('Mis solicitudes')))]);}}
+class _Plans extends StatelessWidget {
+  const _Plans({required this.onSignIn});
+  final VoidCallback onSignIn;
+
+  @override
+  Widget build(BuildContext context) {
+    const plans = [
+      _PlanVisual(name: 'Gratis', code: 'gratis', price: 'Sin costo', capacity: 'Hasta 5 productos', accent: Color(0xFF718093), detail: 'Empieza a mostrar tu negocio en CubaRed.'),
+      _PlanVisual(name: 'Básico', code: 'basico', price: '500 CUP', capacity: 'Hasta 20 productos', accent: cubaBlue, detail: 'Más espacio para ampliar tu catálogo.'),
+      _PlanVisual(name: 'Pro', code: 'pro', price: '1 500 CUP', capacity: 'Hasta 45 productos', accent: Color(0xFF16865A), detail: 'Más capacidad para un negocio en crecimiento.'),
+      _PlanVisual(name: 'Ultra', code: 'ultra', price: '2 500 CUP', capacity: 'Hasta 80 productos', accent: Color(0xFF7852B8), detail: 'La capacidad más amplia de los planes estándar.'),
+      _PlanVisual(name: 'Socio', code: 'socio', price: 'A negociar', capacity: 'Capacidad personalizada', accent: Color(0xFFB88727), detail: 'Una tienda diseñada y adaptada a tu negocio.'),
+    ];
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const _Heading('Planes CubaRed', 'Elige la capacidad que necesita tu negocio.'),
+        const SizedBox(height: 14),
+        ...plans.map((plan) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _PlanVisualCard(
+                plan: plan,
+                onPressed: plan.code == 'gratis'
+                    ? null
+                    : () => _request(context, plan.code, plan.name, onSignIn),
+              ),
+            )),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MyPlanRequestsScreen())),
+            icon: const Icon(Icons.receipt_long_rounded, size: 18),
+            label: const Text('Mis solicitudes'),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PlanVisual {
+  const _PlanVisual({
+    required this.name,
+    required this.code,
+    required this.price,
+    required this.capacity,
+    required this.accent,
+    required this.detail,
+  });
+  final String name, code, price, capacity, detail;
+  final Color accent;
+}
+
+class _PlanVisualCard extends StatelessWidget {
+  const _PlanVisualCard({required this.plan, required this.onPressed});
+  final _PlanVisual plan;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final isFree = plan.code == 'gratis';
+    final isPartner = plan.code == 'socio';
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border.all(color: const Color(0xFFE5EAF0)),
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: const [
+          BoxShadow(color: Color(0x0D123B70), blurRadius: 20, offset: Offset(0, 7)),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 5, color: plan.accent),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 15, 15, 15),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(plan.name, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: plan.accent, letterSpacing: -0.3)),
+                        ),
+                        if (isFree)
+                          _PlanPill(label: 'INCLUIDO', color: plan.accent)
+                        else if (isPartner)
+                          _PlanPill(label: 'PERSONALIZADO', color: plan.accent),
+                      ],
+                    ),
+                    const SizedBox(height: 5),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      children: [
+                        Text(plan.price, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: cubaBlueDeep, letterSpacing: -0.7)),
+                        if (!isFree && !isPartner) const Padding(
+                          padding: EdgeInsets.only(left: 5),
+                          child: Text('/ mes', style: TextStyle(fontSize: 11, color: Color(0xFF8290A0))),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(plan.capacity, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: cubaBlue)),
+                    const SizedBox(height: 5),
+                    Text(plan.detail, style: const TextStyle(fontSize: 11, height: 1.45, color: Color(0xFF718093))),
+                    if (!isFree) ...[
+                      const SizedBox(height: 13),
+                      SizedBox(
+                        height: 39,
+                        child: FilledButton(
+                          onPressed: onPressed,
+                          style: FilledButton.styleFrom(
+                            backgroundColor: plan.accent,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 17),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                          ),
+                          child: Text(isPartner ? 'Ser Socio' : 'Elegir plan', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlanPill extends StatelessWidget {
+  const _PlanPill({required this.label, required this.color});
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.09), borderRadius: BorderRadius.circular(6)),
+        child: Text(label, style: TextStyle(fontSize: 8, letterSpacing: 0.5, fontWeight: FontWeight.w800, color: color)),
+      );
+}
+
 Future<void> _request(BuildContext context,String code,String label,VoidCallback signIn)async{
   if(supabase.auth.currentUser==null){signIn();_msg(context,'Inicia sesión para solicitar un plan.');return;}
   const prices={'basico':500,'pro':1500,'ultra':2500};const discounts={1:0,2:5,3:7,6:10,12:12};
