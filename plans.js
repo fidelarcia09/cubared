@@ -20,14 +20,20 @@
     if(!user){go("account");return;}
     selectedPlan=plan;
     const descriptions={
-      basico:"Incluye las ventajas del plan Gratis y las opciones ampliadas descritas en esta sección.",
-      pro:"Incluye las ventajas del plan Básico y las herramientas adicionales descritas en esta sección.",
-      ultra:"Incluye las ventajas del plan Pro y las opciones avanzadas descritas en esta sección.",
+      basico:"Más posibilidades para presentar tu negocio y hacer crecer tu catálogo.",
+      pro:"Herramientas y personalización ampliadas para negocios que siguen creciendo.",
+      ultra:"La experiencia más completa entre los planes de suscripción de CubaRed.",
       socio:"Servicio personalizado. El presupuesto y las condiciones se negocian directamente con CubaRed."
+    };
+    const benefits={
+      basico:["Todo lo incluido en Gratis","Mayor capacidad para tu catálogo","Opciones adicionales para tu tienda","Detalles específicos por confirmar"],
+      pro:["Todo lo incluido en Básico","Más capacidad y opciones","Herramientas adicionales de gestión","Detalles específicos por confirmar"],
+      ultra:["Todo lo incluido en Pro","Capacidad ampliada para tu negocio","Opciones avanzadas de diseño","Detalles específicos por confirmar"],
+      socio:["Tienda diseñada a tu estilo","Diseño adaptado a tu negocio","Verificación de CubaRed","Presupuesto negociado"]
     };
     $("plan-contract-title").textContent="Plan "+planNames[plan];
     $("plan-contract-description").textContent=descriptions[plan];
-    $("plan-contract-benefits").textContent="La solicitud conservará el tiempo elegido, el precio calculado y los datos provisionales de transferencia.";
+    $("plan-contract-benefits").textContent="Ventajas: "+benefits[plan].join(" · ");
     $("plan-contract-duration").value="1";
     $("plan-contract-modal").hidden=false;
     updateContractQuote();
