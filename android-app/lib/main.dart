@@ -111,57 +111,143 @@ class _AppShellState extends State<AppShell> {
       AccountScreen(session: session),
     ];
 
+    final destinations = <({String label, IconData icon, IconData selectedIcon, int index})>[
+      (label: 'Inicio', icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, index: 0),
+      (label: 'Tiendas', icon: Icons.storefront_outlined, selectedIcon: Icons.storefront_rounded, index: 1),
+      if (isAdmin)
+        (label: 'Admin', icon: Icons.admin_panel_settings_outlined, selectedIcon: Icons.admin_panel_settings_rounded, index: 2),
+      (label: 'Panel', icon: Icons.dashboard_outlined, selectedIcon: Icons.dashboard_rounded, index: panelIndex),
+      (label: 'Mi cuenta', icon: Icons.person_outline_rounded, selectedIcon: Icons.person_rounded, index: accountIndex),
+    ];
+
     return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 18,
-        title: const CubaRedBrand(),
-        actions: [
-          IconButton(
-            tooltip: 'Notificaciones',
-            onPressed: () => _showComingSoon(context),
-            icon: const Icon(Icons.notifications_none_rounded),
-          ),
-          const SizedBox(width: 8),
-        ],
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(66),
+        child: AppBar(
+          automaticallyImplyLeading: false,
+          titleSpacing: 18,
+          title: const CubaRedBrand(),
+          actions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: PopupMenuButton<int>(
+                tooltip: 'Abrir menú',
+                onSelected: goTo,
+                offset: const Offset(0, 48),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                icon: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(color: const Color(0xFFE5EAF0)),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(Icons.menu_rounded, color: cubaBlue, size: 22),
+                ),
+                itemBuilder: (context) => [
+                  const PopupMenuItem(value: 0, child: _MenuItem(icon: Icons.home_outlined, label: 'Inicio')),
+                  const PopupMenuItem(value: 1, child: _MenuItem(icon: Icons.storefront_outlined, label: 'Tiendas')),
+                  const PopupMenuItem(value: -1, child: _MenuItem(icon: Icons.workspace_premium_outlined, label: 'Planes y referencias')),
+                  PopupMenuItem(value: panelIndex, child: const _MenuItem(icon: Icons.dashboard_outlined, label: 'Panel')),
+                  PopupMenuItem(value: accountIndex, child: const _MenuItem(icon: Icons.person_outline_rounded, label: 'Mi cuenta')),
+                  if (isAdmin)
+                    const PopupMenuItem(value: 2, child: _MenuItem(icon: Icons.admin_panel_settings_outlined, label: 'Administración')),
+                ],
+              ),
+            ),
+          ],
+          backgroundColor: Colors.white,
+          foregroundColor: cubaBlueDeep,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          shape: const Border(bottom: BorderSide(color: Color(0xFFE5EAF0), width: 0.7)),
+        ),
       ),
       body: IndexedStack(index: selectedIndex, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex,
-        onDestinationSelected: goTo,
-        backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFEAF1F9),
-        elevation: 8,
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Inicio',
-          ),
-          const NavigationDestination(
-            icon: Icon(Icons.storefront_outlined),
-            selectedIcon: Icon(Icons.storefront_rounded),
-            label: 'Tiendas',
-          ),
-          if (isAdmin)
-            const NavigationDestination(
-              icon: Icon(Icons.admin_panel_settings_outlined),
-              selectedIcon: Icon(Icons.admin_panel_settings_rounded),
-              label: 'Admin',
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border.all(color: const Color(0x262D5680)),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: const [
+                    BoxShadow(color: Color(0x21123B70), blurRadius: 28, offset: Offset(0, 9)),
+                    BoxShadow(color: Colors.white, blurRadius: 0, offset: Offset(0, 1)),
+                  ],
+                ),
+                child: Row(
+                  children: destinations.map((item) {
+                    final active = selectedIndex == item.index;
+                    return Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: Material(
+                          color: active ? const Color(0xFFEAF1F9) : Colors.transparent,
+                          borderRadius: BorderRadius.circular(15),
+                          child: InkWell(
+                            onTap: () => goTo(item.index),
+                            borderRadius: BorderRadius.circular(15),
+                            child: SizedBox(
+                              height: 54,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    active ? item.selectedIcon : item.icon,
+                                    size: 22,
+                                    color: active ? cubaRed : const Color(0xFF748195),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 9.5,
+                                      height: 1.1,
+                                      fontWeight: active ? FontWeight.w800 : FontWeight.w700,
+                                      color: active ? cubaBlue : const Color(0xFF748195),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
             ),
-          const NavigationDestination(
-            icon: Icon(Icons.dashboard_outlined),
-            selectedIcon: Icon(Icons.dashboard_rounded),
-            label: 'Panel',
           ),
-          const NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Mi cuenta',
-          ),
-        ],
+        ),
       ),
     );
   }
+}
+
+class _MenuItem extends StatelessWidget {
+  const _MenuItem({required this.icon, required this.label});
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Row(
+        children: [
+          Icon(icon, size: 19, color: cubaBlue),
+          const SizedBox(width: 11),
+          Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: cubaBlueDeep)),
+        ],
+      );
 }
 
 class CubaRedBrand extends StatelessWidget {
@@ -172,13 +258,15 @@ class CubaRedBrand extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: 31,
-          height: 31,
-          decoration: BoxDecoration(
-            color: cubaBlue,
-            borderRadius: BorderRadius.circular(9),
-          ),
+        Transform.rotate(
+          angle: -0.07,
+          child: Container(
+            width: 31,
+            height: 31,
+            decoration: BoxDecoration(
+              color: cubaBlue,
+              borderRadius: BorderRadius.circular(9),
+            ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -189,6 +277,7 @@ class CubaRedBrand extends StatelessWidget {
               const SizedBox(width: 2),
               _bar(8, Colors.white),
             ],
+            ),
           ),
         ),
         const SizedBox(width: 9),
@@ -647,61 +736,182 @@ class _AccountScreenState extends State<AccountScreen> {
       );
     }
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(22, 24, 22, 32),
-      children: [
-        const _SectionTitle(title: 'Mi cuenta', subtitle: 'Usa la misma cuenta de CubaRed web.'),
-        const SizedBox(height: 22),
-        SegmentedButton<bool>(
-          segments: const [
-            ButtonSegment(value: true, label: Text('Iniciar sesión')),
-            ButtonSegment(value: false, label: Text('Crear cuenta')),
-          ],
-          selected: {isLogin},
-          onSelectionChanged: (value) => setState(() => isLogin = value.first),
-        ),
-        const SizedBox(height: 18),
-        if (!isLogin) ...[
-          TextField(controller: name, textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Nombre')),
-          const SizedBox(height: 12),
-        ],
-        TextField(
-          controller: email,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          decoration: const InputDecoration(labelText: 'Correo electrónico'),
-        ),
-        const SizedBox(height: 12),
-        TextField(
-          controller: password,
-          obscureText: true,
-          autofillHints: [isLogin ? AutofillHints.password : AutofillHints.newPassword],
-          decoration: const InputDecoration(labelText: 'Contraseña'),
-        ),
-        if (isLogin)
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: busy ? null : resetPassword,
-              child: const Text('¿Olvidaste tu contraseña?'),
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(18, 24, 18, 34),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              border: Border.all(color: const Color(0xFFE5EAF0)),
+              borderRadius: BorderRadius.circular(19),
+              boxShadow: const [
+                BoxShadow(color: Color(0x1A123B70), blurRadius: 34, offset: Offset(0, 14)),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('ÁREA DE CLIENTES', style: TextStyle(color: cubaRed, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4)),
+                const SizedBox(height: 7),
+                Text(
+                  isLogin ? 'Bienvenido de nuevo' : 'Crea tu cuenta',
+                  style: const TextStyle(fontSize: 27, height: 1.15, letterSpacing: -0.8, color: cubaBlueDeep, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  isLogin ? 'Accede para continuar con tu negocio.' : 'Únete a CubaRed y conecta tu negocio con Cuba.',
+                  style: const TextStyle(fontSize: 13, height: 1.55, color: Color(0xFF718093)),
+                ),
+                const SizedBox(height: 22),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(color: const Color(0xFFF1F4F8), borderRadius: BorderRadius.circular(10)),
+                  child: Row(
+                    children: [
+                      Expanded(child: _AuthTab(label: 'Iniciar sesión', selected: isLogin, onTap: () => setState(() => isLogin = true))),
+                      Expanded(child: _AuthTab(label: 'Crear cuenta', selected: !isLogin, onTap: () => setState(() => isLogin = false))),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                if (!isLogin) ...[
+                  _AuthField(
+                    controller: name,
+                    label: 'Nombre',
+                    hint: 'Tu nombre',
+                    textCapitalization: TextCapitalization.words,
+                    autofillHints: const [AutofillHints.name],
+                  ),
+                  const SizedBox(height: 14),
+                ],
+                _AuthField(
+                  controller: email,
+                  label: 'Correo electrónico',
+                  hint: 'tu@correo.com',
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                ),
+                const SizedBox(height: 14),
+                _AuthField(
+                  controller: password,
+                  label: 'Contraseña',
+                  hint: 'Tu contraseña',
+                  obscureText: true,
+                  autofillHints: [isLogin ? AutofillHints.password : AutofillHints.newPassword],
+                ),
+                if (isLogin)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: busy ? null : resetPassword,
+                      style: TextButton.styleFrom(foregroundColor: cubaBlue, padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 10)),
+                      child: const Text('¿Olvidaste tu contraseña?', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                    ),
+                  )
+                else
+                  const Padding(
+                    padding: EdgeInsets.only(top: 10),
+                    child: Text('Usa un correo válido y una contraseña segura.', style: TextStyle(fontSize: 11, color: Color(0xFF8290A0))),
+                  ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 49,
+                  child: FilledButton(
+                    onPressed: busy ? null : submit,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: cubaBlue,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(9)),
+                    ),
+                    child: busy
+                        ? const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : Text(isLogin ? 'Entrar en mi cuenta  →' : 'Crear mi cuenta  →', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
+                  ),
+                ),
+              ],
             ),
           ),
-        const SizedBox(height: 18),
-        FilledButton(
-          onPressed: busy ? null : submit,
-          style: FilledButton.styleFrom(
-            backgroundColor: cubaBlue,
-            minimumSize: const Size.fromHeight(50),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-          child: busy
-              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : Text(isLogin ? 'Entrar' : 'Crear cuenta'),
         ),
-      ],
+      ),
     );
   }
+}
+
+class _AuthTab extends StatelessWidget {
+  const _AuthTab({required this.label, required this.selected, required this.onTap});
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Material(
+        color: selected ? Colors.white : Colors.transparent,
+        borderRadius: BorderRadius.circular(7),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(7),
+          child: Container(
+            height: 40,
+            alignment: Alignment.center,
+            decoration: selected
+                ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(7),
+                    boxShadow: const [BoxShadow(color: Color(0x14172B45), blurRadius: 8, offset: Offset(0, 2))],
+                  )
+                : null,
+            child: Text(label, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: selected ? cubaBlueDeep : const Color(0xFF718093))),
+          ),
+        ),
+      );
+}
+
+class _AuthField extends StatelessWidget {
+  const _AuthField({
+    required this.controller,
+    required this.label,
+    required this.hint,
+    this.keyboardType,
+    this.obscureText = false,
+    this.textCapitalization = TextCapitalization.none,
+    this.autofillHints,
+  });
+  final TextEditingController controller;
+  final String label, hint;
+  final TextInputType? keyboardType;
+  final bool obscureText;
+  final TextCapitalization textCapitalization;
+  final Iterable<String>? autofillHints;
+
+  @override
+  Widget build(BuildContext context) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: cubaBlueDeep)),
+          const SizedBox(height: 7),
+          TextField(
+            controller: controller,
+            keyboardType: keyboardType,
+            obscureText: obscureText,
+            textCapitalization: textCapitalization,
+            autofillHints: autofillHints,
+            decoration: InputDecoration(
+              hintText: hint,
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: Color(0xFFDFE5ED))),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: Color(0xFFDFE5ED))),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(9), borderSide: const BorderSide(color: cubaBlue, width: 1.4)),
+            ),
+          ),
+        ],
+      );
 }
 
 class _Eyebrow extends StatelessWidget {
