@@ -66,7 +66,7 @@ if (year) year.textContent = new Date().getFullYear();
     if(account)account.hidden=view!=="account";
     if(planChat)planChat.hidden=view!=="plan-chat";
     if(admin)admin.hidden=view!=="admin";
-    if(footer)footer.hidden=["panel","account","stores"].includes(view);
+    if(footer)footer.hidden=["panel","account","stores","admin","plan-chat"].includes(view);
     nav.forEach(a=>{if(a.dataset.viewTarget===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
     if(view==="stores")document.querySelector("#ver-tiendas")?.scrollIntoView({behavior:"auto",block:"start"});
     else window.scrollTo({top:0,behavior:"auto"});
