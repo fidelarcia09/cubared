@@ -559,6 +559,66 @@ body{max-width:100%;overflow-x:clip}
 @media(min-width:761px) and (max-width:1050px){.store-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .store-review-highlight{outline:3px solid rgba(214,40,57,.22);outline-offset:4px;transition:outline .2s}
+
+/* Ajuste global de espacios: contenido más cerca del encabezado en todas las vistas. */
+.site-header{height:68px}
+html{scroll-padding-top:76px}
+.section,.section-tools{padding-top:64px;padding-bottom:68px}
+.section-heading{margin-bottom:30px}
+.compact-heading{margin-bottom:28px}
+.directory-section{padding:34px 0 48px!important}
+.store-directory-heading{margin-bottom:14px}
+.directory-title-row{margin-bottom:11px}
+.store-province-list{padding-top:10px;padding-bottom:3px}
+.app-view{min-height:calc(100vh - 120px);padding:26px 12px 42px!important}
+.app-view-shell{padding:24px 22px}
+.account-view{padding-top:24px!important;padding-bottom:42px!important}
+.account-profile-head{padding-bottom:16px;margin-bottom:17px}
+.store-panel-wrap{padding-top:0}
+.store-panel-heading{margin-bottom:16px}
+.store-card{padding:24px}
+.store-card-heading{margin-bottom:16px}
+.store-overview-card{margin-bottom:16px}
+.store-management-grid{gap:16px}
+.store-reviews{margin-top:24px}
+.store-detail-back{margin-bottom:12px}
+.store-detail-products-heading{margin-top:22px}
+.plans-top{padding-top:54px;padding-bottom:60px}
+.plans-section{padding-top:62px;padding-bottom:62px}
+.contact-section{padding-top:62px;padding-bottom:62px}
+.feature-inner{padding-top:58px;padding-bottom:58px;min-height:520px}
+.trust-inner{min-height:58px}
+@media(max-width:900px){
+ .section,.section-tools{padding-top:52px;padding-bottom:56px}
+ .feature-inner{padding-top:48px;padding-bottom:48px;min-height:auto}
+}
+@media(max-width:680px){
+ .site-header{height:60px}
+ .main-nav{top:59px}
+ .section,.section-tools{padding-top:38px;padding-bottom:44px}
+ .section-heading{margin-bottom:22px}
+ .compact-heading{margin-bottom:20px}
+ .directory-section{padding:23px 0 34px!important}
+ .store-directory-heading{margin-bottom:11px}
+ .store-province-list{padding-top:8px;padding-bottom:2px}
+ .app-view{min-height:calc(100vh - 100px);padding:16px 10px 32px!important}
+ .app-view-shell{padding:19px 15px}
+ .account-view{padding-top:15px!important;padding-bottom:32px!important}
+ .account-profile-head{padding-bottom:13px;margin-bottom:14px}
+ .store-panel-heading{margin-bottom:12px}
+ .store-card{padding:18px 14px}
+ .store-card-heading{margin-bottom:13px}
+ .store-overview-card{margin-bottom:13px}
+ .store-management-grid{gap:12px}
+ .store-reviews{margin-top:19px}
+ .store-detail-back{margin-bottom:9px}
+ .store-detail-products-heading{margin-top:18px}
+ .plans-top,.plans-section{padding-top:42px;padding-bottom:44px}
+ .contact-section{padding-top:42px;padding-bottom:44px}
+ .feature-inner{padding-top:40px;padding-bottom:40px}
+ .trust-inner{min-height:50px}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
