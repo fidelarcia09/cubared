@@ -9,6 +9,44 @@
   const $ = (id) => document.getElementById(id);
   const provinces = ["Pinar del Río","Artemisa","La Habana","Mayabeque","Matanzas","Villa Clara","Cienfuegos","Sancti Spíritus","Ciego de Ávila","Camagüey","Las Tunas","Holguín","Granma","Santiago de Cuba","Guantánamo","Isla de la Juventud"];
   let currentUser = null, currentStore = null, currentProducts = [], currentPlan = {label:"Gratis",limit:5};
+  const THEME_PRESETS = {
+    cubared:{label:"CubaRed · Azul y rojo",primary:"#123B70",accent:"#D62839"},
+    ocean:{label:"Océano · Azul y turquesa",primary:"#124E78",accent:"#16A6C7"},
+    forest:{label:"Naturaleza · Verde y esmeralda",primary:"#245B45",accent:"#2FA77A"},
+    graphite:{label:"Grafito · Carbón y plata",primary:"#303846",accent:"#8795A8"},
+    sunset:{label:"Atardecer · Violeta y coral",primary:"#593A83",accent:"#E16A75"}
+  };
+  function validHex(value){return /^#[0-9A-Fa-f]{6}$/.test(String(value||""));}
+  function themeColors(store){
+    const preset=THEME_PRESETS[store?.theme_preset]||THEME_PRESETS.cubared;
+    if(store?.theme_preset==="custom"&&validHex(store.theme_primary)&&validHex(store.theme_accent))
+      return {primary:store.theme_primary,accent:store.theme_accent};
+    return preset;
+  }
+  function themeStyle(store){
+    const colors=themeColors(store);
+    return "--store-primary:"+colors.primary+";--store-accent:"+colors.accent;
+  }
+  function allowedThemes(){
+    if(currentPlan.label==="Básico")return ["cubared","ocean"];
+    if(currentPlan.label==="Pro")return ["cubared","ocean","forest","graphite"];
+    if(currentPlan.label==="Ultra"||currentPlan.label==="Socio")return Object.keys(THEME_PRESETS);
+    return ["cubared"];
+  }
+  function populateThemeEditor(){
+    const select=$("edit-store-theme"),note=$("edit-store-theme-note");
+    if(!select)return;
+    const allowed=allowedThemes();
+    select.innerHTML=Object.keys(THEME_PRESETS).map(key=>'<option value="'+key+'" '+(allowed.includes(key)?"":"disabled")+ '>'+esc(THEME_PRESETS[key].label)+(allowed.includes(key)?"":" · requiere otro plan")+'</option>').join("")+
+      '<option value="custom" '+(currentPlan.label==="Socio"?"":"disabled")+'>Colores personalizados · Plan Socio</option>';
+    const active=currentStore?.theme_preset||"cubared";
+    select.value=allowed.includes(active)||(active==="custom"&&currentPlan.label==="Socio")?active:"cubared";
+    if(note)note.textContent=currentPlan.label==="Gratis"?"Gratis incluye la identidad clásica de CubaRed.":currentPlan.label==="Básico"?"Básico incluye 2 combinaciones de colores.":currentPlan.label==="Pro"?"Pro incluye 4 combinaciones de colores.":currentPlan.label==="Ultra"?"Ultra incluye todas las combinaciones disponibles.":"Socio incluye todas las combinaciones y colores personalizados.";
+    const custom=$("edit-store-custom-colors");
+    if(custom)custom.hidden=select.value!=="custom";
+    if($("edit-store-primary"))$("edit-store-primary").value=validHex(currentStore?.theme_primary)?currentStore.theme_primary:"#123B70";
+    if($("edit-store-accent"))$("edit-store-accent").value=validHex(currentStore?.theme_accent)?currentStore.theme_accent:"#D62839";
+  }
 
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -53,11 +91,13 @@
     if (mode !== "error") clearMessage();
   }
   function populateProvinces() {
-    const select = $("store-province");
-    if (!select || select.options.length > 1) return;
-    provinces.forEach((province) => {
-      const option = document.createElement("option");
-      option.value = province; option.textContent = province; select.appendChild(option);
+    ["store-province","edit-store-province"].forEach((id) => {
+      const select=$(id);
+      if(!select||select.options.length>1)return;
+      provinces.forEach((province)=>{
+        const option=document.createElement("option");
+        option.value=province;option.textContent=province;select.appendChild(option);
+      });
     });
   }
   function locationText(store) { return [store.municipality,store.province].filter(Boolean).join(", "); }
@@ -131,6 +171,9 @@
     const reviewStyle = currentStore.review_style || "cards";
     const choice = document.querySelector('input[name="store-review-style"][value="' + reviewStyle + '"]');
     if (choice) choice.checked = true;
+    const fields={"edit-store-name":currentStore.name,"edit-store-description":currentStore.description,"edit-store-email":currentStore.email,"edit-store-whatsapp":currentStore.whatsapp,"edit-store-province":currentStore.province,"edit-store-municipality":currentStore.municipality};
+    Object.entries(fields).forEach(([id,value])=>{if($(id))$(id).value=value||"";});
+    populateThemeEditor();
   }
   function withTimeout(promise,ms=15000){
     return new Promise((resolve,reject)=>{
@@ -152,7 +195,7 @@
       setPanelMode("loading");
       await withTimeout(refreshCurrentPlan(),12000);
       if(version!==panelLoadVersion)return;
-      const result=await withTimeout(supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,created_at").eq("owner_id",currentUser.id).maybeSingle(),15000);
+      const result=await withTimeout(supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,theme_preset,theme_primary,theme_accent,created_at").eq("owner_id",currentUser.id).maybeSingle(),15000);
       if(version!==panelLoadVersion)return;
       if(result.error){setPanelMode("error");showMessage("No se pudo cargar tu tienda. Comprueba tu conexión e inténtalo de nuevo.","error");return;}
       if(!result.data){currentStore=null;currentProducts=[];setPanelMode("create");return;}
@@ -245,10 +288,13 @@
     const digits = String(store.whatsapp || "").replace(/\D/g,"");
     const wa = digits ? "https://wa.me/" + digits + "?text=" + encodeURIComponent("Hola, vi tu tienda en CubaRed.") : "";
     const style = ["cards","minimal","featured"].includes(store.review_style) ? store.review_style : "cards";
+    const colors=themeColors(store);
+    detail.style.setProperty("--store-primary",colors.primary);
+    detail.style.setProperty("--store-accent",colors.accent);
     detail.innerHTML = '<div class="store-detail-toolbar"><button class="store-detail-back" type="button" id="store-detail-back">← Volver a las tiendas</button>' +
       '<button class="store-cart-toggle" type="button" id="store-cart-toggle" aria-expanded="false">Carrito <span class="store-cart-count" id="store-cart-count">0</span></button></div>' +
       '<section class="store-cart-panel" id="store-cart-panel" hidden></section><p class="store-cart-feedback" id="store-cart-feedback" role="status" aria-live="polite"></p>' +
-      '<article class="store-detail-hero">' +
+      '<article class="store-detail-hero" style="' + esc(themeStyle(store)) + '">' +
       '<img class="store-detail-cover" src="' + esc(cover) + '" alt="Foto de ' + esc(store.name) + '">' +
       '<div class="store-detail-info"><div class="public-store-location">' + esc(locationText(store)) + '</div>' +
       '<div class="store-detail-title-row"><h2>' + esc(store.name) + '</h2>' + publicPlanBadge(store) + '</div><p>' + esc(store.description) + '</p>' +
@@ -448,7 +494,7 @@
     if (!grid || !empty) return;
     grid.innerHTML = filtered.map((store) => {
       const cover = imageUrl(store.cover_image_path);
-      return '<article class="public-store-card" role="button" tabindex="0" data-open-store="' + esc(store.id) + '" aria-label="Ver tienda ' + esc(store.name) + '">' +
+      return '<article class="public-store-card" style="' + esc(themeStyle(store)) + '" role="button" tabindex="0" data-open-store="' + esc(store.id) + '" aria-label="Ver tienda ' + esc(store.name) + '">' +
         '<img class="public-store-cover" src="' + esc(cover) + '" alt="" loading="lazy">' +
         '<div class="public-store-body"><div class="public-store-title-row"><h2>' + esc(store.name) + '</h2>' + publicPlanBadge(store) + '</div>' +
         '<div class="public-store-location">' + esc(locationText(store)) + '</div></div></article>';
@@ -463,7 +509,7 @@
   async function loadDirectory() {
     const grid = $("store-directory-grid"), empty = $("store-directory-empty");
     if (!grid || !empty || !supa) return;
-    const result = await supa.from("public_store_directory").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,review_style,created_at,plan_code,plan_label").order("created_at",{ascending:false});
+    const result = await supa.from("public_store_directory").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,review_style,created_at,plan_code,plan_label,theme_preset,theme_primary,theme_accent").order("created_at",{ascending:false});
     if (result.error) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "No se pudieron cargar las tiendas. Inténtalo de nuevo."; return; }
     directoryStores = result.data || [];
     directoryProducts = new Map();
@@ -637,76 +683,78 @@
     await loadOwnedProducts(); await loadDirectory(); showMessage("Producto eliminado.","success");
   });
 
-  const editStoreButton = $("toggle-store-edit");
-  const coverEditForm = $("store-cover-edit-form");
-  const coverEditFile = $("store-cover-edit-file");
-  const coverEditStatus = $("store-cover-edit-status");
-
-  editStoreButton?.addEventListener("click",() => {
-    if (!coverEditForm) return;
-    coverEditForm.hidden = !coverEditForm.hidden;
-    editStoreButton.innerHTML = coverEditForm.hidden ? 'Editar tienda <span>→</span>' : 'Cerrar edición <span>×</span>';
-    if (!coverEditForm.hidden) coverEditForm.scrollIntoView({behavior:"smooth",block:"nearest"});
+  const editStoreButton=$("toggle-store-edit");
+  const storeEditForm=$("store-edit-form");
+  const storeEditFile=$("edit-store-cover");
+  const storeEditStatus=$("store-edit-status");
+  editStoreButton?.addEventListener("click",()=>{
+    if(!storeEditForm)return;
+    storeEditForm.hidden=!storeEditForm.hidden;
+    editStoreButton.innerHTML=storeEditForm.hidden?'Editar tienda <span>→</span>':'Cerrar edición <span>×</span>';
+    if(!storeEditForm.hidden){renderOwnedStore();storeEditForm.scrollIntoView({behavior:"smooth",block:"nearest"});}
   });
-
-  coverEditFile?.addEventListener("change",(event) => {
-    const file = event.target.files[0];
-    $("store-cover-edit-filename").textContent = file ? file.name : "Selecciona una imagen para reemplazar la portada actual";
-    if (coverEditStatus) { coverEditStatus.textContent = ""; coverEditStatus.className = "store-cover-edit-status"; }
+  $("edit-store-theme")?.addEventListener("change",()=>{
+    const custom=$("edit-store-custom-colors");
+    if(custom)custom.hidden=$("edit-store-theme").value!=="custom";
   });
-
-  coverEditForm?.addEventListener("submit",async (event) => {
+  storeEditFile?.addEventListener("change",(event)=>{
+    const file=event.target.files[0];
+    $("edit-store-cover-filename").textContent=file?file.name:"Se mantiene la portada actual";
+    if(storeEditStatus){storeEditStatus.textContent="";storeEditStatus.className="store-cover-edit-status";}
+  });
+  storeEditForm?.addEventListener("submit",async(event)=>{
     event.preventDefault();
-    if (!currentUser || !currentStore) return setPanelMode("login");
-    const file = coverEditFile.files[0];
-    try { validateImage(file,true); }
-    catch (error) {
-      if (coverEditStatus) { coverEditStatus.textContent = error.message; coverEditStatus.className = "store-cover-edit-status is-error"; }
-      return;
-    }
-    const oldPath = currentStore.cover_image_path;
-    const newPath = currentUser.id + "/" + currentStore.id + "/cover-" + crypto.randomUUID() + "." + extensionFor(file);
-    const button = $("store-cover-edit-submit");
-    button.disabled = true;
-    button.textContent = "Actualizando foto…";
-    if (coverEditStatus) { coverEditStatus.textContent = ""; coverEditStatus.className = "store-cover-edit-status"; }
-    try {
-      await uploadImage(file,newPath);
-      const updated = await supa.from("stores")
-        .update({cover_image_path:newPath})
-        .eq("id",currentStore.id)
-        .eq("owner_id",currentUser.id)
-        .select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,created_at")
-        .maybeSingle();
-      if (updated.error) throw updated.error;
-      if (!updated.data) throw new Error("No se pudo confirmar el cambio de portada. Comprueba los permisos de tu tienda.");
-      currentStore = updated.data;
+    if(!currentUser||!currentStore)return setPanelMode("login");
+    const name=$("edit-store-name").value.trim();
+    const description=$("edit-store-description").value.trim();
+    const email=$("edit-store-email").value.trim().toLowerCase();
+    const whatsapp=$("edit-store-whatsapp").value.trim();
+    const province=$("edit-store-province").value;
+    const municipality=$("edit-store-municipality").value.trim();
+    const theme=$("edit-store-theme").value;
+    const file=storeEditFile.files[0];
+    const allowed=allowedThemes();
+    if(name.length<2||name.length>100||!description||description.length>1200||!email||!$("edit-store-email").checkValidity()||!whatsapp||!(/^[+]?[0-9 ()-]{7,24}$/.test(whatsapp))||!province||municipality.length<2)
+      return setEditStatus("Revisa los datos del negocio, el correo, WhatsApp y la ubicación.","error");
+    if(!allowed.includes(theme)&&!(theme==="custom"&&currentPlan.label==="Socio"))
+      return setEditStatus("Esa combinación no está incluida en tu plan actual.","error");
+    try{validateImage(file,false);}catch(error){return setEditStatus(error.message,"error");}
+    const button=$("store-edit-submit");
+    button.disabled=true;button.textContent="Guardando cambios…";
+    let newPath=null;
+    const oldPath=currentStore.cover_image_path;
+    try{
+      if(file){
+        newPath=currentUser.id+"/"+currentStore.id+"/cover-"+crypto.randomUUID()+"."+extensionFor(file);
+        await uploadImage(file,newPath);
+      }
+      const colors=theme==="custom"?{primary:$("edit-store-primary").value,accent:$("edit-store-accent").value}:THEME_PRESETS[theme];
+      if(!validHex(colors.primary)||!validHex(colors.accent))throw new Error("Selecciona dos colores válidos.");
+      const values={name,description,email,whatsapp,province,municipality,theme_preset:theme,theme_primary:theme==="custom"?colors.primary:null,theme_accent:theme==="custom"?colors.accent:null};
+      if(newPath)values.cover_image_path=newPath;
+      const updated=await supa.from("stores").update(values).eq("id",currentStore.id).eq("owner_id",currentUser.id)
+        .select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,theme_preset,theme_primary,theme_accent,created_at").maybeSingle();
+      if(updated.error)throw updated.error;
+      if(!updated.data)throw new Error("No se pudo confirmar la actualización de tu tienda.");
+      currentStore=updated.data;
       renderOwnedStore();
-      const directoryStore = directoryStores.find((item) => item.id === currentStore.id);
-      if (directoryStore) directoryStore.cover_image_path = newPath;
-      if (oldPath && oldPath !== newPath) {
-        const removed = await supa.storage.from(BUCKET).remove([oldPath]);
-        if (removed.error) console.warn("La portada anterior no pudo limpiarse del almacenamiento.",removed.error);
+      if(oldPath&&newPath&&oldPath!==newPath){
+        const removed=await supa.storage.from(BUCKET).remove([oldPath]);
+        if(removed.error)console.warn("No se pudo limpiar la portada anterior.",removed.error);
       }
       await loadDirectory();
-      coverEditForm.reset();
-      $("store-cover-edit-filename").textContent = "Selecciona una imagen para reemplazar la portada actual";
-      if (coverEditStatus) {
-        coverEditStatus.textContent = "¡Foto de la tienda actualizada correctamente!";
-        coverEditStatus.className = "store-cover-edit-status is-success";
-      }
-      showMessage("La foto de portada de tu tienda se actualizó correctamente.","success");
-    } catch (error) {
-      await supa.storage.from(BUCKET).remove([newPath]);
-      if (coverEditStatus) {
-        coverEditStatus.textContent = error.message || "No se pudo actualizar la foto. Inténtalo de nuevo.";
-        coverEditStatus.className = "store-cover-edit-status is-error";
-      }
-    } finally {
-      button.disabled = false;
-      button.innerHTML = 'Guardar nueva foto <span>→</span>';
-    }
+      if(storeEditStatus){storeEditStatus.textContent="¡Tu tienda se actualizó correctamente!";storeEditStatus.className="store-cover-edit-status is-success";}
+      showMessage("Se guardaron los datos, el diseño y la portada de tu tienda.","success");
+      storeEditForm.hidden=true;
+      editStoreButton.innerHTML='Editar tienda <span>→</span>';
+    }catch(error){
+      if(newPath)await supa.storage.from(BUCKET).remove([newPath]);
+      setEditStatus(error.message||"No se pudieron guardar los cambios.","error");
+    }finally{button.disabled=false;button.innerHTML='Guardar todos los cambios <span>→</span>';}
   });
+  function setEditStatus(message,type){
+    if(storeEditStatus){storeEditStatus.textContent=message;storeEditStatus.className="store-cover-edit-status is-"+(type||"info");}
+  }
 
   $("store-cover-file")?.addEventListener("change",(event) => {
     const file = event.target.files[0]; $("store-cover-filename").textContent = file ? file.name : "Ninguna imagen seleccionada";
