@@ -1,25 +1,18 @@
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'cuba_config.dart';
+import 'features.dart';
 
-const supabaseUrl = 'https://auocjrjxauoeyrbrmxhy.supabase.co';
-const supabasePublishableKey = 'sb_publishable_4erIFajLhkb8T0iRuNFhxw__o8h8jjQ';
-
-const cubaBlue = Color(0xFF123B70);
-const cubaBlueDeep = Color(0xFF0D2D55);
-const cubaRed = Color(0xFFD62839);
-const cubaPaper = Color(0xFFF5F7FA);
-const storeMediaBucket = 'cubared-store-media';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Supabase.initialize(
     url: supabaseUrl,
-    publishableKey: supabasePublishableKey,
+    anonKey: supabasePublishableKey,
   );
   runApp(const CubaRedApp());
 }
-
-final supabase = Supabase.instance.client;
 
 class CubaRedApp extends StatelessWidget {
   const CubaRedApp({super.key});
@@ -95,9 +88,9 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomeScreen(onExplore: () => goTo(1), onPanel: () => goTo(2)),
-      const StoresScreen(),
-      PanelScreen(session: session, onSignIn: () => goTo(3)),
+      HomeHubScreen(onExplore: () => goTo(1), onPanel: () => goTo(2), onSignIn: () => goTo(3)),
+      const StoresHubScreen(),
+      OwnerPanelScreen(session: session, onSignIn: () => goTo(3)),
       AccountScreen(session: session),
     ];
 
