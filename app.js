@@ -75,8 +75,8 @@ if (year) year.textContent = new Date().getFullYear();
   }
   targets.forEach(a=>a.addEventListener("click",e=>{const v=a.dataset.viewTarget;if(!v)return;e.preventDefault();show(v)}));
   document.addEventListener("cubared:navigate",e=>show(e.detail?.view||"home"));
-  window.addEventListener("hashchange",()=>{const h=location.hash;const recovering=new URLSearchParams(location.search).get("mode")==="recovery"||new URLSearchParams(h.slice(1)).get("type")==="recovery";if(recovering)return;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":h==="#planes"?"plans":h==="#informacion"?"info":"home")});
-  const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":h==="#planes"?"plans":h==="#informacion"?"info":"home");
+  window.addEventListener("hashchange",()=>{const h=location.hash;const recovering=new URLSearchParams(location.search).get("mode")==="recovery"||new URLSearchParams(h.slice(1)).get("type")==="recovery";if(recovering)return;if(h.startsWith("#info-")){show("info");document.querySelector(h)?.scrollIntoView({behavior:"smooth",block:"start"});return;}show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":h==="#planes"?"plans":h==="#informacion"?"info":"home")});
+  const h=location.hash;if(h.startsWith("#info-")){show("info");document.querySelector(h)?.scrollIntoView({behavior:"auto",block:"start"});}else{show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":h==="#planes"?"plans":h==="#informacion"?"info":"home");}
 })();
 
 
