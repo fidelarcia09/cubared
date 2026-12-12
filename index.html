@@ -941,10 +941,47 @@ body[data-theme="dark"] .store-plan-pill{
  body[data-theme="dark"] nav.bottom-nav a[aria-current="page"] .bn-icon{color:#d62839!important}
  body[data-theme="dark"] nav.bottom-nav a:focus-visible{outline-color:#d62839!important}
 }
+
+/* Asistente de CubaRed */
+#cubared-assistant{position:fixed;right:22px;bottom:24px;z-index:80;font-family:inherit}
+#cr-assistant-toggle{width:60px;height:60px;border:0;border-radius:20px;background:var(--blue);color:#fff;box-shadow:0 12px 34px rgba(18,59,112,.28);display:grid;place-items:center;cursor:pointer}
+#cr-assistant-toggle svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#cr-assistant-panel{position:absolute;right:0;bottom:74px;width:min(380px,calc(100vw - 28px));height:min(540px,calc(100dvh - 130px));background:#fff;border:1px solid #e5eaf0;border-radius:22px;box-shadow:0 22px 70px rgba(12,35,64,.24);display:flex;flex-direction:column;overflow:hidden}
+#cr-assistant-panel[hidden]{display:none}
+.cr-assistant-head{padding:16px 18px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cr-assistant-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.cr-assistant-avatar{width:38px;height:38px;border-radius:13px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.cr-assistant-avatar svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cr-assistant-head strong{display:block;font-size:14px;line-height:1.3}
+.cr-assistant-head small{display:block;font-size:11px;opacity:.8;margin-top:3px}
+#cr-assistant-close{border:0;background:rgba(255,255,255,.13);color:#fff;width:34px;height:34px;border-radius:10px;font-size:22px;cursor:pointer}
+#cr-assistant-messages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:#f5f7fa}
+.cr-assistant-message{max-width:88%;padding:11px 13px;border-radius:15px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.cr-assistant-message.is-assistant{align-self:flex-start;background:#fff;border:1px solid #e5eaf0;color:#253448;border-bottom-left-radius:5px}
+.cr-assistant-message.is-user{align-self:flex-end;background:#123b70;color:#fff;border-bottom-right-radius:5px}
+.cr-assistant-foot{padding:10px 13px 13px;border-top:1px solid #e8edf3;background:#fff}
+#cr-assistant-status{display:block;min-height:16px;color:#718096;font-size:10px;margin:0 2px 7px}
+#cr-assistant-form{display:flex;gap:8px;align-items:flex-end}
+#cr-assistant-input{flex:1;min-width:0;max-height:100px;resize:vertical;border:1px solid #dce4ee;border-radius:12px;padding:11px 12px;font:inherit;font-size:13px;outline:none;background:#fff;color:#172333}
+#cr-assistant-input:focus{border-color:#123b70;box-shadow:0 0 0 3px rgba(18,59,112,.1)}
+#cr-assistant-send{border:0;border-radius:11px;padding:0 14px;height:42px;background:#d62839;color:#fff;font-size:12px;font-weight:700;cursor:pointer}
+#cr-assistant-send:disabled{opacity:.55;cursor:wait}
+body[data-theme="dark"] #cr-assistant-panel{background:#142136;border-color:#2b3d55}
+body[data-theme="dark"] #cr-assistant-messages{background:#0f1b2c}
+body[data-theme="dark"] .cr-assistant-message.is-assistant{background:#1b2c43;border-color:#344862;color:#eaf1f9}
+body[data-theme="dark"] .cr-assistant-foot{background:#142136;border-color:#2b3d55}
+body[data-theme="dark"] #cr-assistant-input{background:#0f1b2c;border-color:#344862;color:#f4f7fb}
+body[data-theme="dark"] #cr-assistant-status{color:#aab9cc}
+@media(max-width:760px){
+ #cubared-assistant{right:14px;bottom:calc(82px + env(safe-area-inset-bottom))}
+ #cr-assistant-panel{bottom:72px;width:min(380px,calc(100vw - 28px));height:min(540px,calc(100dvh - 170px))}
+ #cr-assistant-toggle{width:54px;height:54px;border-radius:18px}
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=theme-nav-selection-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
+<script src="assistant.js?v=cubared-assistant-20261212-01" defer></script>
   <script src="store.js?v=plan-colors-20261212-01" defer></script>
   <script src="plans.js?v=chat-alignment-20261212-01" defer></script>
 </head>
@@ -1271,6 +1308,17 @@ body[data-theme="dark"] .store-plan-pill{
       <div id="admin-users-list" class="admin-users-list" aria-live="polite"><p class="workspace-muted">Carga de usuarios pendiente…</p></div>
     </section>
   </section>
+  <aside id="cubared-assistant" aria-label="Asistente de CubaRed">
+    <section id="cr-assistant-panel" hidden aria-label="Conversación con Asistente de CubaRed">
+      <header class="cr-assistant-head">
+        <div class="cr-assistant-brand"><span class="cr-assistant-avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M9 12h.01M15 12h.01M9 16h6M12 3v4M9 3h6"/></svg></span><span><strong>Asistente de CubaRed</strong><small>Ayuda sobre la plataforma</small></span></div>
+        <button id="cr-assistant-close" type="button" aria-label="Cerrar asistente">×</button>
+      </header>
+      <div id="cr-assistant-messages" aria-live="polite" aria-label="Mensajes del asistente"></div>
+      <div class="cr-assistant-foot"><small id="cr-assistant-status">Pregúntame sobre CubaRed.</small><form id="cr-assistant-form"><textarea id="cr-assistant-input" rows="1" maxlength="1500" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta" required></textarea><button id="cr-assistant-send" type="submit">Enviar</button></form></div>
+    </section>
+    <button id="cr-assistant-toggle" type="button" aria-label="Abrir Asistente de CubaRed" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5A3.5 3.5 0 0 1 7.5 3h9A3.5 3.5 0 0 1 20 6.5v7a3.5 3.5 0 0 1-3.5 3.5H11l-5 4v-4.3A3.5 3.5 0 0 1 4 13.5z"/><path d="M8 9h8M8 12.5h5"/></svg></button>
+  </aside>
   <nav class="bottom-nav" aria-label="Navegación inferior">
     <a href="#inicio" data-view-target="home" aria-current="page"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
     <a href="#tiendas" data-view-target="stores"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18l-1.4-6H4.4L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg></span><span>Tiendas</span></a>
