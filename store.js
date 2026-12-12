@@ -118,6 +118,8 @@
     const store = directoryStores.find((item) => item.id === storeId);
     if (!store) return;
     const detail = $("store-detail"), grid = $("store-directory-grid"), empty = $("store-directory-empty");
+    const directoryHeading = document.querySelector(".store-directory-heading");
+    if (directoryHeading) directoryHeading.hidden = true;
     const products = directoryProducts.get(storeId) || [];
     const cover = imageUrl(store.cover_image_path);
     const digits = String(store.whatsapp || "").replace(/\\D/g,"");
@@ -207,6 +209,8 @@
   }
   function showStoreDirectory() {
     $("store-detail").hidden = true;
+    const directoryHeading = document.querySelector(".store-directory-heading");
+    if (directoryHeading) directoryHeading.hidden = false;
     $("store-directory-grid").hidden = false;
     $("store-directory-empty").hidden = directoryStores.length > 0;
     $("store-directory-grid").scrollIntoView({behavior:"smooth",block:"start"});
