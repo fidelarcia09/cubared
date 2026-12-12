@@ -175,18 +175,25 @@
     $("store-detail").hidden = true;
   }
 
-  $("store-directory-grid")?.addEventListener("click",(event) => {
+  // Navegación interna del directorio: permanece siempre dentro de index.html.
+  document.addEventListener("click",(event) => {
     const card = event.target.closest("[data-open-store]");
-    if (card) showStoreDetail(card.dataset.openStore);
+    if (card) {
+      event.preventDefault();
+      showStoreDetail(card.dataset.openStore);
+      return;
+    }
+    if (event.target.closest("#store-detail-back")) {
+      event.preventDefault();
+      showStoreDirectory();
+    }
   });
-  $("store-directory-grid")?.addEventListener("keydown",(event) => {
+  document.addEventListener("keydown",(event) => {
     if (event.key !== "Enter" && event.key !== " ") return;
-    const card = event.target.closest("[data-open-store]");
+    const card = event.target.closest && event.target.closest("[data-open-store]");
     if (!card) return;
-    event.preventDefault(); showStoreDetail(card.dataset.openStore);
-  });
-  $("store-detail")?.addEventListener("click",(event) => {
-    if (event.target.closest("#store-detail-back")) showStoreDirectory();
+    event.preventDefault();
+    showStoreDetail(card.dataset.openStore);
   });
 
   const createForm = $("store-create-form");
