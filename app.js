@@ -55,15 +55,17 @@ if (year) year.textContent = new Date().getFullYear();
 /* Navegación de vistas: todo funciona dentro de index.html. */
 (() => {
   const targets=[...document.querySelectorAll("[data-view-target]")];
-  const panel=document.querySelector("#panel-view"), account=document.querySelector("#account-view");
+  const panel=document.querySelector("#panel-view"), account=document.querySelector("#account-view"), planChat=document.querySelector("#plan-chat-view"), admin=document.querySelector("#admin-view");
   const footer=document.querySelector(".site-footer"), nav=[...document.querySelectorAll(".bottom-nav a")];
   function show(view){
-    if(!["home","stores","panel","account"].includes(view))view="home";
+    if(!["home","stores","panel","account","plan-chat","admin"].includes(view))view="home";
     document.body.dataset.view=view;
     const directoryHeading=document.querySelector(".store-directory-heading");
     if(directoryHeading)directoryHeading.hidden=view!=="stores";
     if(panel)panel.hidden=view!=="panel";
     if(account)account.hidden=view!=="account";
+    if(planChat)planChat.hidden=view!=="plan-chat";
+    if(admin)admin.hidden=view!=="admin";
     if(footer)footer.hidden=["panel","account","stores"].includes(view);
     nav.forEach(a=>{if(a.dataset.viewTarget===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
     if(view==="stores")document.querySelector("#ver-tiendas")?.scrollIntoView({behavior:"auto",block:"start"});
@@ -73,6 +75,6 @@ if (year) year.textContent = new Date().getFullYear();
   }
   targets.forEach(a=>a.addEventListener("click",e=>{const v=a.dataset.viewTarget;if(!v)return;e.preventDefault();show(v)}));
   document.addEventListener("cubared:navigate",e=>show(e.detail?.view||"home"));
-  window.addEventListener("hashchange",()=>{const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":"home")});
+  window.addEventListener("hashchange",()=>{const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":"home")});
   const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":"home");
 })();
