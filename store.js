@@ -367,11 +367,15 @@
     event.preventDefault();
     const button = form.querySelector('[type="submit"]');
     const status = $("review-submit-status");
-    const authCheck = await supa.auth.getUser();
-    const verifiedUser = authCheck.data?.user || null;
-    if (authCheck.error || !verifiedUser) {
+    const authCheck = await supa.auth.getSession();
+    const verifiedUser = authCheck.data?.session?.user || null;
+    if (authCheck.error) {
+      if (status) status.textContent = "No se pudo comprobar la sesión por un problema de conexión. Inténtalo otra vez.";
+      return;
+    }
+    if (!verifiedUser) {
       currentUser = null;
-      if (status) status.textContent = "Tu sesión no está activa. Inicia sesión nuevamente para continuar.";
+      if (status) status.textContent = "Tu sesión ha expirado. Inicia sesión nuevamente para continuar.";
       return;
     }
     currentUser = verifiedUser;
@@ -714,8 +718,14 @@
   if (!supa) { setPanelMode("login"); showMessage("No se pudo cargar el servicio de tiendas. Comprueba tu conexión.","error"); return; }
   populateProvinces();
   loadDirectory();
-  withTimeout(supa.auth.getSession(),12000).then((result) => loadPanel(result.data.session)).catch(() => { setPanelMode("error"); showMessage("No se pudo comprobar tu sesión. Recarga e inténtalo de nuevo.","error"); });
-  supa.auth.onAuthStateChange((event,session) => { if(event==="TOKEN_REFRESHED")return; setTimeout(() => { loadPanel(session).catch(() => { setPanelMode("error"); }); },0); });
+  // INITIAL_SESSION se emite cuando Supabase termina de restaurar la sesión persistida.
+  // Evita competir con getSession() y aplicar una respuesta antigua sin usuario.
+  supa.auth.onAuthStateChange((event,session) => {
+    if(event==="TOKEN_REFRESHED")return;
+    if(event==="SIGNED_OUT"){loadPanel(null);return;}
+    if(session?.user){loadPanel(session);return;}
+    if(event==="INITIAL_SESSION"||event==="SIGNED_IN")loadPanel(session);
+  });
   const refreshPanelOnEntry = () => {
     withTimeout(supa.auth.getSession(),12000).then((result) => loadPanel(result.data.session)).catch(() => { setPanelMode("error"); showMessage("No se pudo actualizar el panel. Comprueba tu conexión.","error"); });
   };
