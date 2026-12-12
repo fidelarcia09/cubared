@@ -118,6 +118,28 @@ body[data-view="panel"] main,body[data-view="account"] main{display:none}
 .account-profile[hidden]{display:none!important}.account-avatar{width:50px;height:50px;border-radius:15px;background:#eaf1f9;color:#123b70;display:grid;place-items:center;font-weight:800;font-size:19px;margin-bottom:14px}
 .account-email{font-size:12px;color:#6d7a8b;word-break:break-word;margin:14px 0}.account-secondary{width:100%;min-height:44px;margin-top:10px;border:1px solid #e5eaf0;border-radius:9px;background:#fff;color:#123b70;font-size:12px;font-weight:800;cursor:pointer}
 @media(max-width:760px){.app-view{padding:42px 18px 70px}.account-layout{grid-template-columns:1fr;gap:24px;max-width:460px}.account-intro{text-align:center}.account-intro h1{font-size:38px}.account-intro>p{margin:0 auto}.account-benefits{display:none}.app-view-shell{padding:28px 22px}.panel-preview{padding:17px;gap:13px}}
+
+/* Anclar la barra al viewport, independiente del desplazamiento del documento. */
+@media(max-width:760px){
+  html,body{transform:none!important}
+  body{padding-bottom:calc(82px + env(safe-area-inset-bottom))!important}
+  nav.bottom-nav{
+    position:fixed!important;
+    inset-inline:0!important;
+    inset-block-end:0!important;
+    top:auto!important;
+    z-index:2147483000!important;
+    display:grid!important;
+    width:100%!important;
+    margin:0!important;
+    transform:translate3d(0,0,0)!important;
+    isolation:isolate;
+    -webkit-transform:translate3d(0,0,0)!important;
+    padding-bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  }
+}
+@media(min-width:761px){nav.bottom-nav{display:none!important}}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
