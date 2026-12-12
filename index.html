@@ -179,6 +179,55 @@ body{max-width:100%;overflow-x:clip}
 /* Perfil limpio cuando la persona ya inició sesión. */
 .account-layout.is-authenticated{grid-template-columns:minmax(0,620px);justify-content:center;max-width:700px}
 .account-layout.is-authenticated .account-card{width:100%}
+
+/* Mi cuenta: acceso centrado y configuración personal bien distribuida. */
+.account-view .account-layout{display:block;width:min(100%,560px);margin:0 auto}
+.account-view .account-card{width:100%;padding:clamp(22px,3.5vw,34px);border-radius:22px;border-color:#dfe7f0;box-shadow:0 18px 54px rgba(18,59,112,.09)}
+.account-layout.is-authenticated{width:min(100%,980px);max-width:980px}
+.account-layout.is-authenticated .account-card{width:100%}
+.account-profile-head{display:flex;align-items:center;gap:17px;padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid #e9eef4}
+.account-profile-head .account-avatar{width:58px;height:58px;flex:0 0 58px;margin:0;border:1px solid #d8e4f1;border-radius:18px;background:linear-gradient(145deg,#edf4fb,#fff);box-shadow:inset 0 1px 0 #fff}
+.account-profile-head .account-kicker{font-size:9px;letter-spacing:.13em;color:#d62839;font-weight:800;margin-bottom:5px}
+.account-profile-head h2{margin:0;font-size:25px;letter-spacing:-.7px;color:#123b70}
+.account-profile-head p{margin:5px 0 0;font-size:12px;line-height:1.6;color:#738196}
+.account-settings-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:18px;align-items:stretch}
+.account-panel{min-width:0;padding:22px;border:1px solid #e2e9f1;border-radius:17px;background:linear-gradient(155deg,#fff 0%,#f8fafd 100%)}
+.account-panel-heading{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.account-panel-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:12px;background:#eaf1f9;color:#123b70}
+.account-panel-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.account-panel-icon.security-icon{background:#fff0f1;color:#c52c3d}
+.account-panel-heading h3{margin:0;color:#123b70;font-size:16px;letter-spacing:-.25px}
+.account-panel-heading p{margin:4px 0 0;color:#8290a1;font-size:11px;line-height:1.5}
+.account-detail{display:grid;gap:6px;padding:13px 0;border-bottom:1px solid #e9eef4}
+.account-detail:first-of-type{padding-top:0}
+.account-detail span{font-size:10px;color:#8793a2;font-weight:700;letter-spacing:.02em}
+.account-detail strong{font-size:13px;line-height:1.5;color:#263e59;overflow-wrap:anywhere;font-weight:700}
+.account-panel .account-secondary{margin-top:22px;background:#fff}
+.account-security .account-panel-heading{margin-bottom:20px}
+.account-security .account-field{margin-bottom:15px}
+.password-input-wrap{position:relative;display:flex;align-items:center}
+.password-input-wrap input{padding-right:48px!important}
+.password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#71839a;cursor:pointer}
+.password-toggle:hover{background:#edf3f9;color:#123b70}
+.password-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.password-toggle .eye-closed{display:none}
+.password-toggle.is-visible .eye-open{display:none}
+.password-toggle.is-visible .eye-closed{display:block}
+.password-toggle:focus-visible{outline:2px solid #4776ac;outline-offset:2px}
+.account-security .account-hint{margin:-3px 0 14px}
+.account-back-home{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px;margin-top:18px;border:1px solid #dfe7f0;border-radius:11px;background:#fff;color:#123b70;font-size:12px;font-weight:800;cursor:pointer}
+.account-back-home:hover{background:#f3f7fb;border-color:#cbd9e8}
+@media(max-width:760px){
+ .account-view .account-layout,.account-layout.is-authenticated{width:100%;max-width:560px}
+ .account-view .account-card{padding:20px 17px;border-radius:18px}
+ .account-profile-head{gap:13px;padding-bottom:19px;margin-bottom:18px}
+ .account-profile-head .account-avatar{width:52px;height:52px;flex-basis:52px}
+ .account-profile-head h2{font-size:22px}
+ .account-settings-grid{grid-template-columns:1fr;gap:14px}
+ .account-panel{padding:18px 16px;border-radius:15px}
+ .account-panel-heading{margin-bottom:17px}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
@@ -404,10 +453,9 @@ body{max-width:100%;overflow-x:clip}
       <a class="button" href="#mi-cuenta" data-view-target="account">Ver mi cuenta <span aria-hidden="true">↗</span></a>
     </div>
   </section>
-  <section class="app-view account-view" id="account-view" aria-labelledby="account-view-title" hidden>
+  <section class="app-view account-view" id="account-view" aria-label="Mi cuenta" hidden>
     <div class="account-layout">
-      <div class="account-intro"><div class="view-eyebrow">TU ESPACIO EN CUBARED</div><h1 id="account-view-title">Tu cuenta, <span>conectada.</span></h1><p>Accede o crea tu cuenta para preparar el espacio digital de tu negocio.</p><div class="account-benefits"><span>Una cuenta para gestionar tu negocio.</span><span>Tu tienda y tus productos en un mismo lugar.</span><span>La misma cuenta servirá para la futura app.</span></div></div>
-      <section class="account-card" aria-label="Acceso a CubaRed">
+      <section class="account-card" aria-label="Acceso y configuración de cuenta">
         <div id="forms"><div class="account-kicker">ÁREA DE CLIENTES</div><h2 id="title">Bienvenido de nuevo</h2><p class="account-sub" id="desc">Accede para continuar con tu negocio.</p>
           <div class="account-tabs" id="tabs" role="tablist"><button class="account-tab" id="login-tab" type="button" role="tab" aria-selected="true">Iniciar sesión</button><button class="account-tab" id="signup-tab" type="button" role="tab" aria-selected="false">Crear cuenta</button></div>
           <div class="msg" id="message" role="status" aria-live="polite"></div>
@@ -416,7 +464,30 @@ body{max-width:100%;overflow-x:clip}
           <form id="forgot-form" hidden novalidate><div class="account-field"><label for="forgot-email">Correo de tu cuenta</label><input id="forgot-email" type="email" autocomplete="email" placeholder="tu@correo.com" required></div><button class="account-primary" type="submit">Enviar enlace de recuperación</button><div class="account-foot"><button class="linkbtn" id="back-login" type="button">Volver al inicio de sesión</button></div></form>
           <form id="recovery-form" hidden novalidate><div class="account-field"><label for="new-password">Nueva contraseña</label><input id="new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres" required></div><div class="account-field"><label for="confirm-password">Confirmar contraseña</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Repite la contraseña" required></div><button class="account-primary" type="submit">Guardar nueva contraseña</button></form>
         </div>
-        <div class="account-profile" id="account" hidden><div class="account-avatar" id="avatar">C</div><h2>¡Hola, <span id="account-name">bienvenido</span>!</h2><div class="account-email" id="account-email"></div><div class="account-email" id="account-phone"></div><button class="account-primary" id="continue" type="button">Ir al inicio</button><button class="account-secondary" id="logout" type="button">Cerrar sesión</button></div>
+        <div class="account-profile" id="account" hidden>
+          <div class="account-profile-head"><div class="account-avatar" id="avatar">C</div><div><div class="account-kicker">CUENTA PERSONAL</div><h2>Mi cuenta</h2><p>Consulta tus datos y administra la seguridad de tu acceso.</p></div></div>
+          <div class="account-settings-grid">
+            <section class="account-panel" aria-labelledby="account-data-title">
+              <div class="account-panel-heading"><span class="account-panel-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><div><h3 id="account-data-title">Datos personales</h3><p>Información de tu cuenta CubaRed.</p></div></div>
+              <div class="account-detail"><span>Nombre</span><strong id="account-name">—</strong></div>
+              <div class="account-detail"><span>Correo electrónico</span><strong id="account-email">—</strong></div>
+              <div class="account-detail"><span>Teléfono</span><strong id="account-phone">—</strong></div>
+              <button class="account-secondary" id="logout" type="button">Cerrar sesión</button>
+            </section>
+            <section class="account-panel account-security" aria-labelledby="password-title">
+              <div class="account-panel-heading"><span class="account-panel-icon security-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span><div><h3 id="password-title">Seguridad</h3><p>Cambia tu contraseña cuando lo necesites.</p></div></div>
+              <form id="change-password-form" novalidate>
+                <div class="account-field"><label for="current-password">Contraseña actual</label><div class="password-input-wrap"><input id="current-password" name="current-password" type="password" autocomplete="current-password" placeholder="Escribe tu contraseña actual" required><button class="password-toggle" type="button" data-password-toggle="current-password" aria-label="Mostrar contraseña actual" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
+                <div class="account-field"><label for="new-account-password">Nueva contraseña</label><div class="password-input-wrap"><input id="new-account-password" name="new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres" required><button class="password-toggle" type="button" data-password-toggle="new-account-password" aria-label="Mostrar nueva contraseña" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
+                <div class="account-field"><label for="repeat-account-password">Repite la nueva contraseña</label><div class="password-input-wrap"><input id="repeat-account-password" name="confirm-new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Vuelve a escribirla" required><button class="password-toggle" type="button" data-password-toggle="repeat-account-password" aria-label="Mostrar confirmación de contraseña" aria-pressed="false"><svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="eye-closed" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></div></div>
+                <p class="account-hint">La nueva contraseña debe tener al menos 8 caracteres.</p>
+                <div class="msg" id="password-message" role="status" aria-live="polite"></div>
+                <button class="account-primary" type="submit">Actualizar contraseña</button>
+              </form>
+            </section>
+          </div>
+          <button class="account-back-home" id="continue" type="button">Volver al inicio <span aria-hidden="true">→</span></button>
+        </div>
       </section>
     </div>
   </section>
