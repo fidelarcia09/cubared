@@ -13,6 +13,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: cubared-flutter
+  cancel-in-progress: true
+
 jobs:
   analyze-test-build:
     runs-on: ubuntu-latest
@@ -47,6 +51,7 @@ jobs:
           git add android pubspec.lock
           if ! git diff --cached --quiet; then
             git commit -m "Add generated CubaRed Android project and Flutter lockfile"
+            git pull --rebase origin main
             git push
           fi
       - run: flutter analyze --no-fatal-infos
