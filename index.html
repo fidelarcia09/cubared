@@ -1228,6 +1228,116 @@ body[data-theme="dark"] .platform-review-item{
   .plans-disclosure-trigger small{font-size:10px}
   .plans-disclosure .subscription-grid{margin-top:13px}
 }
+
+/* Selector premium de planes: botón protagonista y panel desplegable */
+.plans-disclosure{
+  position:relative;
+  max-width:900px;
+  margin:0 auto;
+  isolation:isolate;
+}
+.plans-disclosure-trigger{
+  position:relative;
+  min-height:94px;
+  padding:20px 24px;
+  overflow:hidden;
+  border:1px solid rgba(18,59,112,.18);
+  border-radius:20px;
+  background:
+    radial-gradient(ellipse at 92% 10%,rgba(214,40,57,.19),transparent 36%),
+    linear-gradient(115deg,#0d2d55 0%,#164b82 58%,#123b70 100%);
+  color:#fff;
+  box-shadow:0 15px 34px rgba(13,45,85,.22),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,filter .22s ease;
+}
+.plans-disclosure-trigger::before{
+  content:"";
+  position:absolute;
+  width:190px;height:190px;
+  right:66px;top:-115px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:50%;
+  box-shadow:0 0 0 22px rgba(255,255,255,.035),0 0 0 46px rgba(255,255,255,.025);
+  pointer-events:none;
+}
+.plans-disclosure-trigger::after{
+  content:"";
+  position:absolute;left:0;top:18px;bottom:18px;width:4px;
+  border-radius:0 5px 5px 0;background:#e84a57;
+  box-shadow:0 0 16px rgba(232,74,87,.65);
+}
+.plans-disclosure-trigger:hover{
+  transform:translateY(-3px);
+  border-color:rgba(232,74,87,.65);
+  box-shadow:0 21px 42px rgba(13,45,85,.28),0 0 0 4px rgba(214,40,57,.07);
+  filter:saturate(1.08);
+}
+.plans-disclosure-trigger:focus-visible{
+  outline:3px solid rgba(214,40,57,.45);
+  outline-offset:4px;
+}
+.plans-disclosure-trigger>span:first-child{
+  position:relative;z-index:1;gap:6px;padding-left:5px;
+}
+.plans-disclosure-trigger strong{
+  display:flex;align-items:center;gap:9px;
+  color:#fff;font-family:"Manrope","DM Sans",sans-serif;
+  font-size:17px;font-weight:800;letter-spacing:-.35px;
+}
+.plans-disclosure-trigger strong::before{
+  content:"✦";
+  display:grid;place-items:center;width:27px;height:27px;
+  border-radius:9px;background:rgba(255,255,255,.13);
+  color:#ffb5bb;font-size:14px;
+}
+.plans-disclosure-trigger small{
+  color:rgba(255,255,255,.76);font-size:11px;letter-spacing:.025em;
+}
+.plans-disclosure-icon{
+  position:relative;z-index:1;
+  width:45px;height:45px;flex-basis:45px;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:14px;
+  background:linear-gradient(145deg,#e84a57,#c91f35);
+  color:#fff;font-size:25px;
+  box-shadow:0 7px 17px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.plans-disclosure[open]>.plans-disclosure-trigger{
+  border-color:rgba(232,74,87,.65);
+  border-radius:20px 20px 13px 13px;
+  box-shadow:0 12px 26px rgba(13,45,85,.18);
+}
+.plans-disclosure[open]>.plans-disclosure-trigger .plans-disclosure-icon{
+  transform:rotate(180deg);
+  background:linear-gradient(145deg,#fff,#eaf1f9);
+  color:#123b70;border-color:#dbe5f0;
+}
+.plans-disclosure .subscription-grid{
+  margin-top:16px;
+  padding:18px;
+  border:1px solid #e1e8f0;
+  border-radius:18px;
+  background:rgba(255,255,255,.78);
+  box-shadow:0 14px 34px rgba(17,48,83,.07);
+  animation:plansReveal .28s ease both;
+}
+@keyframes plansReveal{
+  from{opacity:0;transform:translateY(-8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:680px){
+  .plans-disclosure-trigger{min-height:82px;padding:16px 17px;border-radius:17px}
+  .plans-disclosure-trigger strong{font-size:15px}
+  .plans-disclosure-trigger strong::before{width:25px;height:25px}
+  .plans-disclosure-trigger small{font-size:10px}
+  .plans-disclosure-icon{width:40px;height:40px;flex-basis:40px;border-radius:12px}
+  .plans-disclosure .subscription-grid{margin-top:12px;padding:11px;border-radius:15px}
+}
+@media(prefers-reduced-motion:reduce){
+  .plans-disclosure-trigger,.plans-disclosure-icon{transition:none}
+  .plans-disclosure .subscription-grid{animation:none}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=reviews-layout-stats-20261212-01" defer></script>
