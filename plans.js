@@ -88,7 +88,7 @@
   }
   function messagesMarkup(rows,request){
     if(!rows?.length)return '<p class="workspace-muted">Todavía no hay mensajes. Puedes escribir el primero.</p>';
-    return rows.map(m=>'<article class="chat-message '+(m.sender_id===user?.id?'is-mine':'')+'"><p>'+esc(m.body)+'</p><small>'+(m.sender_id===request.user_id?'Cliente':'Equipo CubaRed')+' · '+date(m.created_at)+'</small></article>').join("");
+    return rows.map(m=>'<article class="chat-message '+(m.sender_id===request.user_id?'is-customer':'is-support')+'"><p>'+esc(m.body)+'</p><small>'+(m.sender_id===request.user_id?'Cliente':'Soporte CubaRed')+' · '+date(m.created_at)+'</small></article>').join("");
   }
   async function renderCustomerChat(){
     const request=myRequests.find(r=>r.id===customerActive);
