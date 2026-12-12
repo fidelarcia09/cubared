@@ -59,6 +59,8 @@ if (year) year.textContent = new Date().getFullYear();
   function show(view){
     if(!["home","stores","panel","account"].includes(view))view="home";
     document.body.dataset.view=view;
+    const directoryHeading=document.querySelector(".store-directory-heading");
+    if(directoryHeading)directoryHeading.hidden=view!=="stores";
     if(panel)panel.hidden=view!=="panel";
     if(account)account.hidden=view!=="account";
     if(footer)footer.hidden=["panel","account","stores"].includes(view);
