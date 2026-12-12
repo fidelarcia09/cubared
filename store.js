@@ -192,6 +192,7 @@
     });
   }
   let panelLoadVersion=0;
+  let observedPanelSession=null;
   async function loadPanel(session) {
     const version=++panelLoadVersion;
     currentUser=session&&session.user?session.user:null;
@@ -852,13 +853,20 @@
   // INITIAL_SESSION se emite cuando Supabase termina de restaurar la sesión persistida.
   // Evita competir con getSession() y aplicar una respuesta antigua sin usuario.
   supa.auth.onAuthStateChange((event,session) => {
+    observedPanelSession=session||null;
     if(event==="TOKEN_REFRESHED")return;
     if(event==="SIGNED_OUT"){loadPanel(null);return;}
     if(session?.user){loadPanel(session);return;}
-    if(event==="INITIAL_SESSION"||event==="SIGNED_IN")loadPanel(session);
+    if(event==="INITIAL_SESSION")loadPanel(session);
   });
-  const refreshPanelOnEntry = () => {
-    withTimeout(supa.auth.getSession(),12000).then((result) => loadPanel(result.data.session)).catch(() => { setPanelMode("error"); showMessage("No se pudo actualizar el panel. Comprueba tu conexión.","error"); });
+  const refreshPanelOnEntry = async () => {
+    try{
+      const result=await withTimeout(supa.auth.getSession(),12000);
+      loadPanel(result.data?.session||observedPanelSession||null);
+    }catch(error){
+      if(observedPanelSession?.user){loadPanel(observedPanelSession);return;}
+      setPanelMode("error");showMessage("No se pudo actualizar el panel. Comprueba tu conexión.","error");
+    }
   };
   document.addEventListener("cubared:navigate", (event) => {
     if (event.detail?.view === "panel") refreshPanelOnEntry();
