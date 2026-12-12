@@ -34,13 +34,19 @@
     return ["cubared"];
   }
   function populateThemeEditor(){
-    const select=$("edit-store-theme"),note=$("edit-store-theme-note");
+    const select=$("edit-store-theme"),note=$("edit-store-theme-note"),options=$("edit-store-theme-options");
     if(!select)return;
-    const allowed=allowedThemes();
-    select.innerHTML=Object.keys(THEME_PRESETS).map(key=>'<option value="'+key+'" '+(allowed.includes(key)?"":"disabled")+ '>'+esc(THEME_PRESETS[key].label)+(allowed.includes(key)?"":" · requiere otro plan")+'</option>').join("")+
-      '<option value="custom" '+(currentPlan.label==="Socio"?"":"disabled")+'>Colores personalizados · Plan Socio</option>';
-    const active=currentStore?.theme_preset||"cubared";
-    select.value=allowed.includes(active)||(active==="custom"&&currentPlan.label==="Socio")?active:"cubared";
+    const allowed=allowedThemes(),active=currentStore?.theme_preset||"cubared";
+    const selected=allowed.includes(active)||(active==="custom"&&currentPlan.label==="Socio")?active:"cubared";
+    select.innerHTML=Object.keys(THEME_PRESETS).map(key=>'<option value="'+key+'">'+esc(THEME_PRESETS[key].label)+'</option>').join("")+'<option value="custom">Colores personalizados · Plan Socio</option>';
+    select.value=selected;
+    if(options){
+      const keys=allowed.slice();
+      options.innerHTML=keys.map(key=>{
+        const theme=THEME_PRESETS[key];
+        return '<label class="store-theme-choice"><input type="radio" name="store-theme-choice" value="'+key+'" '+(selected===key?"checked":"")+'><span class="store-theme-swatches"><i style="background:'+theme.primary+'"></i><i style="background:'+theme.accent+'"></i></span><strong>'+esc(theme.label)+'</strong><small>Disponible en '+esc(currentPlan.label)+'</small></label>';
+      }).join("")+(currentPlan.label==="Socio"?'<label class="store-theme-choice"><input type="radio" name="store-theme-choice" value="custom" '+(selected==="custom"?"checked":"")+'><span class="store-theme-swatches"><i style="background:var(--custom-primary,#123b70)"></i><i style="background:var(--custom-accent,#d62839)"></i></span><strong>Colores personalizados</strong><small>Elige tus propios tonos</small></label>':"");
+    }
     if(note)note.textContent=currentPlan.label==="Gratis"?"Gratis incluye la identidad clásica de CubaRed.":currentPlan.label==="Básico"?"Básico incluye 2 combinaciones de colores.":currentPlan.label==="Pro"?"Pro incluye 4 combinaciones de colores.":currentPlan.label==="Ultra"?"Ultra incluye todas las combinaciones disponibles.":"Socio incluye todas las combinaciones y colores personalizados.";
     const custom=$("edit-store-custom-colors");
     if(custom)custom.hidden=select.value!=="custom";
@@ -749,9 +755,12 @@
     editStoreButton.innerHTML=storeEditForm.hidden?'Editar tienda <span>→</span>':'Cerrar edición <span>×</span>';
     if(!storeEditForm.hidden){renderOwnedStore();storeEditForm.scrollIntoView({behavior:"smooth",block:"nearest"});}
   });
-  $("edit-store-theme")?.addEventListener("change",()=>{
+  $("edit-store-theme-options")?.addEventListener("change",(event)=>{
+    const radio=event.target.closest('input[name="store-theme-choice"]');
+    if(!radio)return;
+    $("edit-store-theme").value=radio.value;
     const custom=$("edit-store-custom-colors");
-    if(custom)custom.hidden=$("edit-store-theme").value!=="custom";
+    if(custom)custom.hidden=radio.value!=="custom";
   });
   storeEditFile?.addEventListener("change",(event)=>{
     const file=event.target.files[0];
