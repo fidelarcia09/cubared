@@ -13,6 +13,31 @@
   const client = window.cubaRedSupabase;
   const history = [];
   let busy = false;
+  let observedSession = null;
+  let authReady = false;
+  client?.auth.onAuthStateChange((event, session) => {
+    observedSession = session || null;
+    if (event === "INITIAL_SESSION") authReady = true;
+  });
+
+  async function resolveSession() {
+    // Supabase may still be restoring persisted auth when the assistant is opened.
+    const first = await client.auth.getSession();
+    if (first.data?.session) return first.data.session;
+    if (observedSession) return observedSession;
+    if (!authReady) {
+      await new Promise(resolve => {
+        const started = Date.now();
+        const check = () => {
+          if (authReady || observedSession || Date.now() - started >= 2500) resolve();
+          else setTimeout(check, 50);
+        };
+        check();
+      });
+    }
+    const second = await client.auth.getSession();
+    return second.data?.session || observedSession || null;
+  }
 
   function addMessage(text, who = "assistant") {
     const item = document.createElement("div");
@@ -76,10 +101,12 @@
       status.textContent = "No se pudo conectar con CubaRed.";
       return;
     }
-    const { data: sessionData, error: sessionError } = await client.auth.getSession();
-    if (sessionError || !sessionData?.session) {
-      status.textContent = "Para conversar con el asistente, primero inicia sesión en Mi cuenta.";
-      addMessage("Para usar el asistente, inicia sesión en tu cuenta de CubaRed. Después podrás preguntarme sobre la plataforma.");
+    let session = null;
+    try { session = await resolveSession(); }
+    catch (error) { console.warn("CubaRed assistant session check:", error); }
+    if (!session?.user) {
+      status.textContent = "No se pudo confirmar tu sesión. Vuelve a intentarlo en unos segundos.";
+      addMessage("No pude confirmar tu sesión en este momento. Tu cuenta no se ha cerrado; inténtalo otra vez.");
       return;
     }
 
