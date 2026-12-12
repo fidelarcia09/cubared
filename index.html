@@ -2400,3 +2400,55 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
  .public-store-description{font-size:10px}
  .public-store-meta-row .store-tier-badge{padding:4px 5px;font-size:7px}
 }
+
+
+/* Directorio: información agrupada a la izquierda y plan aislado a la derecha. */
+.public-store-body{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto auto auto;
+  align-items:start;
+  justify-content:stretch;
+  column-gap:12px;
+  row-gap:6px;
+  min-width:0;
+}
+.public-store-meta-row{display:contents}
+.public-store-meta-row .public-store-rating{
+  grid-column:1;
+  grid-row:1;
+  justify-self:start;
+  align-self:center;
+  margin:0;
+}
+.public-store-meta-row .store-tier-badge{
+  grid-column:2;
+  grid-row:1;
+  justify-self:end;
+  align-self:start;
+  margin:0;
+}
+.public-store-title-row{
+  grid-column:1;
+  grid-row:2;
+  justify-self:stretch;
+  min-width:0;
+  margin:0;
+}
+.public-store-description{
+  grid-column:1;
+  grid-row:3;
+  min-width:0;
+}
+.public-store-location{
+  grid-column:1;
+  grid-row:4;
+  min-width:0;
+}
+@media(max-width:760px){
+  .public-store-body{column-gap:8px;row-gap:5px}
+  .public-store-meta-row .store-tier-badge{justify-self:end;max-width:100%}
+}
+@media(max-width:380px){
+  .public-store-body{column-gap:6px}
+}
