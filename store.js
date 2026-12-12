@@ -581,8 +581,16 @@
   loadDirectory();
   supa.auth.getSession().then((result) => loadPanel(result.data.session));
   supa.auth.onAuthStateChange((_event,session) => loadPanel(session));
-  document.addEventListener("cubared:navigate", (event) => {
-    if (event.detail?.view !== "panel") return;
+  const refreshPanelOnEntry = () => {
     supa.auth.getSession().then((result) => loadPanel(result.data.session));
+  };
+  document.addEventListener("cubared:navigate", (event) => {
+    if (event.detail?.view === "panel") refreshPanelOnEntry();
+  });
+  document.addEventListener("click", (event) => {
+    if (event.target.closest('[data-view-target="panel"]')) refreshPanelOnEntry();
+  });
+  window.addEventListener("hashchange", () => {
+    if (location.hash === "#panel") refreshPanelOnEntry();
   });
 })();
