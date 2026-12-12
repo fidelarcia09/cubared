@@ -11,7 +11,7 @@ class HomeHubScreen extends StatelessWidget {
   @override Widget build(BuildContext context)=>ListView(padding:const EdgeInsets.all(20),children:[
     Container(padding:const EdgeInsets.all(23),decoration:BoxDecoration(color:cubaPaper,borderRadius:BorderRadius.circular(21)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       const Text('EL COMERCIO CUBANO, CONECTADO',style:TextStyle(color:cubaRed,fontSize:10,fontWeight:FontWeight.w800,letterSpacing:1.1)),
-      const SizedBox(height:14),const Text('Tu negocio,\\nconectado con Cuba.',style:TextStyle(fontSize:34,height:1.08,fontWeight:FontWeight.w800,color:cubaBlueDeep,letterSpacing:-1.2)),
+      const SizedBox(height:14),const Text('Tu negocio,\nconectado con Cuba.',style:TextStyle(fontSize:34,height:1.08,fontWeight:FontWeight.w800,color:cubaBlueDeep,letterSpacing:-1.2)),
       const SizedBox(height:12),const Text('Descubre tiendas, encuentra productos y lleva tu negocio al siguiente nivel con CubaRed.',style:TextStyle(color:Color(0xFF637184),height:1.6)),
       const SizedBox(height:20),FilledButton(onPressed:onExplore,style:_primary(),child:const Text('Explorar tiendas')),
       const SizedBox(height:8),OutlinedButton(onPressed:onPanel,child:const Text('Gestionar mi negocio')),
