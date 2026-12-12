@@ -26,10 +26,10 @@
       socio:"Servicio personalizado. El presupuesto y las condiciones se negocian directamente con CubaRed."
     };
     const benefits={
-      basico:["Todo lo incluido en Gratis","Mayor capacidad para tu catálogo","Opciones adicionales para tu tienda","Detalles específicos por confirmar"],
-      pro:["Todo lo incluido en Básico","Más capacidad y opciones","Herramientas adicionales de gestión","Detalles específicos por confirmar"],
-      ultra:["Todo lo incluido en Pro","Capacidad ampliada para tu negocio","Opciones avanzadas de diseño","Detalles específicos por confirmar"],
-      socio:["Tienda diseñada a tu estilo","Diseño adaptado a tu negocio","Verificación de CubaRed","Presupuesto negociado"]
+      basico:["Todo lo incluido en Gratis","Hasta 20 productos publicados","Opciones adicionales para tu tienda"],
+      pro:["Todo lo incluido en Básico","Hasta 45 productos publicados","Herramientas adicionales de gestión"],
+      ultra:["Todo lo incluido en Pro","Hasta 80 productos publicados","Opciones avanzadas de diseño"],
+      socio:["Tienda diseñada a tu estilo","Diseño adaptado a tu negocio","Verificación de CubaRed","Capacidad y presupuesto negociables"]
     };
     $("plan-contract-title").textContent="Plan "+planNames[plan];
     $("plan-contract-description").textContent=descriptions[plan];
