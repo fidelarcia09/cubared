@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: cubared-flutter-bin
+  group: cubared-flutter-visual-20261212
   cancel-in-progress: false
 
 jobs:
