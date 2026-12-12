@@ -202,7 +202,7 @@
     if (!selected) { if(status) status.textContent = "Selecciona un diseño."; return; }
     const button = $("save-review-style");
     button.disabled = true; button.textContent = "Guardando…";
-    const result = await supa.from("stores").update({review_style:selected.value}).eq("id",currentStore.id);
+    const result = await supa.from("stores").update({review_style:selected.value}).eq("id",currentStore.id).eq("owner_id",currentUser.id);
     button.disabled = false; button.textContent = "Guardar diseño";
     if (result.error) { if(status) status.textContent = "No se pudo guardar. Inténtalo de nuevo."; return; }
     currentStore.review_style = selected.value;
@@ -319,7 +319,7 @@
       showMessage("¡Tu tienda ya está creada y aparece en Tiendas!","success");
     } catch (error) {
       if (uploadedPath) await supa.storage.from(BUCKET).remove([uploadedPath]);
-      if (createdStore) await supa.from("stores").delete().eq("id",createdStore.id);
+      if (createdStore) await supa.from("stores").delete().eq("id",createdStore.id).eq("owner_id",currentUser.id);
       const message = error && error.message ? error.message : "";
       showMessage(message.indexOf("duplicate key") >= 0 ? "Ya tienes una tienda creada en esta cuenta." : "No se pudo crear la tienda: " + (message || "comprueba tu conexión"),"error");
     } finally { busy(createForm,false); }
@@ -365,7 +365,7 @@
       const removed = await supa.storage.from(BUCKET).remove([product.image_path]);
       if (removed.error) { button.disabled = false; button.textContent = "Eliminar"; return showMessage("No se pudo eliminar la foto del producto. Inténtalo de nuevo.","error"); }
     }
-    const result = await supa.from("products").delete().eq("id",product.id);
+    const result = await supa.from("products").delete().eq("id",product.id).eq("store_id",currentStore.id);
     if (result.error) { button.disabled = false; button.textContent = "Eliminar"; return showMessage("No se pudo eliminar el producto.","error"); }
     await loadOwnedProducts(); await loadDirectory(); showMessage("Producto eliminado.","success");
   });
