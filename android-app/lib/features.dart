@@ -167,8 +167,115 @@ class MyPlanRequestsScreen extends StatelessWidget {
   }
 }
 
-class PlanChatScreen extends StatefulWidget{const PlanChatScreen({required this.id,required this.label,super.key});final String id,label;@override State<PlanChatScreen> createState()=>_PlanChatScreenState();}
-class _PlanChatScreenState extends State<PlanChatScreen>{final input=TextEditingController();bool busy=false;@override void dispose(){input.dispose();super.dispose();}Future<void> send()async{final text=input.text.trim();final u=supabase.auth.currentUser;if(text.isEmpty||u==null||busy)return;setState(()=>busy=true);try{await supabase.from('plan_chat_messages').insert({'request_id':widget.id,'sender_id':u.id,'body':text});input.clear();}catch(_){if(mounted)_msg(context,'No se pudo enviar.');}finally{if(mounted)setState(()=>busy=false);}}@override Widget build(BuildContext context)=>Scaffold(appBar:AppBar(title:Text('Solicitud · '+widget.label)),body:Column(children:[Expanded(child:StreamBuilder<List<Map<String,dynamic>>>(stream:supabase.from('plan_chat_messages').stream(primaryKey:['id']).eq('request_id',widget.id).order('created_at'),builder:(context,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());final rows=s.data??[];return ListView(padding:const EdgeInsets.all(14),children:rows.map((m){final mine=m['sender_id']==supabase.auth.currentUser?.id;return Align(alignment:mine?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:9),padding:const EdgeInsets.all(12),constraints:const BoxConstraints(maxWidth:300),decoration:BoxDecoration(color:mine?const Color(0xFFEAF1F9):cubaPaper,borderRadius:BorderRadius.circular(13)),child:Text(m['body'].toString())));}).toList());})),SafeArea(top:false,child:Padding(padding:const EdgeInsets.all(10),child:Row(children:[Expanded(child:TextField(controller:input,decoration:const InputDecoration(hintText:'Escribe un mensaje…'))),IconButton.filled(onPressed:busy?null:send,icon:const Icon(Icons.send))])))]));}
+class PlanChatScreen extends StatefulWidget {
+  const PlanChatScreen({required this.id, required this.label, super.key});
+  final String id, label;
+  @override
+  State<PlanChatScreen> createState() => _PlanChatScreenState();
+}
+
+class _PlanChatScreenState extends State<PlanChatScreen> {
+  final input = TextEditingController();
+  List<Map<String, dynamic>> messages = [];
+  bool busy = false, loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    loadMessages();
+  }
+
+  @override
+  void dispose() {
+    input.dispose();
+    super.dispose();
+  }
+
+  Future<void> loadMessages() async {
+    try {
+      final rows = await supabase
+          .from('plan_chat_messages')
+          .select('id,sender_id,body,created_at')
+          .eq('request_id', widget.id)
+          .order('created_at', ascending: true);
+      if (mounted) setState(() { messages = List<Map<String, dynamic>>.from(rows); loading = false; });
+    } catch (_) {
+      if (mounted) setState(() { loading = false; });
+    }
+  }
+
+  Future<void> send() async {
+    final text = input.text.trim();
+    final user = supabase.auth.currentUser;
+    if (text.isEmpty || user == null || busy) return;
+    setState(() { busy = true; });
+    try {
+      await supabase.from('plan_chat_messages').insert({
+        'request_id': widget.id,
+        'sender_id': user.id,
+        'body': text,
+      });
+      input.clear();
+      await loadMessages();
+    } catch (_) {
+      if (mounted) _msg(context, 'No se pudo enviar el mensaje.');
+    } finally {
+      if (mounted) setState(() { busy = false; });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text('Solicitud · ' + widget.label),
+      actions: [IconButton(onPressed: loadMessages, icon: const Icon(Icons.refresh_rounded))],
+    ),
+    body: Column(children: [
+      Expanded(
+        child: RefreshIndicator(
+          onRefresh: loadMessages,
+          child: loading
+              ? const ListView(children: [SizedBox(height: 220), Center(child: CircularProgressIndicator())])
+              : messages.isEmpty
+                  ? ListView(children: const [SizedBox(height: 160), _Empty(Icons.chat_bubble_outline, 'Chat de tu solicitud', 'Puedes escribir aquí al equipo de CubaRed.')])
+                  : ListView(
+                      padding: const EdgeInsets.all(14),
+                      children: messages.map((message) {
+                        final mine = message['sender_id'] == supabase.auth.currentUser?.id;
+                        return Align(
+                          alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
+                          child: Container(
+                            margin: const EdgeInsets.only(bottom: 9),
+                            padding: const EdgeInsets.all(12),
+                            constraints: const BoxConstraints(maxWidth: 300),
+                            decoration: BoxDecoration(
+                              color: mine ? const Color(0xFFEAF1F9) : cubaPaper,
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                              Text(message['body'].toString()),
+                              const SizedBox(height: 3),
+                              Text(mine ? 'Tú' : 'Soporte CubaRed', style: const TextStyle(fontSize: 10, color: Color(0xFF748195))),
+                            ]),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+        ),
+      ),
+      SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Row(children: [
+            Expanded(child: TextField(controller: input, minLines: 1, maxLines: 4, decoration: const InputDecoration(hintText: 'Escribe un mensaje…'))),
+            IconButton.filled(onPressed: busy ? null : send, icon: const Icon(Icons.send)),
+          ]),
+        ),
+      ),
+    ]),
+  );
+}
 
 class _PlatformReviews extends StatefulWidget{const _PlatformReviews({required this.onSignIn});final VoidCallback onSignIn;@override State<_PlatformReviews> createState()=>_PlatformReviewsState();}
 class _PlatformReviewsState extends State<_PlatformReviews>{final comment=TextEditingController();int rating=5;bool loading=true,sending=false,allowed=true;List<Map<String,dynamic>> rows=[];@override void initState(){super.initState();load();}@override void dispose(){comment.dispose();super.dispose();}
