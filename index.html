@@ -698,6 +698,42 @@ html{scroll-padding-top:76px}
  .store-cart-item{grid-template-columns:minmax(0,1fr) auto;gap:7px}
 }
 
+
+/* Solicitudes de planes y panel administrativo */
+.plans-workspace{width:min(1120px,calc(100% - 32px));margin:0 auto;padding:30px 0 110px}
+.workspace-back{border:0;background:transparent;color:#31577f;font-size:13px;font-weight:800;padding:8px 0 18px;cursor:pointer}
+.workspace-heading{margin:0 0 24px}.workspace-heading .eyebrow{color:#c52b3b;font-size:10px;font-weight:900;letter-spacing:.14em}.workspace-heading h1{margin:8px 0;color:#123b70;font-size:clamp(29px,5vw,42px);letter-spacing:-.04em}.workspace-heading p{margin:0;color:#68788b;font-size:14px;line-height:1.6}
+.plan-chat-layout,.admin-layout{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.55fr);gap:16px;align-items:stretch}
+.plan-request-sidebar,.plan-chat-card{min-width:0;border:1px solid #e0e7ef;border-radius:18px;background:#fff;box-shadow:0 10px 30px rgba(18,59,112,.06)}
+.plan-request-sidebar{padding:16px}.workspace-section-title{margin:2px 0 13px;color:#123b70;font-size:13px;font-weight:900}
+.plan-request-list{display:grid;gap:8px}.workspace-muted{color:#7c8998;font-size:12px;line-height:1.5}
+.plan-request-item{width:100%;padding:12px;border:1px solid #e5ebf2;border-radius:12px;background:#fff;text-align:left;cursor:pointer;transition:.18s}
+.plan-request-item:hover,.plan-request-item.is-selected{border-color:#7fa6d3;background:#f3f7fc}
+.plan-request-item strong{display:block;color:#163c67;font-size:13px}.plan-request-item small{display:block;margin-top:5px;color:#7b8795;font-size:11px}
+.request-item-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:9px}
+.request-status{display:inline-flex;padding:4px 7px;border-radius:20px;background:#edf2f8;color:#4c6078;font-size:9px;font-weight:900}
+.request-status.pending{background:#fff4df;color:#95620b}.request-status.approved{background:#e8f7ee;color:#26754a}.request-status.rejected{background:#fff0f0;color:#a33b42}
+.plan-chat-card{min-height:470px;overflow:hidden}.chat-empty{min-height:470px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.chat-empty-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#eaf1fa;color:#123b70;font-weight:950}
+.chat-empty h2{margin:15px 0 5px;color:#163c67;font-size:18px}.chat-empty p{max-width:300px;margin:0;color:#7a8796;font-size:12px;line-height:1.6}
+.chat-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;border-bottom:1px solid #e8edf3}
+.chat-overline{color:#c52b3b;font-size:9px;font-weight:900;letter-spacing:.14em}.chat-head h2{margin:4px 0;color:#123b70;font-size:17px}.chat-head p{margin:0;color:#758396;font-size:11px}
+.chat-live-dot{display:flex;align-items:center;gap:6px;color:#60758d;font-size:10px;font-weight:800}.chat-live-dot:before{content:"";width:7px;height:7px;border-radius:50%;background:#35a56b}
+.chat-messages{height:330px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;background:#f7f9fc}
+.chat-message{max-width:min(82%,460px);padding:11px 13px;border-radius:13px;background:#fff;border:1px solid #e7edf4;align-self:flex-start}
+.chat-message.is-mine{align-self:flex-end;background:#eaf2fc;border-color:#d6e5f6}
+.chat-message p{margin:0;color:#263f5c;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-message small{display:block;margin-top:6px;color:#8793a2;font-size:9px}
+.chat-compose{display:flex;align-items:flex-end;gap:9px;padding:13px;border-top:1px solid #e8edf3}
+.chat-compose textarea{flex:1;min-width:0;resize:vertical;min-height:44px;max-height:120px;padding:11px 12px;border:1px solid #dce5ef;border-radius:11px;font:inherit;font-size:12px;outline:none}
+.chat-compose textarea:focus{border-color:#7ba5d4;box-shadow:0 0 0 3px rgba(18,59,112,.08)}
+.chat-compose button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#123b70;color:#fff;font-size:12px;font-weight:850;cursor:pointer}
+.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+.admin-stats div{padding:14px 16px;border:1px solid #e2e9f1;border-radius:13px;background:#fff}.admin-stats span{display:block;color:#718095;font-size:10px;font-weight:700}.admin-stats strong{display:block;margin-top:4px;color:#123b70;font-size:24px}
+.status-control{display:grid;gap:4px;color:#778599;font-size:9px;font-weight:800}.status-control select{max-width:145px;padding:8px;border:1px solid #dce5ef;border-radius:9px;background:#fff;color:#244766;font-size:11px}
+@media(max-width:760px){.plans-workspace{width:calc(100% - 24px);padding-top:20px}.plan-chat-layout,.admin-layout{grid-template-columns:1fr}.plan-request-sidebar{padding:13px}.plan-request-list{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-chat-card,.chat-empty{min-height:390px}.chat-messages{height:280px}.chat-head{padding:14px}.chat-compose{padding:10px}.admin-stats div{padding:11px}.admin-stats strong{font-size:20px}}
+@media(max-width:420px){.plan-request-list{grid-template-columns:1fr}.chat-message{max-width:90%}.chat-compose button{padding:0 12px}}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=auth-startup-fix-20261212-03" defer></script>
@@ -796,7 +832,7 @@ html{scroll-padding-top:76px}
               <li><span>✓</span> Opciones adicionales para tu tienda</li>
               <li><span>✓</span> Más detalles por anunciar</li>
             </ul>
-            <a class="plan-action plan-action-light" href="#contacto">Me interesa <span aria-hidden="true">→</span></a>
+            <button class="plan-action plan-action-light" type="button" data-plan-request="basico">Solicitar plan <span aria-hidden="true">→</span></button>
           </article>
 
           <article class="subscription-card plan-pro">
@@ -811,7 +847,7 @@ html{scroll-padding-top:76px}
               <li><span>✓</span> Herramientas adicionales de gestión</li>
               <li><span>✓</span> Detalles por anunciar</li>
             </ul>
-            <a class="plan-action plan-action-light" href="#contacto">Me interesa <span aria-hidden="true">→</span></a>
+            <button class="plan-action plan-action-light" type="button" data-plan-request="pro">Solicitar plan <span aria-hidden="true">→</span></button>
           </article>
 
           <article class="subscription-card plan-ultra">
@@ -826,7 +862,7 @@ html{scroll-padding-top:76px}
               <li><span>✓</span> Opciones avanzadas de diseño</li>
               <li><span>✓</span> Más detalles por anunciar</li>
             </ul>
-            <a class="plan-action plan-action-light" href="#contacto">Me interesa <span aria-hidden="true">→</span></a>
+            <button class="plan-action plan-action-light" type="button" data-plan-request="ultra">Solicitar plan <span aria-hidden="true">→</span></button>
           </article>
 
           <article class="subscription-card plan-partner">
@@ -841,7 +877,7 @@ html{scroll-padding-top:76px}
               <li><span>✓</span> Verificación de CubaRed</li>
               <li><span>✓</span> Tú eliges el presupuesto de tu proyecto</li>
             </ul>
-            <a class="plan-action plan-action-partner" href="#mi-cuenta" data-view-target="account">Ser Socio <span aria-hidden="true">↗</span></a>
+            <button class="plan-action plan-action-partner" type="button" data-plan-request="socio">Ser Socio <span aria-hidden="true">↗</span></button>
           </article>
         </div>
       </div>
@@ -957,11 +993,48 @@ html{scroll-padding-top:76px}
       </section>
     </div>
   </section>
+
+  <section class="app-view plan-chat-view" id="plan-chat-view" aria-label="Chat de solicitudes" hidden>
+    <div class="plans-workspace">
+      <button class="workspace-back" type="button" data-return-home>← Volver al inicio</button>
+      <div class="workspace-heading"><span class="eyebrow">CUBARED · ATENCIÓN</span><h1>Tu solicitud</h1><p>Habla directamente con el equipo de CubaRed sobre tu plan.</p></div>
+      <div class="plan-chat-layout">
+        <aside class="plan-request-sidebar"><div class="workspace-section-title">Mis solicitudes</div><div id="my-plan-requests" class="plan-request-list"><p class="workspace-muted">Cargando solicitudes…</p></div></aside>
+        <section class="plan-chat-card">
+          <div id="customer-chat-empty" class="chat-empty"><span class="chat-empty-icon">CR</span><h2>Tu conversación aparecerá aquí</h2><p>Selecciona una solicitud o elige un plan para comenzar.</p></div>
+          <div id="customer-chat-active" hidden>
+            <div class="chat-head"><div><span class="chat-overline">SOLICITUD</span><h2 id="customer-chat-title">Plan</h2><p id="customer-chat-status">Pendiente</p></div><span class="chat-live-dot">CubaRed</span></div>
+            <div id="customer-chat-messages" class="chat-messages" aria-live="polite"></div>
+            <form id="customer-chat-form" class="chat-compose"><textarea id="customer-chat-input" rows="2" maxlength="3000" placeholder="Escribe tu mensaje…" required></textarea><button type="submit" aria-label="Enviar mensaje">Enviar <span aria-hidden="true">↑</span></button></form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="app-view admin-view" id="admin-view" aria-label="Administración CubaRed" hidden>
+    <div class="plans-workspace admin-workspace">
+      <div class="workspace-heading"><span class="eyebrow">CUBARED · CONTROL INTERNO</span><h1>Administración</h1><p>Gestiona solicitudes de planes y conversa con cada negocio.</p></div>
+      <div class="admin-stats"><div><span>Solicitudes</span><strong id="admin-total">—</strong></div><div><span>Pendientes</span><strong id="admin-pending">—</strong></div><div><span>En gestión</span><strong id="admin-active">—</strong></div></div>
+      <div class="admin-layout">
+        <aside class="plan-request-sidebar"><div class="workspace-section-title">Solicitudes recibidas</div><div id="admin-request-list" class="plan-request-list"><p class="workspace-muted">Cargando solicitudes…</p></div></aside>
+        <section class="plan-chat-card">
+          <div id="admin-chat-empty" class="chat-empty"><span class="chat-empty-icon">CR</span><h2>Selecciona una solicitud</h2><p>Podrás responder y actualizar su estado desde aquí.</p></div>
+          <div id="admin-chat-active" hidden>
+            <div class="chat-head"><div><span class="chat-overline">CONVERSACIÓN</span><h2 id="admin-chat-title">Cliente</h2><p id="admin-chat-subtitle">Plan solicitado</p></div><label class="status-control"><span>Estado</span><select id="admin-request-status"><option value="pending">Pendiente</option><option value="in_progress">En gestión</option><option value="approved">Aprobada</option><option value="rejected">No aprobada</option><option value="closed">Cerrada</option></select></label></div>
+            <div id="admin-chat-messages" class="chat-messages" aria-live="polite"></div>
+            <form id="admin-chat-form" class="chat-compose"><textarea id="admin-chat-input" rows="2" maxlength="3000" placeholder="Responder al cliente…" required></textarea><button type="submit">Enviar <span aria-hidden="true">↑</span></button></form>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
   <nav class="bottom-nav" aria-label="Navegación inferior">
     <a href="#inicio" data-view-target="home" aria-current="page"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
     <a href="#tiendas" data-view-target="stores"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18l-1.4-6H4.4L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg></span><span>Tiendas</span></a>
     <a href="#panel" data-view-target="panel"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><span>Panel</span></a>
     <a href="#mi-cuenta" data-view-target="account"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Mi cuenta</span></a>
+    <a href="#admin" data-view-target="admin" id="nav-admin" hidden><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Admin</span></a>
   </nav>
 
 </body>
