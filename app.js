@@ -29,3 +29,24 @@ if (menuButton && nav) {
 
 const year = document.querySelector("#year");
 if (year) year.textContent = new Date().getFullYear();
+
+// Sincroniza la navegación con la sesión de CubaRed.
+(() => {
+  const URL = "https://auocjrjxauoeyrbrmxhy.supabase.co";
+  const KEY = "sb_publishable_4erIFajLhkb8T0iRuNFhxw__o8h8jjQ";
+  const client = window.supabase?.createClient(URL, KEY);
+  if (!client) return;
+  const login = document.querySelector("#nav-login");
+  const account = document.querySelector("#nav-account");
+  const create = document.querySelector("#nav-create");
+  const heroCreate = document.querySelector("#hero-create");
+  const sync = (session) => {
+    const active = Boolean(session?.user);
+    if (login) login.hidden = active;
+    if (account) account.hidden = !active;
+    if (create) create.hidden = active;
+    if (heroCreate) heroCreate.hidden = active;
+  };
+  client.auth.getSession().then(({ data }) => sync(data.session));
+  client.auth.onAuthStateChange((_event, session) => sync(session));
+})();
