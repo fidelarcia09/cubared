@@ -164,16 +164,33 @@
     cta.addEventListener("click", () => {
       const destination = target.querySelector("#store-review-form, .store-review-login") || target;
       destination.scrollIntoView({behavior:"smooth",block:"center"});
-      const firstField = destination.querySelector("input,select,textarea,a");
-      if (firstField && firstField.tagName !== "A") firstField.focus({preventScroll:true});
+      destination.classList.add("store-review-highlight");
+      window.setTimeout(() => destination.classList.remove("store-review-highlight"),1600);
+      const firstField = destination.querySelector("input,select,textarea");
+      if (firstField) firstField.focus({preventScroll:true});
     });
     const heading = $("store-reviews")?.querySelector(".store-reviews-heading");
     if (heading) heading.insertAdjacentElement("afterend", cta);
     target.innerHTML = '<div class="store-reviews-empty">Cargando reseñas…</div>';
     const result = await supa.from("store_reviews").select("id,user_id,author_name,rating,comment,created_at").eq("store_id",store.id).order("created_at",{ascending:false});
     if (result.error) {
-      target.innerHTML = '<div class="store-reviews-empty">No se pudieron cargar las reseñas en este momento.</div>';
-      if (summary) summary.textContent = "";
+      const owner = currentUser && currentUser.id === store.owner_id;
+      let fallbackForm = "";
+      if (owner) {
+        fallbackForm = '<div class="store-review-login">Esta es tu tienda. Puedes consultar las opiniones de tus clientes aquí.</div>';
+      } else if (!currentUser) {
+        fallbackForm = '<div class="store-review-login">Para dejar una reseña, <a href="#mi-cuenta" data-view-target="account">inicia sesión o crea tu cuenta</a>.</div>';
+      } else {
+        const fallbackName = currentUser.user_metadata?.display_name || (currentUser.email ? currentUser.email.split("@")[0] : "");
+        fallbackForm = '<form id="store-review-form" class="store-review-form" data-store-id="' + esc(store.id) + '">' +
+          '<h4>Comparte tu experiencia</h4><div class="store-review-form-grid">' +
+          '<div class="store-review-field"><label for="review-author">Tu nombre</label><input id="review-author" name="author_name" maxlength="80" required value="' + esc(fallbackName) + '"></div>' +
+          '<div class="store-review-field"><label for="review-rating">Valoración</label><select id="review-rating" name="rating" required><option value="5">★★★★★ · Excelente</option><option value="4">★★★★ · Muy buena</option><option value="3">★★★ · Buena</option><option value="2">★★ · Regular</option><option value="1">★ · Puede mejorar</option></select></div>' +
+          '<div class="store-review-field store-review-field-wide"><label for="review-comment">Tu opinión</label><textarea id="review-comment" name="comment" maxlength="1000" minlength="5" placeholder="Escribe aquí tu reseña…" required></textarea></div></div>' +
+          '<button class="account-primary store-review-submit" type="submit">Enviar reseña</button><span class="review-style-status" id="review-submit-status" role="status" aria-live="polite"></span></form>';
+      }
+      target.innerHTML = fallbackForm + '<div class="store-reviews-empty">Las opiniones no se pudieron cargar, pero puedes escribir tu reseña aquí.</div>';
+      if (summary) summary.textContent = "Opiniones temporalmente no disponibles";
       return;
     }
     const reviews = result.data || [];
