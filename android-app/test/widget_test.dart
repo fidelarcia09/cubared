@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:cubared/main.dart';
+import 'package:cubared/cuba_config.dart';
 
 void main() {
   test('CubaRed palette matches the website identity', () {
