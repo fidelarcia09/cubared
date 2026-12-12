@@ -12,11 +12,12 @@
     if(!selectedPlan)return;
     const months=Number($("plan-contract-duration").value),discount=planDiscounts[months]||0,base=planPrices[selectedPlan];
     $("plan-contract-monthly").textContent=base?money(base):"Presupuesto negociado";
-    $("plan-contract-discount").textContent=discount+" %";
+    $("plan-contract-discount").textContent=base?discount+" %":"A negociar";
     $("plan-contract-total").textContent=base?money(Math.round(base*months*(1-discount/100))):"A confirmar";
   }
   function openPlanContract(plan){
     if(!planNames[plan])return;
+    if(!user){go("account");return;}
     selectedPlan=plan;
     const descriptions={
       basico:"Incluye las ventajas del plan Gratis y las opciones ampliadas descritas en esta sección.",
