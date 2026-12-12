@@ -52,6 +52,10 @@
     if(custom)custom.hidden=select.value!=="custom";
     if($("edit-store-primary"))$("edit-store-primary").value=validHex(currentStore?.theme_primary)?currentStore.theme_primary:"#123B70";
     if($("edit-store-accent"))$("edit-store-accent").value=validHex(currentStore?.theme_accent)?currentStore.theme_accent:"#D62839";
+    if(options){
+      options.style.setProperty("--custom-primary",$("edit-store-primary")?.value||"#123B70");
+      options.style.setProperty("--custom-accent",$("edit-store-accent")?.value||"#D62839");
+    }
   }
 
   function esc(value) {
@@ -755,6 +759,13 @@
     editStoreButton.innerHTML=storeEditForm.hidden?'Editar tienda <span>→</span>':'Cerrar edición <span>×</span>';
     if(!storeEditForm.hidden){renderOwnedStore();storeEditForm.scrollIntoView({behavior:"smooth",block:"nearest"});}
   });
+  ["edit-store-primary","edit-store-accent"].forEach(id=>$(id)?.addEventListener("input",()=>{
+    const options=$("edit-store-theme-options");
+    if(options){
+      options.style.setProperty("--custom-primary",$("edit-store-primary").value);
+      options.style.setProperty("--custom-accent",$("edit-store-accent").value);
+    }
+  }));
   $("edit-store-theme-options")?.addEventListener("change",(event)=>{
     const radio=event.target.closest('input[name="store-theme-choice"]');
     if(!radio)return;
