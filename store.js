@@ -188,6 +188,7 @@
       return '<article class="store-review-item"><div class="store-review-author"><strong>' + esc(review.author_name) + '</strong><span class="store-review-stars" aria-label="' + review.rating + ' de 5 estrellas">' + stars + '</span></div><p>' + esc(review.comment) + '</p><span class="store-review-date">' + esc(date) + '</span></article>';
     }).join("") + '</div>' : '<div class="store-reviews-empty">Sé el primero en compartir tu experiencia con esta tienda.</div>';
     target.innerHTML = form + list;
+    $("add-store-review")?.remove();
     const cta = document.createElement("button");
     cta.type = "button";
     cta.id = "add-store-review";
