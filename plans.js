@@ -39,7 +39,7 @@
     updateContractQuote();
   }
   const statusNames={pending:"Pendiente",in_progress:"En gestión",approved:"Aprobada",rejected:"No aprobada",closed:"Cerrada",completed:"Completado"};
-  let user=null,isAdmin=false,myRequests=[],adminRequests=[],adminUsers=[],customerActive=null,adminActive=null,polling=null,roleRefreshPromise=null,currentSubscription=null;
+  let user=null,isAdmin=false,myRequests=[],adminRequests=[],adminUsers=[],customerActive=null,adminActive=null,polling=null,roleRefreshPromise=null,currentSubscription=null,identifiedUserId=null,pollingBusy=false;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>new Date(v).toLocaleString("es",{dateStyle:"short",timeStyle:"short"});
   function go(view){document.dispatchEvent(new CustomEvent("cubared:navigate",{detail:{view}}));}
@@ -47,7 +47,7 @@
   async function identify(session){
     let found=session?.user||null;
     try{const {data}=await supa.auth.getUser();if(data?.user)found=data.user;}catch(_){}
-    user=found;isAdmin=found?.app_metadata?.role==="admin";
+    user=found;identifiedUserId=found?.id||null;isAdmin=found?.app_metadata?.role==="admin";
     const adminLink=$("nav-admin");if(adminLink)adminLink.hidden=!isAdmin;
     if(isAdmin&&session?.user?.app_metadata?.role!=="admin"&&!roleRefreshPromise){roleRefreshPromise=supa.auth.refreshSession().then(refreshed=>{if(refreshed.data?.user)user=refreshed.data.user;}).catch(()=>{}).finally(()=>{roleRefreshPromise=null;});await roleRefreshPromise;}
     if(!isAdmin&&document.body.dataset.view==="admin")go("home");
@@ -200,7 +200,7 @@
     if(view==="plan-chat"){if(!user){go("account");return;}await loadMyRequests();}
     if(view==="admin"){if(!isAdmin){go("home");return;}showAdminHome();await loadAdminRequests();}
   });
-  supa.auth.onAuthStateChange((_event,session)=>{identify(session).catch(()=>{});});
+  supa.auth.onAuthStateChange((event,session)=>{if(event==="TOKEN_REFRESHED"&&session?.user?.id===identifiedUserId)return;setTimeout(()=>{identify(session).catch(()=>{});},0);});
   supa.auth.getSession().then(({data})=>identify(data.session)).catch(()=>{});
-  polling=setInterval(async()=>{if(!user)return;if(document.body.dataset.view==="plan-chat")await loadMyRequests();if(isAdmin&&document.body.dataset.view==="admin")await loadAdminRequests();},7000);
+  polling=setInterval(async()=>{if(!user||pollingBusy)return;pollingBusy=true;try{if(document.body.dataset.view==="plan-chat")await loadMyRequests();if(isAdmin&&document.body.dataset.view==="admin")await loadAdminRequests();}catch(error){console.warn("CubaRed plan refresh:",error);}finally{pollingBusy=false;}},7000);
 })();
