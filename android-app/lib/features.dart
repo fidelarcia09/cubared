@@ -279,7 +279,7 @@ class _PlanChatScreenState extends State<PlanChatScreen> {
         child: RefreshIndicator(
           onRefresh: loadMessages,
           child: loading
-              ? const ListView(children: [SizedBox(height: 220), Center(child: CircularProgressIndicator())])
+              ? ListView(children: [const SizedBox(height: 220), Center(child: CircularProgressIndicator())])
               : messages.isEmpty
                   ? ListView(children: const [SizedBox(height: 160), _Empty(Icons.chat_bubble_outline, 'Chat de tu solicitud', 'Puedes escribir aquí al equipo de CubaRed.')])
                   : ListView(
