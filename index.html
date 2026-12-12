@@ -641,6 +641,13 @@ html{scroll-padding-top:76px}
 .plan-partner .plan-action-partner:hover{background:#9e7118;transform:translateY(-2px)}
 @media(max-width:1050px){.subscription-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.subscription-grid{grid-template-columns:1fr}.subscription-card{padding:23px 21px}.plan-description{min-height:0}}
+
+/* Encabezado compacto y destacado de planes */
+.plans-title-wrap{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 auto 42px;position:relative;z-index:1}
+.plans-title-icon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border:1px solid #dce6f1;border-radius:17px;background:linear-gradient(145deg,#fff 0%,#eaf1f9 100%);color:var(--blue);box-shadow:0 9px 22px rgba(18,59,112,.09)}
+.plans-title-icon svg{width:30px;height:30px;display:block}
+.plans-title-wrap h2{margin:0;color:var(--blue-deep);font-family:"Manrope","DM Sans",sans-serif;font-size:clamp(42px,5.4vw,62px);font-weight:800;line-height:1;letter-spacing:-.065em;text-wrap:balance}
+@media(max-width:680px){.plans-top{padding:66px 0 72px}.plans-title-wrap{gap:13px;margin-bottom:30px}.plans-title-icon{width:49px;height:49px;flex-basis:49px;border-radius:14px}.plans-title-icon svg{width:26px;height:26px}.plans-title-wrap h2{font-size:clamp(39px,11vw,49px)}}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
@@ -727,11 +734,16 @@ html{scroll-padding-top:76px}
 
     <section class="plans-section plans-top" id="planes">
       <div class="plans-inner plans-inner-wide">
-        <div class="plans-intro">
-          <div class="eyebrow">PLANES DE SUSCRIPCIÓN</div>
-          <h2>Una opción para cada etapa de <span>tu negocio.</span></h2>
-          <p>Empieza con lo necesario y encuentra nuevas herramientas a medida que tu negocio crece. Estamos definiendo los detalles para ofrecer planes útiles y claros.</p>
-          <div class="plans-note"><span aria-hidden="true">✳</span><span><strong>Planes en preparación.</strong> Los precios y las prestaciones definitivas se anunciarán antes del lanzamiento.</span></div>
+        <div class="plans-title-wrap">
+          <span class="plans-title-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="5" rx="1.7"/>
+              <rect x="3" y="11" width="18" height="9" rx="2"/>
+              <path d="M7 15h4M16.5 15.5h.01"/>
+              <path d="M7 4V2.8M17 4V2.8" stroke="#D62839" stroke-width="2.2"/>
+            </svg>
+          </span>
+          <h2>Planes</h2>
         </div>
 
         <div class="subscription-grid">
