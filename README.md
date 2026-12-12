@@ -9,7 +9,7 @@ Esta primera entrega contiene una landing page responsive de presentación. Es u
 ## Tecnologías
 
 - HTML semántico
-- CSS responsive
+- CSS responsive integrado en `index.html`
 - JavaScript sin dependencias
 
 ## Ejecutar localmente
