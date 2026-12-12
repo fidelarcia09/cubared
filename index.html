@@ -1774,12 +1774,26 @@ body[data-theme="dark"] .store-tier-badge.plan-ultra{background:#30244f;color:#b
 body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:#e5bd62;border-color:#806326}
 @media(max-width:380px){.store-tier-badge{gap:4px;padding:4px 6px}.store-tier-badge>svg{width:15px;height:15px;flex-basis:15px}}
 
+
+/* Jerarquía compacta de las tarjetas del directorio de tiendas. */
+.public-store-body{gap:4px}
+.public-store-rating{order:-1;margin:0 0 1px}
+.public-store-title-row{order:0;margin:0;align-items:center}
+.public-store-title-row h2{margin:0;line-height:1.18}
+.public-store-description{order:1;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0!important;color:#64748b;font-size:12px;line-height:1.35;white-space:normal}
+.public-store-location{order:2;display:flex;align-items:center;gap:5px;margin-top:1px;font-size:11px;line-height:1.3;color:var(--store-accent,#d62839);font-weight:750;letter-spacing:0}
+.public-store-location svg{display:block;width:14px;height:14px;flex:0 0 14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:380px){
+ .public-store-description{font-size:11px;line-height:1.3;-webkit-line-clamp:2}
+ .public-store-location{font-size:10px}
+ .public-store-location svg{width:13px;height:13px;flex-basis:13px}
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
   <script src="auth.js?v=account-session-password-fix-20261212-01" defer></script>
 <script src="assistant.js?v=session-restore-20261212-01" defer></script>
-  <script src="store.js?v=store-rating-directory-20261212-01" defer></script>
+  <script src="store.js?v=directory-description-location-20261212-01" defer></script>
   <script src="plans.js?v=auth-callback-safe-20261212-02" defer></script>
 </head>
 <body>
