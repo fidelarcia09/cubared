@@ -182,7 +182,7 @@ Future<void> _request(BuildContext context,String code,String label,VoidCallback
   var months=1;
   final chosen=await showDialog<int>(context:context,builder:(dialog)=>StatefulBuilder(builder:(context,setDialog){
     final base=prices[code];final discount=discounts[months]??0;final total=base==null?null:(base*months*(100-discount)/100).round();
-    String money(int value)=>value.toString().replaceAllMapped(RegExp(r'(?<=\d)(?=(?:\d{3})+$)'),(m)=>' ')+' CUP';
+    String money(int value){final digits=value.toString();final out=StringBuffer();for(var i=0;i<digits.length;i++){if(i>0&&(digits.length-i)%3==0)out.write(' ');out.write(digits[i]);}return out.toString()+' CUP';}
     return AlertDialog(title:Text(code=='socio'?'Ser Socio':'Plan '+label),content:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
       Text(capacities[code]??'',style:const TextStyle(fontWeight:FontWeight.w700,color:cubaBlue)),const SizedBox(height:10),
       ...(benefits[code]??[]).map((v)=>Padding(padding:const EdgeInsets.only(bottom:5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.check_circle_outline,color:cubaBlue,size:17),const SizedBox(width:7),Expanded(child:Text(v,style:const TextStyle(fontSize:12)))]))),
