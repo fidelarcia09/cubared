@@ -175,6 +175,10 @@ body[data-view="panel"] main,body[data-view="account"] main{display:none}
 html{max-width:100%;overflow-x:clip}
 body{max-width:100%;overflow-x:clip}
 @supports not (overflow:clip){html,body{overflow-x:hidden}}
+
+/* Perfil limpio cuando la persona ya inició sesión. */
+.account-layout.is-authenticated{grid-template-columns:minmax(0,620px);justify-content:center;max-width:700px}
+.account-layout.is-authenticated .account-card{width:100%}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
