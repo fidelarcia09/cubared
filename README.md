@@ -32,9 +32,9 @@ Abre `index.html` en un navegador o sirve esta carpeta con cualquier servidor es
 
 ### Modelo de tiendas y planes (provisional)
 - Cada cuenta comienza con una tienda gratuita de hasta 10 productos publicados.
-- El plan Esencial amplía la capacidad del catálogo y ofrece mejores opciones de diseño y personalización.
-- Crecimiento aumenta progresivamente la capacidad y las herramientas de gestión.
-- Ultra será el nivel superior, con la mayor capacidad y personalización más avanzada.
+- El plan Profesional amplía la capacidad del catálogo y ofrece mejores opciones de diseño y personalización.
+- Negocio aumenta progresivamente la capacidad y las herramientas de gestión.
+- Empresarial será el nivel superior, con la mayor capacidad y personalización más avanzada.
 - Los límites exactos de los planes de pago, precios y periodicidad quedan pendientes de validación. No deben tratarse como compromisos definitivos.
 
 ### Calidad de las tiendas públicas
