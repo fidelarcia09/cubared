@@ -713,7 +713,7 @@
     const price=String(values.get("price_label")||"Consultar").trim()||"Consultar";
     const file=values.get("image");
     if(name.length<2||name.length>120)return showMessage("El nombre del producto debe tener entre 2 y 120 caracteres.","error");
-    try{validateImage(file,false);}catch(error){return showMessage(error.message,"error");}
+    try{if(file&&file.size)validateImage(file,false);}catch(error){return showMessage(error.message,"error");}
     const product=currentProducts.find(item=>item.id===form.dataset.productId);
     if(!product)return;
     const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent="Guardando…";
