@@ -1385,7 +1385,103 @@ body[data-view="plans"] main[data-home-view]>*:not(#planes){display:none!importa
 body[data-view="plans"] #planes{display:block!important}
 body[data-view="plans"] #planes .plans-disclosure{margin-top:8px}
 
-</style>
+
+/* Vista de Información: guía completa dentro del mismo index.html */
+body:not([data-view="info"]) #informacion{display:none!important}
+body[data-view="info"] main[data-home-view]>*:not(#informacion){display:none!important}
+body[data-view="info"] #informacion{display:block!important}
+body[data-view="info"] .site-footer{display:none!important}
+.info-page{background:#fff;padding:66px 0 90px;color:var(--ink)}
+.info-page-inner{width:min(1080px,calc(100% - 48px));margin:auto}
+.info-hero{padding:26px 0 48px;max-width:820px}
+.info-kicker,.info-number{display:inline-block;color:var(--red);font-size:10px;font-weight:800;letter-spacing:.14em}
+.info-hero h1{font-size:clamp(38px,5.5vw,62px);line-height:1.08;max-width:820px;margin:18px 0;color:var(--blue-deep)}
+.info-hero h1 span,.info-section-heading h2 span,.info-bottom-cta h2 span{color:var(--red)}
+.info-hero>p{max-width:680px;color:#6b7787;font-size:16px;line-height:1.8}
+.info-hero-actions{display:flex;align-items:center;gap:25px;flex-wrap:wrap;margin-top:26px}
+.info-text-link{color:var(--blue);font-size:13px;font-weight:800}
+.info-toc{display:flex;gap:9px;overflow-x:auto;padding:14px 0 22px;border-top:1px solid #e8edf3;border-bottom:1px solid #e8edf3;scrollbar-width:thin}
+.info-toc a{flex:0 0 auto;padding:9px 13px;border:1px solid #e2e8ef;border-radius:999px;color:#526479;font-size:11px;font-weight:700;background:#fff}
+.info-toc a:hover{border-color:var(--red);color:var(--red)}
+.info-block{padding:72px 0;scroll-margin-top:88px}
+.info-block-tinted{margin-inline:calc((min(1080px,100vw - 48px) - 100vw + 48px)/2);padding-inline:max(24px,calc((100vw - min(1080px,100vw - 48px))/2));background:#f5f7fa}
+.info-section-heading{max-width:740px;margin-bottom:32px}
+.info-section-heading h2{font-size:clamp(30px,4vw,43px);line-height:1.14;letter-spacing:-.045em;color:var(--blue-deep);margin:12px 0}
+.info-section-heading>p{color:#6b7787;font-size:14px;line-height:1.8;margin:0}
+.info-feature-grid,.info-tools-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.info-feature-card,.info-tools-grid article{background:#fff;border:1px solid #e5eaf0;border-radius:16px;padding:22px;box-shadow:0 10px 28px rgba(18,59,112,.045)}
+.info-feature-icon,.info-tools-grid article>span{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#eaf1f9;color:var(--blue);font-size:20px;margin-bottom:18px}
+.info-feature-card h3,.info-tools-grid h3{font-size:15px;color:var(--blue-deep);margin:0 0 7px}
+.info-feature-card p,.info-tools-grid p{font-size:12px;color:#718093;line-height:1.7;margin:0}
+.info-steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;max-width:850px}
+.info-steps li{display:flex;align-items:flex-start;gap:17px;padding:18px 20px;border:1px solid #e5eaf0;border-radius:14px;background:#fff}
+.info-steps li>span,.info-seller-copy article>span{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:10px;background:#fff0f1;color:var(--red);font-weight:800;font-size:12px}
+.info-steps h3,.info-seller-copy h3{font-size:14px;color:var(--blue-deep);margin:1px 0 5px}
+.info-steps p,.info-seller-copy p{font-size:12px;line-height:1.7;color:#718093;margin:0}
+.info-note{padding:15px 17px;border-left:3px solid var(--red);border-radius:0 10px 10px 0;background:#fff;color:#65758a;font-size:11px;line-height:1.7;margin:22px 0 0}
+.info-note strong{color:var(--blue-deep)}
+.info-seller-layout{display:grid;grid-template-columns:1.3fr .7fr;gap:22px;align-items:start}
+.info-seller-copy{display:grid;gap:12px}
+.info-seller-copy article{display:flex;gap:15px;padding:17px 18px;border:1px solid #e5eaf0;border-radius:13px;background:#fff}
+.info-seller-copy article>span{background:#eaf1f9;color:var(--blue)}
+.info-side-card{padding:26px;border-radius:17px;background:var(--blue-deep);color:#fff;box-shadow:0 18px 38px rgba(13,45,85,.15)}
+.info-side-label{font-size:9px;letter-spacing:.14em;font-weight:800;color:#f18b92}
+.info-side-card>strong{display:block;font-size:23px;line-height:1.2;letter-spacing:-.5px;margin:16px 0 10px}
+.info-side-card p{font-size:12px;line-height:1.75;color:#c4d2e1}
+.info-side-card a{display:inline-flex;margin-top:6px;color:#fff;font-size:12px;font-weight:800}
+.info-tools-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.info-tools-grid article>span{background:#fff0f1;color:var(--red)}
+.info-plan-list{display:grid;gap:10px}
+.info-plan-list article{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:18px 20px;border:1px solid #e4eaf1;border-radius:14px;background:#fff}
+.info-plan-list h3{font-size:17px;color:var(--blue-deep);margin:5px 0 3px}
+.info-plan-list p{font-size:11px;line-height:1.6;color:#718093;margin:0}
+.info-plan-tag{font-size:8px;letter-spacing:.1em;color:#8795a5;font-weight:800}
+.info-plan-list article>strong{flex:0 0 auto;color:var(--blue);font-size:14px;text-align:right}
+.info-plan-list article>strong small{font-size:10px;color:#7a899a}
+.info-plan-partner{border-color:#f0cbd0!important;background:#fffafb!important}
+.info-centered-action{text-align:center;margin-top:25px}
+.info-faq-list{display:grid;gap:9px}
+.info-faq-list details{background:#fff;border:1px solid #e3e9f0;border-radius:12px;padding:0 18px}
+.info-faq-list summary{position:relative;list-style:none;cursor:pointer;padding:17px 28px 17px 0;color:var(--blue-deep);font-size:13px;font-weight:800}
+.info-faq-list summary::-webkit-details-marker{display:none}
+.info-faq-list summary:after{content:"+";position:absolute;right:0;top:12px;color:var(--red);font-size:22px}
+.info-faq-list details[open] summary:after{content:"−"}
+.info-faq-list details p{font-size:12px;line-height:1.7;color:#718093;padding:0 0 17px;margin:0}
+.info-bottom-cta{padding:48px 30px;text-align:center;border-radius:22px;background:#f5f7fa;border:1px solid #e7edf3}
+.info-bottom-cta h2{font-size:clamp(29px,4vw,40px);color:var(--blue-deep);margin:12px 0}
+.info-bottom-cta p{font-size:13px;color:#718093;margin:0 0 22px}
+body[data-theme="dark"] .info-page{background:#111c2c;color:#e8eef6}
+body[data-theme="dark"] .info-hero h1,body[data-theme="dark"] .info-section-heading h2,body[data-theme="dark"] .info-plan-list h3,body[data-theme="dark"] .info-faq-list summary,body[data-theme="dark"] .info-bottom-cta h2{color:#eef4fb}
+body[data-theme="dark"] .info-hero>p,body[data-theme="dark"] .info-section-heading>p,body[data-theme="dark"] .info-feature-card p,body[data-theme="dark"] .info-tools-grid p,body[data-theme="dark"] .info-steps p,body[data-theme="dark"] .info-seller-copy p,body[data-theme="dark"] .info-plan-list p,body[data-theme="dark"] .info-faq-list details p,body[data-theme="dark"] .info-bottom-cta p{color:#aebed0}
+body[data-theme="dark"] .info-block-tinted,body[data-theme="dark"] .info-bottom-cta{background:#0d1726;border-color:#26384e}
+body[data-theme="dark"] .info-feature-card,body[data-theme="dark"] .info-tools-grid article,body[data-theme="dark"] .info-steps li,body[data-theme="dark"] .info-seller-copy article,body[data-theme="dark"] .info-plan-list article,body[data-theme="dark"] .info-faq-list details,body[data-theme="dark"] .info-toc a{background:#142136;border-color:#2b3d55}
+body[data-theme="dark"] .info-feature-card h3,body[data-theme="dark"] .info-tools-grid h3,body[data-theme="dark"] .info-steps h3,body[data-theme="dark"] .info-seller-copy h3{color:#eef4fb}
+body[data-theme="dark"] .info-note{background:#142136;color:#aebed0}
+body[data-theme="dark"] .info-plan-list article>strong{color:#9fc2e8}
+@media(max-width:760px){
+ .info-page{padding:40px 0 65px}
+ .info-page-inner{width:calc(100% - 36px)}
+ .info-hero{padding:15px 0 32px}
+ .info-hero h1{font-size:clamp(36px,10vw,48px)}
+ .info-hero>p{font-size:14px}
+ .info-toc{margin-inline:-18px;padding-inline:18px}
+ .info-block{padding:52px 0}
+ .info-block-tinted{margin-inline:-18px;padding-inline:18px}
+ .info-feature-grid,.info-tools-grid{grid-template-columns:1fr 1fr;gap:10px}
+ .info-feature-card,.info-tools-grid article{padding:17px}
+ .info-seller-layout{grid-template-columns:1fr}
+ .info-plan-list article{align-items:flex-start;padding:15px}
+ .info-plan-list article>strong{font-size:12px;max-width:115px}
+ .info-bottom-cta{padding:35px 18px}
+}
+@media(max-width:430px){
+ .info-feature-grid,.info-tools-grid{grid-template-columns:1fr}
+ .info-hero-actions{align-items:stretch;gap:14px;flex-direction:column}
+ .info-hero-actions .button{width:100%}
+ .info-plan-list article{gap:10px}
+}
+
+  </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=reviews-layout-stats-20261212-01" defer></script>
   <script src="auth.js?v=web-auth-recovery-20261212-04" defer></script>
@@ -1410,7 +1506,7 @@ body[data-view="plans"] #planes .plans-disclosure{margin-top:8px}
       </button>
       <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
         <a href="#">Inicio</a>
-        <a href="#como-funciona">Información</a>
+        <a href="#informacion" data-view-target="info">Información</a>
         <a href="#planes" data-view-target="plans">Planes</a>
         <a class="nav-login" id="nav-login" href="#mi-cuenta" data-view-target="account">Acceder</a>
         <a class="nav-login" id="nav-account" href="#mi-cuenta" data-view-target="account" hidden>Mi cuenta</a>
@@ -1619,6 +1715,136 @@ body[data-view="plans"] #planes .plans-disclosure{margin-top:8px}
         <div class="plan-contract-payment"><h3>Pago por transferencia · CUP</h3><p><strong>Tarjeta:</strong> xxxxxxxxxxx</p><p><strong>Número:</strong> A confirmar</p><p><strong>Titular:</strong> Xxxxx</p><p class="plan-contract-note">Datos provisionales. El destino definitivo se confirmará antes de realizar el pago.</p></div>
         <p id="plan-contract-benefits" class="plan-contract-note"></p>
         <button class="plan-contract-submit" id="plan-contract-submit" type="button">Solicitar plan y abrir chat →</button>
+      </div>
+    </section>
+
+
+    <section class="info-page" id="informacion" aria-labelledby="info-page-title">
+      <div class="info-page-inner">
+        <header class="info-hero">
+          <span class="info-kicker">GUÍA DE CUBARED</span>
+          <h1 id="info-page-title">Todo lo que necesitas saber sobre <span>CubaRed.</span></h1>
+          <p>Un espacio para descubrir tiendas cubanas, comprar directamente a los negocios y crear tu propia tienda online.</p>
+          <div class="info-hero-actions">
+            <a class="button" href="#mi-cuenta" data-view-target="account">Crear mi tienda <span aria-hidden="true">↗</span></a>
+            <a class="info-text-link" href="#planes" data-view-target="plans">Conocer los planes <span aria-hidden="true">→</span></a>
+          </div>
+        </header>
+
+        <nav class="info-toc" aria-label="Secciones de información">
+          <a href="#info-que-es">Qué es CubaRed</a>
+          <a href="#info-comprar">Comprar</a>
+          <a href="#info-vender">Crear una tienda</a>
+          <a href="#info-herramientas">Herramientas</a>
+          <a href="#info-planes">Planes</a>
+          <a href="#info-faq">Preguntas frecuentes</a>
+        </nav>
+
+        <section class="info-block" id="info-que-es">
+          <div class="info-section-heading">
+            <span class="info-number">01 / CONOCE LA PLATAFORMA</span>
+            <h2>¿Qué es <span>CubaRed?</span></h2>
+            <p>CubaRed conecta a clientes con negocios cubanos. Desde un mismo sitio puedes explorar tiendas, conocer sus productos y contactar directamente con cada negocio. Si tienes un emprendimiento, también puedes crear y administrar tu propio espacio.</p>
+          </div>
+          <div class="info-feature-grid">
+            <article class="info-feature-card"><span class="info-feature-icon">⌕</span><h3>Descubre tiendas</h3><p>Explora negocios y encuentra opciones por nombre, provincia o municipio.</p></article>
+            <article class="info-feature-card"><span class="info-feature-icon">▦</span><h3>Catálogos online</h3><p>Consulta las fotos, descripciones y precios que publica cada negocio.</p></article>
+            <article class="info-feature-card"><span class="info-feature-icon">↗</span><h3>Contacto directo</h3><p>Comunícate con la tienda mediante el WhatsApp que el negocio comparte en su perfil.</p></article>
+          </div>
+        </section>
+
+        <section class="info-block info-block-tinted" id="info-comprar">
+          <div class="info-section-heading">
+            <span class="info-number">02 / PARA CLIENTES</span>
+            <h2>¿Cómo comprar en <span>CubaRed?</span></h2>
+            <p>La plataforma te ayuda a encontrar el negocio. Los detalles de la compra se coordinan directamente con la tienda.</p>
+          </div>
+          <ol class="info-steps">
+            <li><span>1</span><div><h3>Explora el directorio</h3><p>Entra en Tiendas y busca por nombre, provincia o municipio para encontrar un negocio.</p></div></li>
+            <li><span>2</span><div><h3>Revisa su catálogo</h3><p>Abre la tienda y consulta los productos, sus imágenes, descripciones y precios publicados.</p></div></li>
+            <li><span>3</span><div><h3>Contacta al negocio</h3><p>Usa el botón de WhatsApp de la tienda para preguntar por disponibilidad, entrega y formas de pago.</p></div></li>
+            <li><span>4</span><div><h3>Confirma los detalles</h3><p>Acuerda directamente con el vendedor cómo y cuándo recibirás tu compra, ya sea online o en el establecimiento físico.</p></div></li>
+          </ol>
+          <p class="info-note"><strong>Importante:</strong> antes de pagar, confirma siempre el precio final, la disponibilidad y las condiciones directamente con el negocio.</p>
+        </section>
+
+        <section class="info-block" id="info-vender">
+          <div class="info-section-heading">
+            <span class="info-number">03 / PARA NEGOCIOS</span>
+            <h2>Abre tu tienda y empieza a <span>mostrar lo que vendes.</span></h2>
+            <p>No necesitas crear una página web por separado. Tu tienda se administra desde tu cuenta de CubaRed.</p>
+          </div>
+          <div class="info-seller-layout">
+            <div class="info-seller-copy">
+              <article><span>01</span><div><h3>Crea tu cuenta</h3><p>Regístrate o inicia sesión desde «Acceder» o «Crear mi tienda».</p></div></article>
+              <article><span>02</span><div><h3>Completa los datos del negocio</h3><p>Indica el nombre, descripción, correo, WhatsApp, provincia, municipio y una foto de portada.</p></div></article>
+              <article><span>03</span><div><h3>Publica tus productos</h3><p>Añade el nombre, descripción, precio y una foto para que los clientes conozcan tu catálogo.</p></div></article>
+              <article><span>04</span><div><h3>Administra tu tienda</h3><p>Desde tu panel puedes editar la información, cambiar la portada, añadir productos y elegir cómo se muestran las reseñas.</p></div></article>
+            </div>
+            <aside class="info-side-card">
+              <span class="info-side-label">PARA EMPEZAR</span>
+              <strong>Tu primera tienda puede ser gratis.</strong>
+              <p>El plan Gratis permite publicar hasta 5 productos e incluye una página adaptable a móviles, contacto por WhatsApp y espacio para reseñas.</p>
+              <a href="#planes" data-view-target="plans">Comparar planes <span aria-hidden="true">→</span></a>
+            </aside>
+          </div>
+        </section>
+
+        <section class="info-block info-block-tinted" id="info-herramientas">
+          <div class="info-section-heading">
+            <span class="info-number">04 / HERRAMIENTAS</span>
+            <h2>Todo organizado en <span>un solo lugar.</span></h2>
+            <p>Estas son algunas de las funciones disponibles en la plataforma para clientes y propietarios de tiendas.</p>
+          </div>
+          <div class="info-tools-grid">
+            <article><span>⌕</span><h3>Buscar y descubrir</h3><p>Localiza tiendas usando el buscador y los filtros de ubicación disponibles.</p></article>
+            <article><span>▤</span><h3>Catálogo de productos</h3><p>Presenta cada producto con su nombre, descripción, precio e imagen.</p></article>
+            <article><span>✆</span><h3>WhatsApp del negocio</h3><p>Facilita que los clientes contacten directamente con el vendedor.</p></article>
+            <article><span>✎</span><h3>Reseñas</h3><p>Los clientes pueden compartir su experiencia y los negocios pueden elegir el estilo de presentación de las reseñas de su tienda.</p></article>
+            <article><span>⚙</span><h3>Panel de administración</h3><p>Actualiza los datos de tu negocio, la portada y los productos desde tu cuenta.</p></article>
+            <article><span>▣</span><h3>Diseño adaptable</h3><p>La experiencia está preparada para consultarse desde teléfonos y otros dispositivos.</p></article>
+          </div>
+        </section>
+
+        <section class="info-block" id="info-planes">
+          <div class="info-section-heading">
+            <span class="info-number">05 / PLANES Y CAPACIDAD</span>
+            <h2>Elige el espacio que necesita <span>tu negocio.</span></h2>
+            <p>Empieza con lo esencial y amplía la capacidad de tu catálogo cuando lo necesites.</p>
+          </div>
+          <div class="info-plan-list">
+            <article><div><span class="info-plan-tag">PARA EMPEZAR</span><h3>Gratis</h3><p>Una tienda por cuenta y hasta 5 productos publicados.</p></div><strong>Gratis</strong></article>
+            <article><div><span class="info-plan-tag">EL SIGUIENTE PASO</span><h3>Básico</h3><p>Incluye lo de Gratis y amplía el catálogo hasta 20 productos.</p></div><strong>500 CUP <small>/ mes</small></strong></article>
+            <article><div><span class="info-plan-tag">PARA CRECER</span><h3>Pro</h3><p>Incluye lo de Básico y permite hasta 45 productos.</p></div><strong>1.500 CUP <small>/ mes</small></strong></article>
+            <article><div><span class="info-plan-tag">EXPERIENCIA AVANZADA</span><h3>Ultra</h3><p>Incluye lo de Pro, hasta 80 productos y opciones avanzadas de diseño.</p></div><strong>2.500 CUP <small>/ mes</small></strong></article>
+            <article class="info-plan-partner"><div><span class="info-plan-tag">A TU MEDIDA</span><h3>Socio</h3><p>Tienda personalizada, diseño adaptado al negocio, verificación de CubaRed y capacidad y condiciones negociables.</p></div><strong>Presupuesto personalizado</strong></article>
+          </div>
+          <p class="info-note">Las opciones adicionales de cada suscripción se detallan en la sección Planes. Algunos detalles de prestaciones se irán anunciando.</p>
+          <div class="info-centered-action"><a class="button" href="#planes" data-view-target="plans">Ver planes completos <span aria-hidden="true">→</span></a></div>
+        </section>
+
+        <section class="info-block info-block-tinted" id="info-faq">
+          <div class="info-section-heading">
+            <span class="info-number">06 / AYUDA RÁPIDA</span>
+            <h2>Preguntas <span>frecuentes.</span></h2>
+            <p>Respuestas sencillas para comenzar a utilizar CubaRed.</p>
+          </div>
+          <div class="info-faq-list">
+            <details><summary>¿Necesito pagar para abrir una tienda?</summary><p>No. Puedes comenzar con el plan Gratis, que permite publicar hasta 5 productos.</p></details>
+            <details><summary>¿Cómo puedo ampliar mi catálogo?</summary><p>Entra en Planes, revisa las capacidades y solicita el plan que se ajuste a tu negocio.</p></details>
+            <details><summary>¿CubaRed cobra los pedidos de los clientes?</summary><p>El contacto y los detalles de la compra se coordinan directamente entre el cliente y el negocio mediante los canales publicados por la tienda.</p></details>
+            <details><summary>¿Puedo vender desde una tienda física?</summary><p>Sí. Puedes presentar tu negocio físico en CubaRed y permitir que los clientes te encuentren online y coordinen contigo cómo realizar la compra.</p></details>
+            <details><summary>¿Puedo editar mi tienda después de crearla?</summary><p>Sí. Accede a tu cuenta y utiliza el panel para actualizar los datos, la portada y los productos de tu negocio.</p></details>
+            <details><summary>¿Dónde reviso una solicitud de plan?</summary><p>Abre Planes y utiliza la opción «Revisar solicitud» para consultar tus solicitudes.</p></details>
+          </div>
+        </section>
+
+        <section class="info-bottom-cta">
+          <span class="info-kicker">EL COMERCIO CUBANO, CONECTADO</span>
+          <h2>Tu negocio puede estar <span>en CubaRed.</span></h2>
+          <p>Empieza con tu tienda gratis y presenta tus productos a nuevos clientes.</p>
+          <a class="button" href="#mi-cuenta" data-view-target="account">Crear mi tienda <span aria-hidden="true">↗</span></a>
+        </section>
       </div>
     </section>
 
