@@ -6,7 +6,7 @@ const supa=window.cubaRedSupabase || window.supabase?.createClient(SUPABASE_URL,
 const $=id=>document.getElementById(id);
 const ids=["login-form","signup-form","forgot-form","recovery-form"];
 const msg=$("message");let activeUser=null;let recovery=new URLSearchParams(location.search).get("mode")==="recovery";
-$("year").textContent=new Date().getFullYear();
+const year=$("year");if(year)year.textContent=new Date().getFullYear();
 function notice(t,k="info"){msg.textContent=t;msg.className="msg show "+k}
 function clear(){msg.textContent="";msg.className="msg"}
 function formBusy(f,on,label){const b=f.querySelector('[type="submit"]');if(on){b.dataset.old=b.textContent;b.textContent=label;b.disabled=true}else{b.textContent=b.dataset.old||b.textContent;b.disabled=false}}
