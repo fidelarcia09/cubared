@@ -34,7 +34,8 @@ else{notice("¡Registro creado! Revisa tu correo y pulsa el enlace de confirmaci
 }catch(error){
 console.error("CubaRed signup error:",error);
 const timedOut=error?.name==="AbortError";
-notice(timedOut?"La conexión tardó más de 25 segundos. Comprueba tu conexión; antes de volver a intentarlo, verifica si la cuenta llegó a crearse.":"No se pudo completar el registro por un problema de conexión. Inténtalo de nuevo cuando tengas conexión estable.","error");
+const detail=[error?.name,error?.message].filter(Boolean).join(": ").slice(0,180);
+notice(timedOut?"La conexión tardó demasiado. Comprueba tu conexión antes de volver a intentarlo.":`No se pudo conectar con el servicio de registro. Detalle técnico: ${detail||"error sin detalle"}.`,"error");
 }finally{formBusy(f,false)}
 });
 $("forgot-form").addEventListener("submit",async e=>{e.preventDefault();clear();const f=e.currentTarget,email=$("forgot-email").value.trim().toLowerCase();if(!email)return notice("Escribe el correo de tu cuenta.","error");formBusy(f,true,"Enviando…");const redirectTo=new URL("./auth.html?mode=recovery",location.href).toString();const{error}=await supa.auth.resetPasswordForEmail(email,{redirectTo});formBusy(f,false);if(error)return notice(err(error),"error");notice("Si existe una cuenta con ese correo, recibirás un enlace de recuperación. Revisa también spam.","success")});
