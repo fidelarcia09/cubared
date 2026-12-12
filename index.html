@@ -1927,6 +1927,12 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
   .store-detail.store-frame-strong{border-width:2px}
 }
 
+
+/* Ajuste final del directorio: insignia al borde y sin indicador de flecha en la tarjeta. */
+.public-store-meta-row .store-tier-badge{margin-right:-16px!important}
+.public-store-card::before,
+.public-store-card::after{content:none!important;display:none!important}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
