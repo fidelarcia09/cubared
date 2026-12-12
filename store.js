@@ -251,7 +251,7 @@
       '<article class="store-detail-hero">' +
       '<img class="store-detail-cover" src="' + esc(cover) + '" alt="Foto de ' + esc(store.name) + '">' +
       '<div class="store-detail-info"><div class="public-store-location">' + esc(locationText(store)) + '</div>' +
-      '<h2>' + esc(store.name) + '</h2><p>' + esc(store.description) + '</p>' +
+      '<div class="store-detail-title-row"><h2>' + esc(store.name) + '</h2>' + publicPlanBadge(store) + '</div><p>' + esc(store.description) + '</p>' +
       '<div class="store-detail-actions">' + (wa ? '<a class="store-contact store-contact-primary" href="' + esc(wa) + '" target="_blank" rel="noopener noreferrer">Contactar por WhatsApp ↗</a>' : '') +
       '<a class="store-contact" href="mailto:' + esc(store.email) + '">Enviar correo</a></div></div></article>' +
       '<div class="store-detail-products-heading"><h3>Productos</h3><span>' + products.length + (products.length === 1 ? ' producto' : ' productos') + '</span></div>' +
@@ -414,6 +414,14 @@
     target.innerHTML = '<button class="store-province-filter" type="button" data-province-filter="" aria-pressed="' + (!selectedProvince) + '">Todas</button>' +
       ordered.map((province) => '<button class="store-province-filter" type="button" data-province-filter="' + esc(province) + '" aria-pressed="' + (selectedProvince===province) + '">' + esc(province) + ' · ' + counts.get(province) + '</button>').join("");
   }
+  function publicPlanBadge(store) {
+    const labels = {gratis:"Gratis",basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
+    const classes = {gratis:"plan-free",basico:"plan-basic",pro:"plan-pro",ultra:"plan-ultra",socio:"plan-partner"};
+    const code = labels[store.plan_code] ? store.plan_code : "gratis";
+    const label = labels[code];
+    return '<span class="store-tier-badge ' + classes[code] + '" aria-label="Plan ' + label + '">Plan ' + label + '</span>';
+  }
+
   function renderDirectoryResults() {
     const grid = $("store-directory-grid"), empty = $("store-directory-empty");
     const search = normalizeDirectoryText($("store-directory-search")?.value || "");
@@ -427,7 +435,7 @@
       const cover = imageUrl(store.cover_image_path);
       return '<article class="public-store-card" role="button" tabindex="0" data-open-store="' + esc(store.id) + '" aria-label="Ver tienda ' + esc(store.name) + '">' +
         '<img class="public-store-cover" src="' + esc(cover) + '" alt="" loading="lazy">' +
-        '<div class="public-store-body"><h2>' + esc(store.name) + '</h2>' +
+        '<div class="public-store-body"><div class="public-store-title-row"><h2>' + esc(store.name) + '</h2>' + publicPlanBadge(store) + '</div>' +
         '<div class="public-store-location">' + esc(locationText(store)) + '</div></div></article>';
     }).join("");
     grid.hidden = filtered.length === 0;
@@ -440,7 +448,7 @@
   async function loadDirectory() {
     const grid = $("store-directory-grid"), empty = $("store-directory-empty");
     if (!grid || !empty || !supa) return;
-    const result = await supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,review_style,created_at").eq("is_published",true).order("created_at",{ascending:false});
+    const result = await supa.from("public_store_directory").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,review_style,created_at,plan_code,plan_label").order("created_at",{ascending:false});
     if (result.error) { grid.innerHTML = ""; empty.hidden = false; empty.textContent = "No se pudieron cargar las tiendas. Inténtalo de nuevo."; return; }
     directoryStores = result.data || [];
     directoryProducts = new Map();
