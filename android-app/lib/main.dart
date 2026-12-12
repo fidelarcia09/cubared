@@ -132,7 +132,7 @@ class _AppShellState extends State<AppShell> {
               padding: const EdgeInsets.only(right: 16),
               child: PopupMenuButton<int>(
                 tooltip: 'Abrir menú',
-                onSelected: goTo,
+                onSelected: (value) => goTo(value < 0 ? 0 : value),
                 offset: const Offset(0, 48),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 icon: Container(
