@@ -91,15 +91,43 @@
   
 .bottom-nav{display:none}
 @media(max-width:760px){body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}.bottom-nav{position:fixed;z-index:50;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5eaf0;box-shadow:0 -8px 26px rgba(18,59,112,.08);backdrop-filter:blur(16px)}.bottom-nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 1px;color:#748195;font-size:10px;font-weight:700;line-height:1.2}.bottom-nav .bn-icon{height:22px;display:grid;place-items:center;font-size:21px;line-height:1;color:#718093}.bottom-nav a[aria-current=page]{color:#123b70}.bottom-nav a[aria-current=page] .bn-icon{color:#d62839}.bottom-nav a:focus-visible{outline:2px solid #123b70;outline-offset:2px;border-radius:8px}}
+
+.bottom-nav{display:none}.bottom-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:760px){body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}.bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5eaf0;box-shadow:0 -8px 26px rgba(18,59,112,.08);backdrop-filter:blur(16px)}.bottom-nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 1px;color:#748195;font-size:10px;font-weight:700;line-height:1.2}.bottom-nav .bn-icon{height:23px;display:grid;place-items:center;color:#718093}.bottom-nav a[aria-current=page]{color:#123b70}.bottom-nav a[aria-current=page] .bn-icon{color:#d62839}}
+body[data-view="stores"] main>*:not(#ver-tiendas){display:none!important}body[data-view="stores"] #ver-tiendas{display:block!important;min-height:calc(100vh - 150px)}
+body[data-view="panel"] main,body[data-view="account"] main{display:none}
+.app-view{min-height:calc(100vh - 150px);padding:clamp(52px,8vw,100px) 24px}.app-view[hidden]{display:none!important}
+.app-view-shell{width:min(850px,100%);margin:auto;background:#fff;border:1px solid #e5eaf0;border-radius:20px;padding:clamp(28px,6vw,58px);box-shadow:0 20px 55px rgba(18,59,112,.07)}
+.view-eyebrow,.account-kicker{color:#d62839;font-size:10px;font-weight:800;letter-spacing:.14em}
+.app-view h1{font-size:clamp(36px,5vw,54px);line-height:1.08;letter-spacing:-.05em;color:#0d2d55;margin:16px 0}
+.view-lead{max-width:620px;color:#6d7a8b;font-size:15px;line-height:1.8}
+.panel-preview{display:flex;gap:18px;align-items:flex-start;padding:22px;margin:30px 0;background:#f5f7fa;border:1px solid #e8edf3;border-radius:14px}
+.panel-preview-icon{width:44px;height:44px;flex:none;border-radius:12px;background:#eaf1f9;color:#123b70;display:grid;place-items:center}.panel-preview-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7}
+.panel-preview strong{color:#123b70;font-size:15px}.panel-preview p{margin:6px 0 0;color:#718093;font-size:13px;line-height:1.7}
+.account-layout{width:min(1000px,100%);margin:auto;display:grid;grid-template-columns:1fr minmax(320px,440px);gap:60px;align-items:center}
+.account-intro h1 span{color:#d62839}.account-intro>p{max-width:400px;color:#6d7a8b;font-size:14px;line-height:1.8}
+.account-benefits{display:grid;gap:12px;margin-top:28px;color:#536276;font-size:12px;font-weight:600}.account-benefits span:before{content:"✓";display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#eaf1f9;color:#123b70;margin-right:10px}
+.account-card{background:#fff;border:1px solid #e5eaf0;border-radius:19px;padding:clamp(22px,4vw,30px);box-shadow:0 24px 70px rgba(18,59,112,.10)}
+.account-card h2{font-size:25px;letter-spacing:-.8px;color:#0d2d55;margin:8px 0 5px}.account-sub{font-size:12px;color:#6d7a8b;margin:0 0 20px;line-height:1.6}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;background:#f1f4f8;border-radius:10px;padding:4px;margin-bottom:20px}.account-tab{border:0;background:transparent;color:#718093;font-size:12px;font-weight:700;border-radius:7px;min-height:39px;cursor:pointer}.account-tab[aria-selected=true]{background:#fff;color:#123b70;box-shadow:0 2px 8px #142f4e14}
+.account-field{display:grid;gap:7px;margin-bottom:14px}.account-field label{font-size:11px;font-weight:700;color:#3f5064}.account-field input{height:46px;width:100%;border:1px solid #dfe5ed;border-radius:9px;padding:0 12px;font-size:13px;outline:none}.account-field input:focus{border-color:#4776ac;box-shadow:0 0 0 3px #123b7017}
+.account-hint,.account-legal{font-size:10px;color:#8793a2;line-height:1.6;margin:-5px 0 14px}
+.account-primary{width:100%;min-height:48px;border:0;border-radius:9px;background:#123b70;color:#fff;font-size:13px;font-weight:800;cursor:pointer}.account-primary:hover{background:#0d2d55}.account-primary:disabled{opacity:.6;cursor:wait}
+.account-foot{display:flex;justify-content:center;margin-top:16px;font-size:11px;color:#748195}.linkbtn{border:0;background:none;padding:0;color:#123b70;font-weight:800;cursor:pointer}
+.msg{display:none;padding:11px 12px;border-radius:9px;margin:0 0 14px;font-size:11px;line-height:1.6}.msg.show{display:block}.info{background:#edf4fb;color:#244f7b}.success{background:#edf7f0;color:#286343}.error{background:#fff0f1;color:#a22b38}
+.account-profile[hidden]{display:none!important}.account-avatar{width:50px;height:50px;border-radius:15px;background:#eaf1f9;color:#123b70;display:grid;place-items:center;font-weight:800;font-size:19px;margin-bottom:14px}
+.account-email{font-size:12px;color:#6d7a8b;word-break:break-word;margin:14px 0}.account-secondary{width:100%;min-height:44px;margin-top:10px;border:1px solid #e5eaf0;border-radius:9px;background:#fff;color:#123b70;font-size:12px;font-weight:800;cursor:pointer}
+@media(max-width:760px){.app-view{padding:42px 18px 70px}.account-layout{grid-template-columns:1fr;gap:24px;max-width:460px}.account-intro{text-align:center}.account-intro h1{font-size:38px}.account-intro>p{margin:0 auto}.account-benefits{display:none}.app-view-shell{padding:28px 22px}.panel-preview{padding:17px;gap:13px}}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
+  <script src="auth.js?v=onepage" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
     <div class="nav-wrap">
-      <a class="brand" href="#" aria-label="CubaRed, inicio">
+      <a class="brand" href="#inicio" data-view-target="home" aria-label="CubaRed, inicio">
         <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
         <span>Cuba<span class="brand-red">Red</span></span>
       </a>
@@ -108,17 +136,17 @@
       </button>
       <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
         <a href="#">Inicio</a>
-        <a href="#ver-tiendas">Ver tiendas</a>
+        <a href="#tiendas" data-view-target="stores">Ver tiendas</a>
         <a href="#como-funciona">Información</a>
         <a href="#planes">Planes</a>
-        <a class="nav-login" id="nav-login" href="auth.html">Acceder</a>
-        <a class="nav-login" id="nav-account" href="auth.html" hidden>Mi cuenta</a>
-        <a class="button button-small" id="nav-create" href="auth.html">Crear mi tienda <span aria-hidden="true">↗</span></a>
+        <a class="nav-login" id="nav-login" href="#mi-cuenta" data-view-target="account">Acceder</a>
+        <a class="nav-login" id="nav-account" href="#mi-cuenta" data-view-target="account" hidden>Mi cuenta</a>
+        <a class="button button-small" id="nav-create" href="#mi-cuenta" data-view-target="account">Crear mi tienda <span aria-hidden="true">↗</span></a>
       </nav>
     </div>
   </header>
 
-  <main id="contenido">
+  <main id="contenido" data-home-view>
     <section class="hero section-shell">
       <div class="hero-copy">
         <div class="eyebrow"><span class="eyebrow-dot"></span> HECHO PARA EL COMERCIO CUBANO</div>
@@ -306,11 +334,37 @@
   </main>
 
   <footer class="site-footer"><div class="footer-inner"><a class="brand footer-brand" href="#"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span>Cuba<span class="brand-red">Red</span></span></a><p>El comercio cubano, conectado.</p><span>© <span id="year"></span> CubaRed. Una idea para conectar negocios.</span></div></footer>
+  <section class="app-view panel-view" id="panel-view" aria-labelledby="panel-title" hidden>
+    <div class="app-view-shell">
+      <div class="view-eyebrow">ESPACIO DE NEGOCIO</div>
+      <h1 id="panel-title">Tu negocio, en un solo lugar.</h1>
+      <p class="view-lead">Desde aquí podrás administrar tu tienda, organizar productos y consultar pedidos con tu cuenta de CubaRed.</p>
+      <div class="panel-preview"><div class="panel-preview-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></div><div><strong>Panel en preparación</strong><p>La gestión de tiendas y productos se habilitará en la siguiente etapa. Tu cuenta ya está conectada.</p></div></div>
+      <a class="button" href="#mi-cuenta" data-view-target="account">Ver mi cuenta <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section class="app-view account-view" id="account-view" aria-labelledby="account-view-title" hidden>
+    <div class="account-layout">
+      <div class="account-intro"><div class="view-eyebrow">TU ESPACIO EN CUBARED</div><h1 id="account-view-title">Tu cuenta, <span>conectada.</span></h1><p>Accede o crea tu cuenta para preparar el espacio digital de tu negocio.</p><div class="account-benefits"><span>Una cuenta para gestionar tu negocio.</span><span>Tu tienda y tus productos en un mismo lugar.</span><span>La misma cuenta servirá para la futura app.</span></div></div>
+      <section class="account-card" aria-label="Acceso a CubaRed">
+        <div id="forms"><div class="account-kicker">ÁREA DE CLIENTES</div><h2 id="title">Bienvenido de nuevo</h2><p class="account-sub" id="desc">Accede para continuar con tu negocio.</p>
+          <div class="account-tabs" id="tabs" role="tablist"><button class="account-tab" id="login-tab" type="button" role="tab" aria-selected="true">Iniciar sesión</button><button class="account-tab" id="signup-tab" type="button" role="tab" aria-selected="false">Crear cuenta</button></div>
+          <div class="msg" id="message" role="status" aria-live="polite"></div>
+          <form id="login-form" novalidate><div class="account-field"><label for="login-email">Correo electrónico</label><input id="login-email" type="email" autocomplete="email" placeholder="tu@correo.com" required></div><div class="account-field"><label for="login-password">Contraseña</label><input id="login-password" type="password" autocomplete="current-password" placeholder="Tu contraseña" required></div><button class="account-primary" type="submit">Entrar en mi cuenta →</button><div class="account-foot"><button class="linkbtn" id="forgot-link" type="button">¿Olvidaste tu contraseña?</button></div></form>
+          <form id="signup-form" hidden novalidate><div class="account-field"><label for="signup-name">Nombre</label><input id="signup-name" type="text" autocomplete="name" maxlength="80" placeholder="Cómo te llamas" required></div><div class="account-field"><label for="signup-email">Correo electrónico</label><input id="signup-email" type="email" autocomplete="email" placeholder="tu@correo.com" required></div><div class="account-field"><label for="signup-phone">Número de teléfono</label><input id="signup-phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" placeholder="+53 5XXXXXXX" pattern="[+]?[0-9 ()-]{7,24}" required></div><p class="account-hint">Incluye el código de país, por ejemplo +53 para Cuba.</p><div class="account-field"><label for="signup-password">Crear contraseña</label><input id="signup-password" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres" required></div><p class="account-hint">Usa al menos 8 caracteres y evita reutilizar contraseñas.</p><button class="account-primary" type="submit">Crear mi cuenta →</button><p class="account-legal">Al crear tu cuenta aceptas las condiciones de uso y la política de privacidad de CubaRed.</p></form>
+          <form id="forgot-form" hidden novalidate><div class="account-field"><label for="forgot-email">Correo de tu cuenta</label><input id="forgot-email" type="email" autocomplete="email" placeholder="tu@correo.com" required></div><button class="account-primary" type="submit">Enviar enlace de recuperación</button><div class="account-foot"><button class="linkbtn" id="back-login" type="button">Volver al inicio de sesión</button></div></form>
+          <form id="recovery-form" hidden novalidate><div class="account-field"><label for="new-password">Nueva contraseña</label><input id="new-password" type="password" autocomplete="new-password" minlength="8" placeholder="Mínimo 8 caracteres" required></div><div class="account-field"><label for="confirm-password">Confirmar contraseña</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Repite la contraseña" required></div><button class="account-primary" type="submit">Guardar nueva contraseña</button></form>
+        </div>
+        <div class="account-profile" id="account" hidden><div class="account-avatar" id="avatar">C</div><div class="account-kicker">SESIÓN ACTIVA</div><h2>¡Hola, <span id="account-name">bienvenido</span>!</h2><p class="account-sub">Has iniciado sesión en CubaRed correctamente.</p><div class="account-email" id="account-email"></div><div class="account-email" id="account-phone"></div><div class="msg show info">Tu cuenta está lista. El panel de administración se habilitará en la siguiente etapa.</div><button class="account-primary" id="continue" type="button">Volver al inicio</button><button class="account-secondary" id="logout" type="button">Cerrar sesión</button></div>
+      </section>
+    </div>
+  </section>
   <nav class="bottom-nav" aria-label="Navegación inferior">
-  <a href="index.html" aria-current="page"><span class="bn-icon" aria-hidden="true">⌂</span><span>Inicio</span></a>
-  <a href="index.html#ver-tiendas" ><span class="bn-icon" aria-hidden="true">▦</span><span>Tiendas</span></a>
-  <a href="panel.html" ><span class="bn-icon" aria-hidden="true">▤</span><span>Panel</span></a>
-  <a href="auth.html" ><span class="bn-icon" aria-hidden="true">◉</span><span>Mi cuenta</span></a>
-</nav>
+    <a href="#inicio" data-view-target="home" aria-current="page"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
+    <a href="#tiendas" data-view-target="stores"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18l-1.4-6H4.4L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg></span><span>Tiendas</span></a>
+    <a href="#panel" data-view-target="panel"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><span>Panel</span></a>
+    <a href="#mi-cuenta" data-view-target="account"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Mi cuenta</span></a>
+  </nav>
+
 </body>
 </html>
