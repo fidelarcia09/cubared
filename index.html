@@ -1041,6 +1041,125 @@ body[data-theme="dark"] .platform-reviews-loading,body[data-theme="dark"] .platf
 @media(max-width:760px){.platform-reviews-section{padding:68px 18px 76px}.platform-reviews-heading{display:block}.platform-reviews-frequency{display:inline-grid;margin-top:17px}.platform-reviews-layout{grid-template-columns:1fr;gap:20px}.platform-reviews-feed{grid-template-columns:1fr}.platform-review-form,.platform-review-signin{padding:19px}}
 
 
+/* Referencias: lenguaje visual nocturno de Gamers Gold TopUp adaptado a CubaRed */
+.platform-reviews-section{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:78px 24px 88px;
+  background:
+    radial-gradient(ellipse at 12% 0%,rgba(0,198,255,.12),transparent 38%),
+    radial-gradient(ellipse at 92% 82%,rgba(33,139,255,.10),transparent 34%),
+    #061522;
+  border-top:1px solid rgba(53,215,255,.22);
+}
+.platform-reviews-shell{width:min(1120px,100%)}
+.platform-reviews-kicker{color:#35d7ff;letter-spacing:.18em}
+.platform-reviews-heading h2,
+body[data-theme="dark"] .platform-reviews-heading h2{color:#f1fbff}
+.platform-reviews-heading h2 span{color:#35d7ff}
+.platform-reviews-heading p{color:#a8c1cf}
+.platform-review-form,
+.platform-review-signin{
+  background:linear-gradient(145deg,#10344e,#0a263d 72%);
+  border:1px solid rgba(53,215,255,.34);
+  border-radius:18px;
+  box-shadow:0 14px 34px rgba(0,0,0,.28),0 0 20px rgba(0,198,255,.08),inset 0 1px rgba(255,255,255,.05);
+}
+.platform-review-form-head{margin-bottom:20px}
+.platform-review-icon,
+.platform-review-signin-mark{
+  width:42px;height:42px;border-radius:13px;
+  background:rgba(0,198,255,.12);
+  border:1px solid rgba(53,215,255,.36);
+  color:#35d7ff;
+  box-shadow:0 0 18px rgba(0,198,255,.12);
+}
+.platform-review-form h3,
+.platform-review-signin h3,
+.platform-reviews-feed-head h3,
+.platform-review-author{color:#f1fbff}
+.platform-review-form-head p,
+.platform-review-signin p{color:#a8c1cf}
+.platform-rating-field legend,
+.platform-review-label{color:#d9edf7}
+.platform-rating-options label{color:#466174}
+.platform-rating-options label:hover,
+.platform-rating-options label:hover~label,
+.platform-rating-options input:checked~label{color:#35d7ff;text-shadow:0 0 12px rgba(53,215,255,.48)}
+.platform-rating-options input:focus-visible+label{outline-color:#35d7ff}
+#platform-review-comment{
+  min-height:116px;
+  background:#061a2a;
+  border:1px solid rgba(53,215,255,.28);
+  border-radius:12px;
+  color:#f1fbff;
+}
+#platform-review-comment::placeholder{color:#86a7b9}
+#platform-review-comment:focus{
+  border-color:#35d7ff;
+  box-shadow:0 0 0 3px rgba(53,215,255,.12),0 0 18px rgba(0,198,255,.10);
+}
+.platform-review-form-bottom small,
+.platform-review-feedback{color:#a8c1cf}
+.platform-review-feedback.is-error{color:#ff8c9c}
+.platform-review-feedback.is-success{color:#64e3b0}
+.platform-review-form button,
+.platform-review-signin a{
+  border:1px solid #35d7ff!important;
+  border-radius:12px!important;
+  background:linear-gradient(110deg,#218bff,#35d7ff)!important;
+  color:#04121c!important;
+  box-shadow:0 0 18px rgba(0,198,255,.20);
+  font-weight:800;
+}
+.platform-review-form button:hover,
+.platform-review-signin a:hover{filter:brightness(1.08);box-shadow:0 0 22px rgba(0,198,255,.34)}
+.platform-review-form button:disabled{opacity:.55;filter:saturate(.6);box-shadow:none}
+.platform-reviews-feed-head{margin-bottom:14px}
+.platform-reviews-feed-head h3{font-size:16px}
+.platform-reviews-feed-head span,
+.platform-review-date{color:#86a7b9}
+.platform-reviews-feed{gap:13px}
+.platform-review-item{
+  position:relative;
+  background:linear-gradient(145deg,#10344e,#0a263d 76%);
+  border:1px solid rgba(53,215,255,.28);
+  border-radius:15px;
+  padding:17px;
+  box-shadow:0 10px 26px rgba(0,0,0,.22),0 0 15px rgba(0,198,255,.06),inset 0 1px rgba(255,255,255,.04);
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.platform-review-item:hover{
+  transform:translateY(-2px);
+  border-color:rgba(53,215,255,.58);
+  box-shadow:0 12px 28px rgba(0,0,0,.25),0 0 20px rgba(0,198,255,.14);
+}
+.platform-review-item p{color:#c3d8e4}
+.platform-reviews-loading,
+.platform-reviews-empty{
+  border:1px dashed rgba(53,215,255,.34);
+  border-radius:14px;
+  background:rgba(10,38,61,.58);
+  color:#a8c1cf;
+}
+body[data-theme="dark"] .platform-reviews-section{background:
+  radial-gradient(ellipse at 12% 0%,rgba(0,198,255,.12),transparent 38%),
+  radial-gradient(ellipse at 92% 82%,rgba(33,139,255,.10),transparent 34%),
+  #061522}
+body[data-theme="dark"] .platform-review-form,
+body[data-theme="dark"] .platform-review-signin,
+body[data-theme="dark"] .platform-review-item{background:linear-gradient(145deg,#10344e,#0a263d 76%);border-color:rgba(53,215,255,.34)}
+body[data-theme="dark"] #platform-review-comment{background:#061a2a;border-color:rgba(53,215,255,.28);color:#f1fbff}
+@media(max-width:760px){
+  .platform-reviews-section{padding:62px 16px 76px}
+  .platform-reviews-heading{margin-bottom:24px}
+  .platform-reviews-heading h2{font-size:clamp(29px,8vw,38px)}
+  .platform-reviews-layout{gap:16px}
+  .platform-review-form,.platform-review-signin{padding:18px}
+  .platform-review-item{padding:15px}
+}
+
 /* Edición de portada de la tienda */
 .store-edit-card{margin:18px 0}
 .store-cover-edit-form{display:grid;gap:12px}
