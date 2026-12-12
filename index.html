@@ -722,7 +722,8 @@ html{scroll-padding-top:76px}
 .chat-live-dot{display:flex;align-items:center;gap:6px;color:#60758d;font-size:10px;font-weight:800}.chat-live-dot:before{content:"";width:7px;height:7px;border-radius:50%;background:#35a56b}
 .chat-messages{height:330px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:18px;background:#f7f9fc}
 .chat-message{max-width:min(82%,460px);padding:11px 13px;border-radius:13px;background:#fff;border:1px solid #e7edf4;align-self:flex-start}
-.chat-message.is-mine{align-self:flex-end;background:#eaf2fc;border-color:#d6e5f6}
+.chat-message.is-customer{align-self:flex-end;background:#eaf2fc;border-color:#d6e5f6}
+.chat-message.is-support{align-self:flex-start;background:#fff;border-color:#e7edf4}
 .chat-message p{margin:0;color:#263f5c;font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
 .chat-message small{display:block;margin-top:6px;color:#8793a2;font-size:9px}
 .chat-compose{display:flex;align-items:flex-end;gap:9px;padding:13px;border-top:1px solid #e8edf3}
@@ -797,7 +798,7 @@ html{scroll-padding-top:76px}
   <script src="app.js?v=plans-admin-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
   <script src="store.js?v=plan-limits-20261212-02" defer></script>
-  <script src="plans.js?v=plan-limits-20261212-08" defer></script>
+  <script src="plans.js?v=chat-alignment-20261212-01" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
