@@ -24,7 +24,7 @@
 .plans-note{display:inline-flex;align-items:center;gap:10px;text-align:left;margin-top:22px;padding:11px 16px;border:1px solid #dfe7f0;border-radius:12px;background:rgba(255,255,255,.8);color:#6b7b8d;font-size:11px;line-height:1.5;box-shadow:0 5px 18px rgba(17,48,83,.04)}
 .plans-note>span:first-child{width:27px;height:27px;flex:0 0 27px;border-radius:8px;background:#fff0f1;color:var(--red);display:grid;place-items:center;font-size:15px}
 .plans-note strong{color:var(--blue-deep)}
-.subscription-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch}
+.subscription-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:stretch}
 .subscription-card{position:relative;isolation:isolate;overflow:hidden;min-width:0;padding:27px 25px 25px;border:1px solid #e0e7ef;border-radius:19px;background:linear-gradient(155deg,#fff 0%,#f9fbfd 100%);box-shadow:0 12px 34px rgba(20,53,87,.07);display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s,border-color .22s}
 .subscription-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px rgba(20,53,87,.12);border-color:#cbd8e7}
 .plan-card-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:23px}
@@ -55,10 +55,10 @@
 .plan-action-dark{background:#fff;color:var(--blue-deep)}
 .plan-action-dark:hover{background:#edf3f9}
 .plan-glow{position:absolute;z-index:-1;width:210px;height:210px;border-radius:50%;right:-95px;top:-115px;background:rgba(111,174,225,.17);filter:blur(2px)}
-.plan-professional .plan-number{background:#fff0f1;color:var(--red)}
+.plan-free{border-color:#d8e4ef;background:linear-gradient(155deg,#fff 0%,#f4f8fc 100%)}\n.plan-free .plan-number{background:#eaf1f9;color:var(--blue)}\n.plan-professional .plan-number{background:#fff0f1;color:var(--red)}
 .plan-professional .plan-price span{color:var(--red)}
 .plans-footnote{max-width:780px;margin:25px auto 0;text-align:center;color:#8a97a6;font-size:10px;line-height:1.6}
-@media(max-width:900px){.subscription-grid{gap:13px}.subscription-card{padding:23px 18px}.plan-description{min-height:82px}}
+@media(max-width:1050px){.subscription-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.subscription-card{padding:24px 20px}}\n@media(max-width:900px){.subscription-grid{gap:13px}.subscription-card{padding:23px 18px}.plan-description{min-height:82px}}
 @media(max-width:680px){.plans-top{padding:68px 0 72px}.plans-inner-wide{width:calc(100% - 36px)}.plans-intro{margin-bottom:30px}.plans-intro h2{font-size:36px}.plans-intro>p{font-size:13px}.plans-note{font-size:10px;margin-top:18px}.subscription-grid{grid-template-columns:1fr;gap:14px}.subscription-card{padding:23px 21px}.plan-description{min-height:0}.plan-growth{transform:none;order:-1}.plan-growth:hover{transform:translateY(-3px)}.plan-features{gap:9px}.plans-footnote{font-size:9px;margin-top:19px}}
   </style>
   <script src="app.js" defer></script>
@@ -136,49 +136,69 @@
         </div>
 
         <div class="subscription-grid">
+          <article class="subscription-card plan-free">
+            <div class="plan-card-top"><span class="plan-number">00</span><span class="plan-audience">Para empezar</span></div>
+            <h3>Gratis</h3>
+            <p class="plan-description">Abre tu primera tienda y comienza a mostrar tus productos sin pagar una suscripción.</p>
+            <div class="plan-price"><strong>Precio</strong><span>Gratis</span></div>
+            <div class="plan-feature-title">Incluye</div>
+            <ul class="plan-features">
+              <li><span>✓</span> Una tienda por cuenta</li>
+              <li><span>✓</span> Hasta 10 productos publicados</li>
+              <li><span>✓</span> Página adaptable a móviles</li>
+              <li><span>✓</span> Contacto directo por WhatsApp</li>
+              <li><span>✓</span> Espacio para reseñas de clientes</li>
+            </ul>
+            <a class="plan-action plan-action-light" href="#contacto">Empezar gratis <span aria-hidden="true">→</span></a>
+          </article>
+
           <article class="subscription-card plan-essential">
-            <div class="plan-card-top"><span class="plan-number">01</span><span class="plan-audience">Para comenzar</span></div>
+            <div class="plan-card-top"><span class="plan-number">01</span><span class="plan-audience">Para crecer mejor</span></div>
             <h3>Esencial</h3>
-            <p class="plan-description">Abre tu espacio digital y presenta tus productos de forma clara.</p>
+            <p class="plan-description">Más espacio para tu catálogo y mejores opciones para personalizar la apariencia de tu tienda.</p>
             <div class="plan-price"><strong>Precio</strong><span>Próximamente</span></div>
             <div class="plan-feature-title">Pensado para incluir</div>
             <ul class="plan-features">
-              <li><span>✓</span> Tu propia página de tienda</li>
-              <li><span>✓</span> Catálogo digital</li>
-              <li><span>✓</span> Enlace para compartir</li>
+              <li><span>✓</span> Todo lo del plan Gratis</li>
+              <li><span>✓</span> Más de 10 productos</li>
+              <li><span>✓</span> Más opciones de diseño y personalización</li>
+              <li><span>✓</span> Más herramientas para tu negocio</li>
             </ul>
             <a class="plan-action plan-action-light" href="#contacto">Me interesa este plan <span aria-hidden="true">→</span></a>
           </article>
 
           <article class="subscription-card plan-growth">
-            <div class="plan-card-top"><span class="plan-number">02</span><span class="plan-audience">Para crecer</span></div>
+            <div class="plan-card-top"><span class="plan-number">02</span><span class="plan-audience">Para negocios en expansión</span></div>
             <h3>Crecimiento</h3>
-            <p class="plan-description">Más organización para atender clientes y gestionar el movimiento de tu negocio.</p>
+            <p class="plan-description">Más capacidad y herramientas para organizar un catálogo y una operación comercial en expansión.</p>
             <div class="plan-price"><strong>Precio</strong><span>Próximamente</span></div>
             <div class="plan-feature-title">Pensado para incluir</div>
             <ul class="plan-features">
               <li><span>✓</span> Todo lo del plan Esencial</li>
-              <li><span>✓</span> Gestión de pedidos</li>
-              <li><span>✓</span> Más herramientas de administración</li>
+              <li><span>✓</span> Capacidad ampliada de productos</li>
+              <li><span>✓</span> Opciones adicionales de personalización</li>
+              <li><span>✓</span> Herramientas avanzadas de gestión</li>
             </ul>
             <a class="plan-action plan-action-dark" href="#contacto">Me interesa este plan <span aria-hidden="true">→</span></a>
             <span class="plan-glow" aria-hidden="true"></span>
           </article>
 
           <article class="subscription-card plan-professional">
-            <div class="plan-card-top"><span class="plan-number">03</span><span class="plan-audience">Para avanzar</span></div>
-            <h3>Profesional</h3>
-            <p class="plan-description">Una propuesta para negocios que necesitan más control y herramientas.</p>
+            <div class="plan-card-top"><span class="plan-number">03</span><span class="plan-audience">Para llevarlo más lejos</span></div>
+            <h3>Ultra</h3>
+            <p class="plan-description">La experiencia más completa de CubaRed, con la mayor capacidad y las opciones de diseño más avanzadas.</p>
             <div class="plan-price"><strong>Precio</strong><span>Próximamente</span></div>
             <div class="plan-feature-title">Pensado para incluir</div>
             <ul class="plan-features">
               <li><span>✓</span> Todo lo del plan Crecimiento</li>
-              <li><span>✓</span> Funciones ampliadas</li>
-              <li><span>✓</span> Herramientas avanzadas por definir</li>
+              <li><span>✓</span> Mayor capacidad de productos</li>
+              <li><span>✓</span> Personalización de diseño avanzada</li>
+              <li><span>✓</span> Herramientas premium de administración</li>
             </ul>
             <a class="plan-action plan-action-light" href="#contacto">Me interesa este plan <span aria-hidden="true">→</span></a>
           </article>
         </div>
+        <p class="plans-footnote">Los límites de los planes de pago, precios, funciones y periodicidad son preliminares y se definirán antes del lanzamiento. El plan Gratis contempla un máximo inicial de 10 productos.</p>
         <p class="plans-footnote">La estructura es preliminar: los límites, funciones, precios y periodicidad de cada suscripción todavía no están confirmados.</p>
       </div>
     </section>
@@ -221,6 +241,8 @@
         <article class="tool-item"><span class="tool-icon icon-red">↗</span><h3>Comparte fácilmente</h3><p>Envía el enlace de tu tienda por WhatsApp y tus redes sociales.</p></article>
         <article class="tool-item"><span class="tool-icon icon-blue">▤</span><h3>Inventario</h3><p>Mantén organizada la información de lo que tienes disponible.</p></article>
         <article class="tool-item"><span class="tool-icon icon-red">⌁</span><h3>Diseño adaptable</h3><p>Una experiencia cómoda para tus clientes desde móvil o computadora.</p></article>
+        <article class="tool-item"><span class="tool-icon icon-blue">☏</span><h3>WhatsApp directo</h3><p>Cada tienda podrá mostrar un botón para que el cliente contacte directamente al número de WhatsApp del negocio.</p></article>
+        <article class="tool-item"><span class="tool-icon icon-red">★</span><h3>Reseñas de clientes</h3><p>Un espacio para que los compradores compartan sus opiniones y ayuden a generar confianza.</p></article>
       </div>
     </section>
 
