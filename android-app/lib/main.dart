@@ -1045,9 +1045,3 @@ class _CenteredState extends StatelessWidget {
         ),
       );
 }
-
-void _showComingSoon(BuildContext context) {
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(content: Text('Las notificaciones se incorporarán en una próxima etapa.')),
-  );
-}
