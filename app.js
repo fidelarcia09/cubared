@@ -75,7 +75,7 @@ if (year) year.textContent = new Date().getFullYear();
   }
   targets.forEach(a=>a.addEventListener("click",e=>{const v=a.dataset.viewTarget;if(!v)return;e.preventDefault();show(v)}));
   document.addEventListener("cubared:navigate",e=>show(e.detail?.view||"home"));
-  window.addEventListener("hashchange",()=>{const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":"home")});
+  window.addEventListener("hashchange",()=>{const h=location.hash;const recovering=new URLSearchParams(location.search).get("mode")==="recovery"||new URLSearchParams(h.slice(1)).get("type")==="recovery";if(recovering)return;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":"home")});
   const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":"home");
 })();
 
@@ -208,5 +208,5 @@ if (year) year.textContent = new Date().getFullYear();
 
   loadReviews();
   client.auth.getSession().then(({ data }) => updateAccess(data.session));
-  client.auth.onAuthStateChange((_event, session) => updateAccess(session));
+  client.auth.onAuthStateChange((_event, session) => { setTimeout(() => { updateAccess(session).catch(() => {}); }, 0); });
 })();
