@@ -667,7 +667,6 @@ html{scroll-padding-top:76px}
       </button>
       <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
         <a href="#">Inicio</a>
-        <a href="#tiendas" data-view-target="stores">Ver tiendas</a>
         <a href="#como-funciona">Información</a>
         <a href="#planes">Planes</a>
         <a class="nav-login" id="nav-login" href="#mi-cuenta" data-view-target="account">Acceder</a>
@@ -685,24 +684,11 @@ html{scroll-padding-top:76px}
         <p class="hero-lead">Crea una tienda online para tus productos, organiza tus pedidos y comparte tu catálogo con tus clientes. Sin tener que aprender a programar.</p>
         <div class="hero-actions">
           <a class="button" id="hero-create" href="#mi-cuenta" data-view-target="account">Crear tienda <span aria-hidden="true">↗</span></a>
-          <a class="text-link hero-browse-link" href="#ver-tiendas">Ver tiendas <span aria-hidden="true">→</span></a>
         </div>
       </div>
 
     </section>
 
-    <section class="directory-section" id="ver-tiendas" aria-labelledby="store-directory-title">
-      <div class="directory-inner">
-        <div class="store-directory-heading">
-          <div class="directory-title-row"><h2 id="store-directory-title">Tiendas</h2><span class="directory-total" id="store-directory-total">0</span></div>
-          <label class="store-directory-search"><span aria-hidden="true">⌕</span><input id="store-directory-search" type="search" placeholder="Buscar tienda, provincia o municipio…" autocomplete="off" aria-label="Buscar tiendas"></label>
-          <nav class="store-province-list" id="store-province-list" aria-label="Filtrar tiendas por provincia"></nav>
-        </div>
-        <div id="store-directory-empty" class="store-directory-empty">Cargando tiendas…</div>
-        <div id="store-directory-grid" class="store-directory-grid"></div>
-        <section id="store-detail" class="store-detail" hidden aria-live="polite"></section>
-      </div>
-    </section>
 
     <section class="plans-section plans-top" id="planes">
       <div class="plans-inner plans-inner-wide">
@@ -910,7 +896,6 @@ html{scroll-padding-top:76px}
   </section>
   <nav class="bottom-nav" aria-label="Navegación inferior">
     <a href="#inicio" data-view-target="home" aria-current="page"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span>Inicio</span></a>
-    <a href="#tiendas" data-view-target="stores"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 10h18l-1.4-6H4.4L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/><path d="M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/></svg></span><span>Tiendas</span></a>
     <a href="#panel" data-view-target="panel"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg></span><span>Panel</span></a>
     <a href="#mi-cuenta" data-view-target="account"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Mi cuenta</span></a>
   </nav>
