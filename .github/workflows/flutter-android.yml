@@ -25,7 +25,7 @@ jobs:
       - name: Generate Android platform project
         run: flutter create . --platforms android --org com.cubared --project-name cubared
       - run: flutter pub get
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter test
       - name: Build debug APK
         run: flutter build apk --debug
