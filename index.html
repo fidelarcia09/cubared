@@ -1788,6 +1788,91 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
  .public-store-location{font-size:10px}
  .public-store-location svg{width:13px;height:13px;flex-basis:13px}
 }
+
+
+/* Directorio: jerarquía uniforme, plan en la esquina superior derecha. */
+.public-store-card{align-items:stretch}
+.public-store-body{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;min-width:0}
+.public-store-meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;min-height:29px}
+.public-store-meta-row .public-store-rating{margin:0;flex:0 1 auto}
+.public-store-meta-row .store-tier-badge{margin:0 0 0 auto;flex:0 0 auto}
+.public-store-title-row{display:flex;align-items:center;justify-content:flex-start;width:100%;min-width:0;margin:0}
+.public-store-title-row h2{margin:0!important;font-size:clamp(15px,1.5vw,19px);line-height:1.2;letter-spacing:-.35px;overflow-wrap:anywhere}
+.public-store-description{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0!important;color:#64748b;font-size:12px;line-height:1.4;white-space:normal}
+.public-store-location{display:flex;align-items:center;gap:5px;min-width:0;font-size:11px;line-height:1.35;color:#718093;font-weight:700;letter-spacing:0}
+.public-store-location svg{display:block;width:14px;height:14px;flex:0 0 14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.public-store-location span{min-width:0;overflow-wrap:anywhere}
+@media(max-width:760px){
+ .public-store-card{align-items:center}
+ .public-store-body{gap:6px}
+ .public-store-meta-row{min-height:25px}
+ .public-store-meta-row .store-tier-badge{min-height:25px;padding:4px 7px;font-size:8px;gap:4px}
+ .public-store-meta-row .store-tier-badge>svg{width:14px;height:14px;flex-basis:14px}
+ .public-store-title-row h2{font-size:16px}
+ .public-store-description{font-size:11px;line-height:1.35;-webkit-line-clamp:2}
+ .public-store-location{font-size:10px}
+ .public-store-location svg{width:13px;height:13px;flex-basis:13px}
+}
+@media(max-width:380px){
+ .public-store-card{gap:10px}
+ .public-store-meta-row{gap:5px}
+ .public-store-title-row h2{font-size:15px}
+ .public-store-description{font-size:10px}
+ .public-store-meta-row .store-tier-badge{padding:4px 5px;font-size:7px}
+}
+
+
+/* Directorio: información agrupada a la izquierda y plan aislado a la derecha. */
+.public-store-body{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto auto auto auto;
+  align-items:start;
+  justify-content:stretch;
+  column-gap:12px;
+  row-gap:6px;
+  min-width:0;
+}
+.public-store-meta-row{display:contents}
+.public-store-meta-row .public-store-rating{
+  grid-column:1;
+  grid-row:1;
+  justify-self:start;
+  align-self:center;
+  margin:0;
+}
+.public-store-meta-row .store-tier-badge{
+  grid-column:2;
+  grid-row:1;
+  justify-self:end;
+  align-self:start;
+  margin:0;
+}
+.public-store-title-row{
+  grid-column:1;
+  grid-row:2;
+  justify-self:stretch;
+  min-width:0;
+  margin:0;
+}
+.public-store-description{
+  grid-column:1;
+  grid-row:3;
+  min-width:0;
+}
+.public-store-location{
+  grid-column:1;
+  grid-row:4;
+  min-width:0;
+}
+@media(max-width:760px){
+  .public-store-body{column-gap:8px;row-gap:5px}
+  .public-store-meta-row .store-tier-badge{justify-self:end;max-width:100%}
+}
+@media(max-width:380px){
+  .public-store-body{column-gap:6px}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
@@ -2366,89 +2451,6 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
     <a href="#mi-cuenta" data-view-target="account"><span class="bn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span>Mi cuenta</span></a>
   </nav>
 
+<
 </body>
 </html>
-
-
-/* Directorio: jerarquía uniforme, plan en la esquina superior derecha. */
-.public-store-card{align-items:stretch}
-.public-store-body{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:7px;min-width:0}
-.public-store-meta-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-width:0;min-height:29px}
-.public-store-meta-row .public-store-rating{margin:0;flex:0 1 auto}
-.public-store-meta-row .store-tier-badge{margin:0 0 0 auto;flex:0 0 auto}
-.public-store-title-row{display:flex;align-items:center;justify-content:flex-start;width:100%;min-width:0;margin:0}
-.public-store-title-row h2{margin:0!important;font-size:clamp(15px,1.5vw,19px);line-height:1.2;letter-spacing:-.35px;overflow-wrap:anywhere}
-.public-store-description{display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:0!important;color:#64748b;font-size:12px;line-height:1.4;white-space:normal}
-.public-store-location{display:flex;align-items:center;gap:5px;min-width:0;font-size:11px;line-height:1.35;color:#718093;font-weight:700;letter-spacing:0}
-.public-store-location svg{display:block;width:14px;height:14px;flex:0 0 14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.public-store-location span{min-width:0;overflow-wrap:anywhere}
-@media(max-width:760px){
- .public-store-card{align-items:center}
- .public-store-body{gap:6px}
- .public-store-meta-row{min-height:25px}
- .public-store-meta-row .store-tier-badge{min-height:25px;padding:4px 7px;font-size:8px;gap:4px}
- .public-store-meta-row .store-tier-badge>svg{width:14px;height:14px;flex-basis:14px}
- .public-store-title-row h2{font-size:16px}
- .public-store-description{font-size:11px;line-height:1.35;-webkit-line-clamp:2}
- .public-store-location{font-size:10px}
- .public-store-location svg{width:13px;height:13px;flex-basis:13px}
-}
-@media(max-width:380px){
- .public-store-card{gap:10px}
- .public-store-meta-row{gap:5px}
- .public-store-title-row h2{font-size:15px}
- .public-store-description{font-size:10px}
- .public-store-meta-row .store-tier-badge{padding:4px 5px;font-size:7px}
-}
-
-
-/* Directorio: información agrupada a la izquierda y plan aislado a la derecha. */
-.public-store-body{
-  display:grid!important;
-  grid-template-columns:minmax(0,1fr) auto;
-  grid-template-rows:auto auto auto auto;
-  align-items:start;
-  justify-content:stretch;
-  column-gap:12px;
-  row-gap:6px;
-  min-width:0;
-}
-.public-store-meta-row{display:contents}
-.public-store-meta-row .public-store-rating{
-  grid-column:1;
-  grid-row:1;
-  justify-self:start;
-  align-self:center;
-  margin:0;
-}
-.public-store-meta-row .store-tier-badge{
-  grid-column:2;
-  grid-row:1;
-  justify-self:end;
-  align-self:start;
-  margin:0;
-}
-.public-store-title-row{
-  grid-column:1;
-  grid-row:2;
-  justify-self:stretch;
-  min-width:0;
-  margin:0;
-}
-.public-store-description{
-  grid-column:1;
-  grid-row:3;
-  min-width:0;
-}
-.public-store-location{
-  grid-column:1;
-  grid-row:4;
-  min-width:0;
-}
-@media(max-width:760px){
-  .public-store-body{column-gap:8px;row-gap:5px}
-  .public-store-meta-row .store-tier-badge{justify-self:end;max-width:100%}
-}
-@media(max-width:380px){
-  .public-store-body{column-gap:6px}
-}
