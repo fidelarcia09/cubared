@@ -1040,6 +1040,22 @@ body[data-theme="dark"] #platform-review-comment{background:#0d1726;border-color
 body[data-theme="dark"] .platform-reviews-loading,body[data-theme="dark"] .platform-reviews-empty{border-color:#344761;color:#b7c4d5}
 @media(max-width:760px){.platform-reviews-section{padding:68px 18px 76px}.platform-reviews-heading{display:block}.platform-reviews-frequency{display:inline-grid;margin-top:17px}.platform-reviews-layout{grid-template-columns:1fr;gap:20px}.platform-reviews-feed{grid-template-columns:1fr}.platform-review-form,.platform-review-signin{padding:19px}}
 
+
+/* Edición de portada de la tienda */
+.store-edit-card{margin:18px 0}
+.store-cover-edit-form{display:grid;gap:12px}
+.store-cover-edit-upload{cursor:pointer}
+.store-cover-edit-upload:hover{border-color:#7898bd;background:#f1f6fc}
+.store-cover-edit-actions{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.store-cover-edit-actions>small{font-size:11px;line-height:1.5;color:#8491a1}
+.store-cover-edit-status{min-height:16px;margin:0;font-size:12px;color:#123b70}
+.store-cover-edit-status.is-error{color:#d62839}
+.store-cover-edit-status.is-success{color:#23845b}
+body[data-theme="dark"] .store-cover-edit-upload{background:#101d2e;border-color:#3a506b}
+body[data-theme="dark"] .store-cover-edit-upload:hover{background:#182a40;border-color:#6285ad}
+body[data-theme="dark"] .store-cover-edit-actions>small,body[data-theme="dark"] .store-cover-edit-status{color:#b8c5d6}
+@media(max-width:600px){.store-cover-edit-actions{align-items:stretch;flex-direction:column}.store-cover-edit-actions .account-primary{width:100%}}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=platform-reviews-20261212-01" defer></script>
@@ -1294,6 +1310,19 @@ body[data-theme="dark"] .platform-reviews-loading,body[data-theme="dark"] .platf
         <section class="store-overview-card">
           <img id="owned-store-cover" src="" alt="">
           <div class="store-overview-copy"><span class="store-plan-pill">PLAN GRATIS</span><h2 id="owned-store-name"></h2><p id="owned-store-description"></p><span class="store-overview-location" id="owned-store-location"></span></div>
+        </section>
+        <section class="store-card store-edit-card">
+          <div class="store-card-heading"><div><span class="store-step">DATOS DE TU NEGOCIO</span><h2>Editar tienda</h2><p>Cambia la foto de portada cuando quieras. Tu catálogo y tus reseñas se mantienen intactos.</p></div></div>
+          <form id="store-cover-edit-form" class="store-cover-edit-form">
+            <label class="store-upload store-cover-edit-upload" for="store-cover-edit-file">
+              <span class="store-upload-icon" aria-hidden="true">↥</span>
+              <span class="store-upload-copy"><strong>Elegir nueva foto</strong><small id="store-cover-edit-filename">Selecciona una imagen para reemplazar la portada actual</small></span>
+              <span class="store-upload-limit">Máximo 5 MB</span>
+            </label>
+            <input class="store-file-input" id="store-cover-edit-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif">
+            <div class="store-cover-edit-actions"><small>JPG, PNG, WEBP o AVIF. La foto anterior se sustituye al guardar.</small><button class="account-primary" type="submit" id="store-cover-edit-submit">Guardar nueva foto <span>→</span></button></div>
+            <p class="store-cover-edit-status" id="store-cover-edit-status" role="status" aria-live="polite"></p>
+          </form>
         </section>
         <section class="store-card review-style-settings">
           <div class="store-card-heading"><div><span class="store-step">PERSONALIZA TU TIENDA</span><h2>Diseño de las reseñas</h2><p>Escoge cómo quieres que tus clientes vean las opiniones.</p></div></div>
