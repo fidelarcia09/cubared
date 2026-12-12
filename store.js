@@ -517,7 +517,8 @@
         '<div class="public-store-body">' +
         (store.review_count ? '<div class="public-store-rating" aria-label="Valoración media ' + Number(store.review_average).toFixed(1) + ' de 5"><span>★</span> ' + Number(store.review_average).toFixed(1) + '</div>' : '<div class="public-store-rating is-empty">Sin reseñas</div>') +
         '<div class="public-store-title-row"><h2>' + esc(store.name) + '</h2>' + publicPlanBadge(store) + '</div>' +
-        '<div class="public-store-location">' + esc(locationText(store)) + '</div></div></article>';
+        '<p class="public-store-description">' + esc(store.description || "Tienda de CubaRed") + '</p>' +
+        '<div class="public-store-location"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>' + esc(locationText(store)) + '</span></div></div></article>';
     }).join("");
     grid.hidden = filtered.length === 0;
     empty.hidden = filtered.length > 0;
