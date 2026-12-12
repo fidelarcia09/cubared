@@ -8,7 +8,7 @@
   const supa = window.cubaRedSupabase || (window.supabase && window.supabase.createClient(SUPABASE_URL, KEY));
   const $ = (id) => document.getElementById(id);
   const provinces = ["Pinar del Río","Artemisa","La Habana","Mayabeque","Matanzas","Villa Clara","Cienfuegos","Sancti Spíritus","Ciego de Ávila","Camagüey","Las Tunas","Holguín","Granma","Santiago de Cuba","Guantánamo","Isla de la Juventud"];
-  let currentUser = null, currentStore = null, currentProducts = [];
+  let currentUser = null, currentStore = null, currentProducts = [], currentPlan = {label:"Gratis",limit:5};
 
   function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -76,17 +76,33 @@
         '</article>';
     }).join("");
   }
+  async function refreshCurrentPlan() {
+    currentPlan = {label:"Gratis",limit:5};
+    if (currentUser) {
+      const subscription = await supa.from("plan_subscriptions").select("plan_code,product_limit,expires_at").eq("user_id",currentUser.id).maybeSingle();
+      if (!subscription.error && subscription.data && new Date(subscription.data.expires_at) > new Date()) {
+        const labels = {basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
+        const limits = {basico:20,pro:45,ultra:80,socio:5};
+        currentPlan = {
+          label:labels[subscription.data.plan_code] || "Gratis",
+          limit:subscription.data.product_limit || limits[subscription.data.plan_code] || 5
+        };
+      }
+    }
+    document.querySelectorAll(".store-plan-pill").forEach((pill) => {
+      pill.textContent = "PLAN " + currentPlan.label.toLocaleUpperCase("es");
+    });
+    const planLabel = $("current-plan-label");
+    if (planLabel) planLabel.textContent = "Plan " + currentPlan.label;
+    return currentPlan;
+  }
   async function loadOwnedProducts() {
     if (!currentStore) return;
     const result = await supa.from("products").select("id,store_id,name,description,price_label,image_path,created_at").eq("store_id",currentStore.id).order("created_at",{ascending:false});
     if (result.error) throw result.error;
     currentProducts = result.data || [];
-    let productLimit=5,planLabel="Gratis";
-    const subscription=await supa.from("plan_subscriptions").select("plan_code,product_limit,expires_at").eq("user_id",currentUser.id).maybeSingle();
-    if(subscription.data && new Date(subscription.data.expires_at)>new Date()){
-      planLabel=({basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"})[subscription.data.plan_code]||"Gratis";
-      productLimit=subscription.data.product_limit || ({basico:20,pro:45,ultra:80,socio:5})[subscription.data.plan_code] || 5;
-    }
+    const productLimit = currentPlan.limit;
+    const planLabel = currentPlan.label;
     $("product-count").textContent = currentProducts.length + " de " + productLimit + " productos · Plan " + planLabel;
     $("product-progress").style.width = Math.min(100,currentProducts.length / productLimit * 100) + "%";
     $("product-submit").disabled = currentProducts.length >= productLimit;
@@ -105,8 +121,9 @@
   }
   async function loadPanel(session) {
     currentUser = session && session.user ? session.user : null;
-    if (!currentUser) { currentStore = null; currentProducts = []; setPanelMode("login"); return; }
+    if (!currentUser) { currentStore = null; currentProducts = []; currentPlan = {label:"Gratis",limit:5}; await refreshCurrentPlan(); setPanelMode("login"); return; }
     setPanelMode("loading");
+    await refreshCurrentPlan();
     const result = await supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,is_published,review_style,created_at").eq("owner_id",currentUser.id).maybeSingle();
     if (result.error) { setPanelMode("error"); showMessage("No se pudo cargar tu tienda. Comprueba tu conexión e inténtalo de nuevo.","error"); return; }
     if (!result.data) { currentStore = null; currentProducts = []; setPanelMode("create"); return; }
@@ -564,4 +581,8 @@
   loadDirectory();
   supa.auth.getSession().then((result) => loadPanel(result.data.session));
   supa.auth.onAuthStateChange((_event,session) => loadPanel(session));
+  document.addEventListener("cubared:navigate", (event) => {
+    if (event.detail?.view !== "panel") return;
+    supa.auth.getSession().then((result) => loadPanel(result.data.session));
+  });
 })();
