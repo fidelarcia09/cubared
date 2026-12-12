@@ -100,3 +100,113 @@ if (year) year.textContent = new Date().getFullYear();
     try { localStorage.setItem("cubared-theme", next); } catch (_) {}
   });
 })();
+
+
+/* Referencias de CubaRed: opiniones públicas y una reseña por cuenta cada 7 días. */
+(() => {
+  const client = window.cubaRedSupabase;
+  const form = document.querySelector("#platform-review-form");
+  const signIn = document.querySelector("#platform-review-signin");
+  const feed = document.querySelector("#platform-reviews-feed");
+  const count = document.querySelector("#platform-reviews-count");
+  const feedback = document.querySelector("#platform-review-feedback");
+  const submit = document.querySelector("#platform-review-submit");
+  if (!client || !form || !feed) return;
+
+  const escapeHTML = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[char]);
+  const dateLabel = (value) => new Intl.DateTimeFormat("es-CU", {
+    day:"numeric",month:"short",year:"numeric"
+  }).format(new Date(value));
+  const stars = (rating) => "★".repeat(Number(rating)) + "☆".repeat(5-Number(rating));
+
+  async function loadReviews() {
+    const { data, error } = await client.from("platform_reviews")
+      .select("id,author_name,rating,comment,created_at")
+      .order("created_at", { ascending:false })
+      .limit(6);
+    if (error) {
+      feed.innerHTML = '<p class="platform-reviews-empty">No se pudieron cargar las opiniones en este momento.</p>';
+      if (count) count.textContent = "Comunidad CubaRed";
+      return;
+    }
+    if (count) count.textContent = data.length ? "Últimas " + data.length : "Sé la primera voz";
+    if (!data.length) {
+      feed.innerHTML = '<p class="platform-reviews-empty">Todavía no hay reseñas. ¡Puedes compartir la primera!</p>';
+      return;
+    }
+    feed.innerHTML = data.map((review) => (
+      '<article class="platform-review-item">' +
+        '<div class="platform-review-item-top"><span class="platform-review-author">' + escapeHTML(review.author_name) + '</span>' +
+        '<time class="platform-review-date" datetime="' + escapeHTML(review.created_at) + '">' + escapeHTML(dateLabel(review.created_at)) + '</time></div>' +
+        '<div class="platform-review-stars" aria-label="' + Number(review.rating) + ' de 5 estrellas">' + stars(review.rating) + '</div>' +
+        '<p>' + escapeHTML(review.comment) + '</p>' +
+      '</article>'
+    )).join("");
+  }
+
+  async function updateAccess(session) {
+    const signedIn = Boolean(session?.user);
+    form.hidden = !signedIn;
+    signIn.hidden = signedIn;
+    if (!signedIn) return;
+    feedback.textContent = "";
+    feedback.className = "platform-review-feedback";
+    submit.disabled = false;
+    submit.textContent = "Publicar reseña →";
+    const { data, error } = await client.from("platform_reviews")
+      .select("created_at")
+      .eq("user_id", session.user.id)
+      .order("created_at", { ascending:false })
+      .limit(1)
+      .maybeSingle();
+    if (error || !data) return;
+    const nextAllowed = new Date(new Date(data.created_at).getTime() + 7*24*60*60*1000);
+    if (nextAllowed.getTime() > Date.now()) {
+      submit.disabled = true;
+      submit.textContent = "Disponible más adelante";
+      feedback.textContent = "Ya publicaste una reseña. Podrás añadir otra el " + dateLabel(nextAllowed) + ".";
+    }
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const { data: sessionData } = await client.auth.getSession();
+    if (!sessionData.session?.user) {
+      await updateAccess(null);
+      return;
+    }
+    const comment = form.elements.comment.value.trim();
+    const rating = Number(form.querySelector('input[name="platform-rating"]:checked')?.value || 5);
+    if (comment.length < 10 || comment.length > 500) {
+      feedback.textContent = "Escribe una reseña de entre 10 y 500 caracteres.";
+      feedback.className = "platform-review-feedback is-error";
+      return;
+    }
+    submit.disabled = true;
+    submit.textContent = "Publicando…";
+    feedback.textContent = "";
+    const { error } = await client.from("platform_reviews").insert({ rating, comment });
+    if (error) {
+      feedback.textContent = error.message?.includes("cada 7 días")
+        ? "Ya publicaste una reseña recientemente. Recuerda que puedes añadir una cada 7 días."
+        : error.message?.includes("row-level security")
+          ? "Inicia sesión nuevamente para publicar tu reseña."
+          : "No se pudo publicar. Comprueba tu conexión e inténtalo otra vez.";
+      feedback.className = "platform-review-feedback is-error";
+      submit.disabled = false;
+      submit.textContent = "Publicar reseña →";
+      return;
+    }
+    form.elements.comment.value = "";
+    feedback.textContent = "¡Gracias por compartir tu experiencia con CubaRed!";
+    feedback.className = "platform-review-feedback is-success";
+    await loadReviews();
+    await updateAccess(sessionData.session);
+  });
+
+  loadReviews();
+  client.auth.getSession().then(({ data }) => updateAccess(data.session));
+  client.auth.onAuthStateChange((_event, session) => updateAccess(session));
+})();
