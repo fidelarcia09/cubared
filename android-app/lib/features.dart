@@ -592,7 +592,7 @@ Future<void> submit()async{final u=supabase.auth.currentUser;if(u==null){widget.
 
 class _AssistantEntry extends StatelessWidget{const _AssistantEntry({required this.onSignIn});final VoidCallback onSignIn;@override Widget build(BuildContext context)=>Card(color:Theme.of(context).colorScheme.surfaceContainerHighest,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:Theme.of(context).dividerColor.withOpacity(.45))),child:ListTile(leading:const CircleAvatar(backgroundColor:cubaBlue,child:Icon(Icons.auto_awesome,color:Colors.white)),title:Text('Asistente de CubaRed',style:TextStyle(fontWeight:FontWeight.w800,color:Theme.of(context).colorScheme.onSurface)),subtitle:Text('Resuelve dudas sobre la plataforma.',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant)),trailing:const Icon(Icons.arrow_forward_ios,size:14),onTap:(){if(supabase.auth.currentUser==null){onSignIn();_msg(context,'Inicia sesión para utilizar el asistente.');}else{Navigator.push(context,MaterialPageRoute(builder:(_)=>const CubaRedAssistantScreen()));}}));}
 class _CubaRedAssistantBrand extends StatelessWidget {
-  const _CubaRedAssistantBrand({super.key});
+  const _CubaRedAssistantBrand();
   @override
   Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
     Container(width: 29, height: 29, decoration: BoxDecoration(color: cubaBlue, borderRadius: BorderRadius.circular(9)),
