@@ -79,7 +79,16 @@ class _AppShellState extends State<AppShell> {
     session = supabase.auth.currentSession;
     authChanges = supabase.auth.onAuthStateChange;
     authChanges.listen((event) {
-      if (mounted) setState(() => session = event.session);
+      if (!mounted) return;
+      final wasAdmin = session?.user.appMetadata['role'] == 'admin';
+      final becomesAdmin = event.session?.user.appMetadata['role'] == 'admin';
+      setState(() {
+        session = event.session;
+        if (wasAdmin != becomesAdmin && selectedIndex >= 2) {
+          selectedIndex += becomesAdmin ? 1 : -1;
+        }
+        if (selectedIndex < 0) selectedIndex = 0;
+      });
     });
   }
 
@@ -87,10 +96,18 @@ class _AppShellState extends State<AppShell> {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = session?.user.appMetadata['role'] == 'admin';
+    final panelIndex = isAdmin ? 3 : 2;
+    final accountIndex = isAdmin ? 4 : 3;
     final pages = [
-      HomeHubScreen(onExplore: () => goTo(1), onPanel: () => goTo(2), onSignIn: () => goTo(3)),
+      HomeHubScreen(
+        onExplore: () => goTo(1),
+        onPanel: () => goTo(panelIndex),
+        onSignIn: () => goTo(accountIndex),
+      ),
       const StoresHubScreen(),
-      OwnerPanelScreen(session: session, onSignIn: () => goTo(3)),
+      if (isAdmin) AdminHubScreen(session: session),
+      OwnerPanelScreen(session: session, onSignIn: () => goTo(accountIndex)),
       AccountScreen(session: session),
     ];
 
@@ -114,23 +131,29 @@ class _AppShellState extends State<AppShell> {
         backgroundColor: Colors.white,
         indicatorColor: const Color(0xFFEAF1F9),
         elevation: 8,
-        destinations: const [
-          NavigationDestination(
+        destinations: [
+          const NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home_rounded),
             label: 'Inicio',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.storefront_outlined),
             selectedIcon: Icon(Icons.storefront_rounded),
             label: 'Tiendas',
           ),
-          NavigationDestination(
+          if (isAdmin)
+            const NavigationDestination(
+              icon: Icon(Icons.admin_panel_settings_outlined),
+              selectedIcon: Icon(Icons.admin_panel_settings_rounded),
+              label: 'Admin',
+            ),
+          const NavigationDestination(
             icon: Icon(Icons.dashboard_outlined),
             selectedIcon: Icon(Icons.dashboard_rounded),
             label: 'Panel',
           ),
-          NavigationDestination(
+          const NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(Icons.person_rounded),
             label: 'Mi cuenta',
