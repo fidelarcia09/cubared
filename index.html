@@ -767,12 +767,37 @@ html{scroll-padding-top:76px}
 .admin-user-meta strong{color:#39536f;text-align:right;font-weight:750;overflow-wrap:anywhere}
 @media(max-width:760px){.admin-users-toolbar{align-items:stretch;flex-direction:column}.admin-users-total{display:flex;align-items:baseline;gap:7px;text-align:left}.admin-users-list{grid-template-columns:1fr}}
 
+
+.plan-review-shortcut{display:none;margin:18px 0 0;border:1px solid #dce5ef;background:#fff;color:#123b70;border-radius:999px;padding:10px 16px;font:700 12px "DM Sans",sans-serif;cursor:pointer}
+.plan-review-shortcut.is-visible{display:inline-flex;align-items:center;gap:8px}
+.plan-contract-modal{position:fixed;inset:0;z-index:1000;background:rgba(8,25,45,.58);backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;overflow-y:auto}
+.plan-contract-card{width:min(560px,100%);max-height:min(90vh,850px);overflow:auto;background:#fff;border:1px solid #e5eaf0;border-radius:22px;padding:26px;box-shadow:0 28px 90px rgba(4,20,40,.28)}
+.plan-contract-top{display:flex;align-items:flex-start;justify-content:space-between;gap:15px}
+.plan-contract-kicker{font-size:10px;font-weight:800;letter-spacing:.14em;color:#d62839}
+.plan-contract-card h2{font-size:28px;line-height:1.1;letter-spacing:-.04em;color:#123b70;margin:7px 0}
+.plan-contract-card p{color:#667589;font-size:13px;line-height:1.65}
+.plan-contract-close{width:36px;height:36px;border:1px solid #e5eaf0;border-radius:50%;background:#fff;color:#526276;font-size:22px;cursor:pointer}
+.plan-contract-field{display:grid;gap:7px;margin:18px 0}
+.plan-contract-field label{font-size:12px;font-weight:700;color:#263c55}
+.plan-contract-field select{height:48px;padding:0 13px;border:1px solid #dce4ed;border-radius:11px;background:#fff;color:#183653;font:600 14px "DM Sans",sans-serif}
+.plan-contract-summary{display:grid;grid-template-columns:1fr auto;gap:8px;padding:16px;background:#f5f7fa;border:1px solid #e8edf3;border-radius:14px;margin:15px 0}
+.plan-contract-summary span{font-size:12px;color:#64758a}
+.plan-contract-summary strong{font-size:13px;color:#123b70;text-align:right}
+.plan-contract-summary .plan-total{font-size:22px;color:#123b70}
+.plan-contract-payment{padding:15px;border:1px solid #e6ebf1;border-radius:14px;margin:15px 0}
+.plan-contract-payment h3{font-size:14px;color:#123b70;margin:0 0 10px}
+.plan-contract-payment p{margin:6px 0;font-size:12px}
+.plan-contract-note{font-size:11px!important;color:#7b8796!important}
+.plan-contract-submit{width:100%;border:0;border-radius:12px;background:#123b70;color:#fff;min-height:50px;font:700 14px "DM Sans",sans-serif;cursor:pointer}
+.plan-contract-submit:disabled{opacity:.6;cursor:wait}
+.request-review-label{display:block;margin-top:8px;color:#123b70;font-size:11px;font-weight:800}
+@media(max-width:560px){.plan-contract-card{padding:21px;border-radius:18px}.plan-contract-card h2{font-size:25px}}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=plans-admin-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
   <script src="store.js?v=auth-startup-fix-20261212-03" defer></script>
-  <script src="plans.js?v=admin-users-fix-20261212-02" defer></script>
+  <script src="plans.js?v=plan-contract-20261212-04" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -835,6 +860,7 @@ html{scroll-padding-top:76px}
             </svg>
           </span>
           <h2>Planes</h2>
+          <button class="plan-review-shortcut" id="my-plan-review-link" type="button">Revisar solicitud <span aria-hidden="true">→</span></button>
         </div>
 
         <div class="subscription-grid">
@@ -858,7 +884,7 @@ html{scroll-padding-top:76px}
             <div class="plan-card-top"><span class="plan-number">01</span><span class="plan-audience">El siguiente paso</span></div>
             <h3>Básico</h3>
             <p class="plan-description">Más posibilidades para presentar tu negocio y hacer crecer tu catálogo.</p>
-            <div class="plan-price"><strong>Precio</strong><span>Próximamente</span></div>
+            <div class="plan-price"><strong>Precio</strong><span>500 CUP / mes</span></div>
             <div class="plan-feature-title">Detalles del plan</div>
             <ul class="plan-features">
               <li><span>✓</span> Todo lo incluido en Gratis</li>
@@ -873,7 +899,7 @@ html{scroll-padding-top:76px}
             <div class="plan-card-top"><span class="plan-number">02</span><span class="plan-audience">Para crecer</span></div>
             <h3>Pro</h3>
             <p class="plan-description">Herramientas y personalización ampliadas para negocios que siguen creciendo.</p>
-            <div class="plan-price"><strong>Precio</strong><span>Próximamente</span></div>
+            <div class="plan-price"><strong>Precio</strong><span>1.500 CUP / mes</span></div>
             <div class="plan-feature-title">Detalles del plan</div>
             <ul class="plan-features">
               <li><span>✓</span> Todo lo incluido en Básico</li>
@@ -888,7 +914,7 @@ html{scroll-padding-top:76px}
             <div class="plan-card-top"><span class="plan-number">03</span><span class="plan-audience">Experiencia avanzada</span></div>
             <h3>Ultra</h3>
             <p class="plan-description">La experiencia más completa entre los planes de suscripción de CubaRed.</p>
-            <div class="plan-price"><strong>Precio</strong><span>Próximamente</span></div>
+            <div class="plan-price"><strong>Precio</strong><span>2.500 CUP / mes</span></div>
             <div class="plan-feature-title">Detalles del plan</div>
             <ul class="plan-features">
               <li><span>✓</span> Todo lo incluido en Pro</li>
@@ -914,6 +940,17 @@ html{scroll-padding-top:76px}
             <button class="plan-action plan-action-partner" type="button" data-plan-request="socio">Ser Socio <span aria-hidden="true">↗</span></button>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="plan-contract-modal" id="plan-contract-modal" hidden aria-modal="true" role="dialog" aria-labelledby="plan-contract-title">
+      <div class="plan-contract-card">
+        <div class="plan-contract-top"><div><span class="plan-contract-kicker">CUBARED · SUSCRIPCIÓN MENSUAL</span><h2 id="plan-contract-title">Contratar plan</h2><p id="plan-contract-description">Revisa el precio, el tiempo y los detalles antes de continuar.</p></div><button class="plan-contract-close" type="button" data-close-plan-contract aria-label="Cerrar">×</button></div>
+        <div class="plan-contract-field"><label for="plan-contract-duration">Tiempo de suscripción</label><select id="plan-contract-duration"><option value="1">1 mes · Sin descuento</option><option value="2">2 meses · 5 % de descuento</option><option value="3">3 meses · 7 % de descuento</option><option value="6">6 meses · 10 % de descuento</option><option value="12">12 meses · 12 % de descuento</option></select></div>
+        <div class="plan-contract-summary"><span>Precio mensual</span><strong id="plan-contract-monthly">—</strong><span>Descuento</span><strong id="plan-contract-discount">0 %</strong><span>Total a pagar</span><strong class="plan-total" id="plan-contract-total">—</strong></div>
+        <div class="plan-contract-payment"><h3>Pago por transferencia · CUP</h3><p><strong>Tarjeta:</strong> xxxxxxxxxxx</p><p><strong>Número:</strong> A confirmar</p><p class="plan-contract-note">Datos provisionales. El destino definitivo se confirmará antes de realizar el pago.</p></div>
+        <p id="plan-contract-benefits" class="plan-contract-note"></p>
+        <button class="plan-contract-submit" id="plan-contract-submit" type="button">Solicitar plan y abrir chat →</button>
       </div>
     </section>
 
