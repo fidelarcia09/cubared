@@ -591,6 +591,25 @@ Future<void> submit()async{final u=supabase.auth.currentUser;if(u==null){widget.
 @override Widget build(BuildContext context){final signed=supabase.auth.currentUser!=null;return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const _Heading('Referencias de CubaRed','Opiniones de nuestra comunidad.'),if(signed&&allowed)Container(margin:const EdgeInsets.only(top:10),padding:const EdgeInsets.all(13),decoration:BoxDecoration(color:Theme.of(context).colorScheme.surfaceContainerHighest,borderRadius:BorderRadius.circular(14)),child:Column(children:[DropdownButtonFormField<int>(value:rating,decoration:const InputDecoration(labelText:'Valoración'),items:[5,4,3,2,1].map((v)=>DropdownMenuItem(value:v,child:Text(List.filled(v,'★').join()))).toList(),onChanged:(v)=>setState(()=>rating=v??5)),TextField(controller:comment,minLines:3,maxLines:5,maxLength:500,decoration:const InputDecoration(labelText:'Tu reseña')),FilledButton(onPressed:sending?null:submit,style:_primary(),child:Text(sending?'Publicando…':'Publicar reseña'))]))else if(!signed)TextButton(onPressed:widget.onSignIn,child:const Text('Inicia sesión para dejar una reseña')),if(loading)const Center(child:CircularProgressIndicator())else ...rows.map((r)=>_ReviewRow(r))]);}}
 
 class _AssistantEntry extends StatelessWidget{const _AssistantEntry({required this.onSignIn});final VoidCallback onSignIn;@override Widget build(BuildContext context)=>Card(color:Theme.of(context).colorScheme.surfaceContainerHighest,elevation:0,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(16),side:BorderSide(color:Theme.of(context).dividerColor.withOpacity(.45))),child:ListTile(leading:const CircleAvatar(backgroundColor:cubaBlue,child:Icon(Icons.auto_awesome,color:Colors.white)),title:Text('Asistente de CubaRed',style:TextStyle(fontWeight:FontWeight.w800,color:Theme.of(context).colorScheme.onSurface)),subtitle:Text('Resuelve dudas sobre la plataforma.',style:TextStyle(color:Theme.of(context).colorScheme.onSurfaceVariant)),trailing:const Icon(Icons.arrow_forward_ios,size:14),onTap:(){if(supabase.auth.currentUser==null){onSignIn();_msg(context,'Inicia sesión para utilizar el asistente.');}else{Navigator.push(context,MaterialPageRoute(builder:(_)=>const CubaRedAssistantScreen()));}}));}
+class _CubaRedAssistantBrand extends StatelessWidget {
+  const _CubaRedAssistantBrand({super.key});
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+    Container(width: 29, height: 29, decoration: BoxDecoration(color: cubaBlue, borderRadius: BorderRadius.circular(9)),
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        Container(width: 3, height: 11, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(3))),
+        const SizedBox(width: 2),
+        Container(width: 3, height: 17, decoration: BoxDecoration(color: const Color(0xFFE84A57), borderRadius: BorderRadius.circular(3))),
+        const SizedBox(width: 2),
+        Container(width: 3, height: 8, decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(3))),
+      ]),
+    ),
+    const SizedBox(width: 9),
+    const Text.rich(TextSpan(style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -.8, color: cubaBlue),
+      children: [TextSpan(text: 'Cuba'), TextSpan(text: 'Red', style: TextStyle(color: cubaRed))])),
+  ]);
+}
+
 class CubaRedAssistantScreen extends StatefulWidget{const CubaRedAssistantScreen({super.key});@override State<CubaRedAssistantScreen> createState()=>_CubaRedAssistantScreenState();}
 class _CubaRedAssistantScreenState extends State<CubaRedAssistantScreen>{
   final input=TextEditingController();
@@ -613,7 +632,7 @@ class _CubaRedAssistantScreenState extends State<CubaRedAssistantScreen>{
   @override Widget build(BuildContext context){
     final colors=Theme.of(context).colorScheme;
     return Scaffold(
-      appBar:AppBar(title:const CubaRedBrand(),actions:[IconButton(onPressed:() async {
+      appBar:AppBar(title:const _CubaRedAssistantBrand(),actions:[IconButton(onPressed:() async {
         final next=cubaThemeMode.value==ThemeMode.dark?ThemeMode.light:ThemeMode.dark;
         cubaThemeMode.value=next;
         final prefs=await SharedPreferences.getInstance();
