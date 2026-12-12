@@ -295,22 +295,23 @@
     } else {
       const fallbackName = currentUser?.user_metadata?.display_name || (currentUser?.email ? currentUser.email.split("@")[0] : "");
       const labels = {5:"Excelente",4:"Muy buena",3:"Buena",2:"Regular",1:"Puede mejorar"};
-      const options = [5,4,3,2,1].map(value => '<option value="' + value + '"' + (myReview && Number(myReview.rating)===value ? ' selected' : '') + '>' + "★".repeat(value) + ' · ' + labels[value] + '</option>').join("");
-      form = '<form id="store-review-form" class="store-review-form" data-store-id="' + esc(store.id) + '">' +
-        '<h4>' + (myReview ? "Actualizar mi reseña" : "Comparte tu experiencia") + '</h4>' +
-        (!currentUser ? '<p class="store-review-auth-hint">Para publicar tu opinión debes <a href="#mi-cuenta" data-view-target="account">iniciar sesión o crear una cuenta</a>.</p>' : '') +
+      const options = [5,4,3,2,1].map(value => '<option value="' + value + '"' + (myReview && Number(myReview.rating)===value ? " selected" : "") + '>' + "★".repeat(value) + " · " + labels[value] + "</option>").join("");
+      form = '<form id="store-review-form" class="store-review-form" data-store-id="' + esc(store.id) + '"' +
+        (myReview ? ' data-review-id="' + esc(myReview.id) + '"' : "") + ' hidden>' +
+        "<h4>" + (myReview ? "Editar mi reseña" : "Comparte tu experiencia") + "</h4>" +
+        (!currentUser ? '<p class="store-review-auth-hint">Para publicar tu opinión debes <a href="#mi-cuenta" data-view-target="account">iniciar sesión o crear una cuenta</a>.</p>' : "") +
         '<div class="store-review-form-grid">' +
         '<div class="store-review-field"><label for="review-author">Tu nombre</label><input id="review-author" name="author_name" maxlength="80" required value="' + esc(myReview ? myReview.author_name : fallbackName) + '"></div>' +
-        '<div class="store-review-field"><label for="review-rating">Valoración</label><select id="review-rating" name="rating" required>' + options + '</select></div>' +
-        '<div class="store-review-field store-review-field-wide"><label for="review-comment">Tu opinión</label><textarea id="review-comment" name="comment" maxlength="1000" minlength="5" placeholder="Escribe aquí tu reseña…" required>' + esc(myReview ? myReview.comment : "") + '</textarea></div></div>' +
+        '<div class="store-review-field"><label for="review-rating">Valoración</label><select id="review-rating" name="rating" required>' + options + "</select></div>" +
+        '<div class="store-review-field store-review-field-wide"><label for="review-comment">Tu opinión</label><textarea id="review-comment" name="comment" maxlength="1000" minlength="5" placeholder="Escribe aquí tu reseña…" required>' + esc(myReview ? myReview.comment : "") + "</textarea></div></div>" +
         '<button class="account-primary store-review-submit" type="submit">' + (myReview ? "Guardar cambios" : "Publicar reseña") + '</button><span class="review-style-status" id="review-submit-status" role="status" aria-live="polite"></span></form>';
     }
 
     const list = reviews.length ? '<div class="store-review-list">' + reviews.map(review => {
       const stars = "★".repeat(Number(review.rating)) + "☆".repeat(5-Number(review.rating));
       const date = new Date(review.created_at).toLocaleDateString("es",{year:"numeric",month:"short",day:"numeric"});
-      return '<article class="store-review-item"><div class="store-review-author"><strong>' + esc(review.author_name) + '</strong><span class="store-review-stars" aria-label="' + review.rating + ' de 5 estrellas">' + stars + '</span></div><p>' + esc(review.comment) + '</p><span class="store-review-date">' + esc(date) + '</span></article>';
-    }).join("") + '</div>' : '<div class="store-reviews-empty">' + (result.error ? "No se pudieron cargar las opiniones ahora mismo." : "Sé el primero en compartir tu experiencia con esta tienda.") + '</div>';
+      return '<article class="store-review-item"><div class="store-review-author"><strong>' + esc(review.author_name) + '</strong><span class="store-review-stars" aria-label="' + review.rating + ' de 5 estrellas">' + stars + '</span></div><p>' + esc(review.comment) + '</p><span class="store-review-date">' + esc(date) + "</span></article>";
+    }).join("") + "</div>" : '<div class="store-reviews-empty">' + (result.error ? "No se pudieron cargar las opiniones ahora mismo." : "Sé el primero en compartir tu experiencia con esta tienda.") + "</div>";
 
     target.innerHTML = form + list;
     if (!owner) {
@@ -322,6 +323,7 @@
       cta.addEventListener("click", () => {
         const reviewForm = target.querySelector("#store-review-form");
         if (!reviewForm) return;
+        reviewForm.hidden = false;
         reviewForm.scrollIntoView({behavior:"smooth",block:"center"});
         reviewForm.classList.add("store-review-highlight");
         window.setTimeout(() => reviewForm.classList.remove("store-review-highlight"),1800);
@@ -369,7 +371,7 @@
     const verifiedUser = authCheck.data?.user || null;
     if (authCheck.error || !verifiedUser) {
       currentUser = null;
-      if (status) status.textContent = "Tu sesión no está activa. Inicia sesión nuevamente para publicar tu reseña.";
+      if (status) status.textContent = "Tu sesión no está activa. Inicia sesión nuevamente para continuar.";
       return;
     }
     currentUser = verifiedUser;
@@ -381,23 +383,32 @@
       if(status) status.textContent = "Revisa el nombre, la valoración y el comentario.";
       return;
     }
-    button.disabled = true; button.textContent = "Publicando…";
-    const result = await supa.from("store_reviews").upsert({
-      store_id:form.dataset.storeId,user_id:currentUser.id,author_name:authorName,rating,comment
-    },{onConflict:"store_id,user_id"});
-    button.disabled = false; button.textContent = "Publicar reseña";
+    const reviewId = form.dataset.reviewId || "";
+    button.disabled = true;
+    button.textContent = reviewId ? "Guardando cambios…" : "Publicando…";
+    const reviewData = {author_name:authorName,rating,comment};
+    const result = reviewId
+      ? await supa.from("store_reviews").update(reviewData).eq("id",reviewId).eq("store_id",form.dataset.storeId).eq("user_id",currentUser.id)
+      : await supa.from("store_reviews").insert({store_id:form.dataset.storeId,user_id:currentUser.id,...reviewData});
+    button.disabled = false;
+    button.textContent = reviewId ? "Guardar cambios" : "Publicar reseña";
     if (result.error) {
+      if (result.error.code === "23505") {
+        const store = directoryStores.find(item=>item.id===form.dataset.storeId);
+        if (store) await loadAndRenderReviews(store);
+        if ($("review-submit-status")) $("review-submit-status").textContent = "Ya tienes una reseña en esta tienda. Puedes editarla.";
+        return;
+      }
       const permissionError = result.error.code === "42501" ||
         /permission denied|row.level security/i.test(result.error.message || "");
       if (status) status.textContent = permissionError
-        ? "No se pudo validar tu sesión para publicar. Cierra sesión, vuelve a entrar e inténtalo otra vez."
+        ? "No se pudo validar tu sesión. Cierra sesión, vuelve a entrar e inténtalo otra vez."
         : "No se pudo guardar la reseña. Comprueba tu conexión e inténtalo de nuevo.";
       return;
     }
     const store = directoryStores.find(item=>item.id===form.dataset.storeId);
     if (store) await loadAndRenderReviews(store);
   });
-
 
   function normalizeDirectoryText(value) {
     return String(value || "").toLocaleLowerCase("es").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").trim();
