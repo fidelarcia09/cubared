@@ -5,7 +5,7 @@
   const BUCKET = "cubared-store-media";
   const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
   const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-  const supa = window.supabase && window.supabase.createClient(SUPABASE_URL, KEY);
+  const supa = window.cubaRedSupabase || (window.supabase && window.supabase.createClient(SUPABASE_URL, KEY));
   const $ = (id) => document.getElementById(id);
   const provinces = ["Pinar del Río","Artemisa","La Habana","Mayabeque","Matanzas","Villa Clara","Cienfuegos","Sancti Spíritus","Ciego de Ávila","Camagüey","Las Tunas","Holguín","Granma","Santiago de Cuba","Guantánamo","Isla de la Juventud"];
   let currentUser = null, currentStore = null, currentProducts = [];
