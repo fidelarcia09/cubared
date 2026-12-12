@@ -94,7 +94,7 @@
 
 .bottom-nav:has(#nav-admin:not([hidden])){grid-template-columns:repeat(5,minmax(0,1fr))}
 .bottom-nav{display:none}.bottom-nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:760px){body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}.bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5eaf0;box-shadow:0 -8px 26px rgba(18,59,112,.08);backdrop-filter:blur(16px)}.bottom-nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 1px;color:#748195;font-size:10px;font-weight:700;line-height:1.2}.bottom-nav .bn-icon{height:23px;display:grid;place-items:center;color:#718093}.bottom-nav a[aria-current=page]{color:#123b70}.bottom-nav a[aria-current=page] .bn-icon{color:#d62839}}
+@media(max-width:760px){body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}.bottom-nav{position:fixed;z-index:80;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:rgba(255,255,255,.97);border-top:1px solid #e5eaf0;box-shadow:0 -8px 26px rgba(18,59,112,.08);backdrop-filter:blur(16px)}.bottom-nav a{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:3px 1px;color:#748195;font-size:10px;font-weight:700;line-height:1.2}.bottom-nav .bn-icon{height:23px;display:grid;place-items:center;color:#718093}.bottom-nav a[aria-current=page]{color:#123b70;background:#fff;border:1px solid rgba(18,59,112,.13);box-shadow:0 2px 9px rgba(18,59,112,.08);border-radius:12px}.bottom-nav a[aria-current=page] .bn-icon{color:#d62839}}
 body[data-view="stores"] main>*:not(#ver-tiendas){display:none!important}body[data-view="stores"] #ver-tiendas{display:block!important;min-height:calc(100vh - 150px)}body:not([data-view="stores"]) #ver-tiendas{display:none!important}
 body[data-view="panel"] main,body[data-view="account"] main,body[data-view="admin"] main,body[data-view="plan-chat"] main{display:none}
 .app-view{min-height:calc(100vh - 150px);padding:clamp(52px,8vw,100px) 24px}.app-view[hidden]{display:none!important}
@@ -936,13 +936,13 @@ body[data-theme="dark"] .store-plan-pill{
   box-shadow:0 -8px 26px rgba(0,0,0,.28)!important;
  }
  body[data-theme="dark"] nav.bottom-nav a{color:#b8c5d6!important}
- body[data-theme="dark"] nav.bottom-nav a[aria-current="page"]{color:#eaf1f9!important}
+ body[data-theme="dark"] nav.bottom-nav a[aria-current="page"]{color:#123b70!important;background:#fff!important;border:1px solid rgba(255,255,255,.92)!important;box-shadow:0 2px 10px rgba(0,0,0,.16)!important;border-radius:12px!important}
  body[data-theme="dark"] nav.bottom-nav a[aria-current="page"] .bn-icon{color:#d62839!important}
  body[data-theme="dark"] nav.bottom-nav a:focus-visible{outline-color:#d62839!important}
 }
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="app.js?v=theme-surfaces-20261212-02" defer></script>
+  <script src="app.js?v=theme-nav-selection-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
   <script src="store.js?v=plan-colors-20261212-01" defer></script>
   <script src="plans.js?v=chat-alignment-20261212-01" defer></script>
