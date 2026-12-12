@@ -2,7 +2,8 @@
 "use strict";
 const URL="https://auocjrjxauoeyrbrmxhy.supabase.co";
 const KEY="sb_publishable_4erIFajLhkb8T0iRuNFhxw__o8h8jjQ";
-const supa=window.supabase?.createClient(URL,KEY);
+const fetchWithTimeout=(input,init={})=>{const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),25000);return fetch(input,{...init,signal:controller.signal}).finally(()=>clearTimeout(timer))};
+const supa=window.supabase?.createClient(URL,KEY,{global:{fetch:fetchWithTimeout}});
 const $=id=>document.getElementById(id);
 const ids=["login-form","signup-form","forgot-form","recovery-form"];
 const msg=$("message");let recovery=new URLSearchParams(location.search).get("mode")==="recovery";
@@ -18,7 +19,24 @@ function err(e){const s=(e?.message||"").toLowerCase();if(s.includes("invalid lo
 if(!supa){notice("No se pudo cargar el servicio de acceso. Comprueba tu conexión e inténtalo de nuevo.","error");return}
 $("login-tab").addEventListener("click",()=>tab("login-form"));$("signup-tab").addEventListener("click",()=>tab("signup-form"));$("forgot-link").addEventListener("click",()=>showForm("forgot-form"));$("back-login").addEventListener("click",()=>tab("login-form"));
 $("login-form").addEventListener("submit",async e=>{e.preventDefault();clear();const f=e.currentTarget,email=$("login-email").value.trim().toLowerCase(),password=$("login-password").value;if(!email||!password)return notice("Escribe tu correo y contraseña.","error");formBusy(f,true,"Entrando…");const{data,error}=await supa.auth.signInWithPassword({email,password});formBusy(f,false);if(error)return notice(err(error),"error");if(data.user)showAccount(data.user)});
-$("signup-form").addEventListener("submit",async e=>{e.preventDefault();clear();const f=e.currentTarget,name=$("signup-name").value.trim(),email=$("signup-email").value.trim().toLowerCase(),phone=$("signup-phone").value.trim(),password=$("signup-password").value;if(!name||!email||!phone||!password)return notice("Completa todos los campos, incluido el teléfono.","error");if(!/^[+]?[0-9 ()-]{7,24}$/.test(phone))return notice("Escribe un número de teléfono válido e incluye el código de país.","error");if(password.length<8)return notice("La contraseña debe tener al menos 8 caracteres.","error");formBusy(f,true,"Creando cuenta…");const emailRedirectTo=new URL("./auth.html?verified=1",location.href).toString();const{data,error}=await supa.auth.signUp({email,password,options:{emailRedirectTo,data:{display_name:name,phone}}});formBusy(f,false);if(error)return notice(err(error),"error");if(data.session&&data.user)showAccount(data.user);else{notice("¡Registro creado! Revisa tu correo y pulsa el enlace de confirmación para activar tu cuenta. Comprueba también spam.","success");f.reset()}});
+$("signup-form").addEventListener("submit",async e=>{
+e.preventDefault();clear();
+const f=e.currentTarget,name=$("signup-name").value.trim(),email=$("signup-email").value.trim().toLowerCase(),phone=$("signup-phone").value.trim(),password=$("signup-password").value;
+if(!name||!email||!phone||!password)return notice("Completa todos los campos, incluido el teléfono.","error");
+if(!/^[+]?[0-9 ()-]{7,24}$/.test(phone))return notice("Escribe un número de teléfono válido e incluye el código de país.","error");
+if(password.length<8)return notice("La contraseña debe tener al menos 8 caracteres.","error");
+formBusy(f,true,"Conectando…");
+try{
+const emailRedirectTo=new URL("./auth.html?verified=1",location.href).toString();
+const{data,error}=await supa.auth.signUp({email,password,options:{emailRedirectTo,data:{display_name:name,phone}}});
+if(error){notice(err(error),"error");return}
+if(data.session&&data.user)showAccount(data.user);
+else{notice("¡Registro creado! Revisa tu correo y pulsa el enlace de confirmación para activar tu cuenta. Comprueba también spam.","success");f.reset()}
+}catch(error){
+const timedOut=error?.name==="AbortError";
+notice(timedOut?"La conexión tardó más de 25 segundos. Comprueba tu conexión; antes de volver a intentarlo, verifica si la cuenta llegó a crearse.":"No se pudo completar el registro por un problema de conexión. Inténtalo de nuevo cuando tengas conexión estable.","error");
+}finally{formBusy(f,false)}
+});
 $("forgot-form").addEventListener("submit",async e=>{e.preventDefault();clear();const f=e.currentTarget,email=$("forgot-email").value.trim().toLowerCase();if(!email)return notice("Escribe el correo de tu cuenta.","error");formBusy(f,true,"Enviando…");const redirectTo=new URL("./auth.html?mode=recovery",location.href).toString();const{error}=await supa.auth.resetPasswordForEmail(email,{redirectTo});formBusy(f,false);if(error)return notice(err(error),"error");notice("Si existe una cuenta con ese correo, recibirás un enlace de recuperación. Revisa también spam.","success")});
 $("recovery-form").addEventListener("submit",async e=>{e.preventDefault();clear();const f=e.currentTarget,p=$("new-password").value,c=$("confirm-password").value;if(p.length<8)return notice("La contraseña debe tener al menos 8 caracteres.","error");if(p!==c)return notice("Las contraseñas no coinciden.","error");formBusy(f,true,"Guardando…");const{error}=await supa.auth.updateUser({password:p});formBusy(f,false);if(error)return notice(err(error),"error");recovery=false;showForm("login-form");notice("Contraseña actualizada. Ya puedes iniciar sesión.","success");$("login-email").value=$("forgot-email").value||""});
 $("logout").addEventListener("click",async()=>{const{error}=await supa.auth.signOut();if(error)return notice(err(error),"error");showForms();tab("login-form");notice("Has cerrado sesión correctamente.","success")});
