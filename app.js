@@ -45,7 +45,7 @@ if (year) year.textContent = new Date().getFullYear();
     if (login) login.hidden = active;
     if (account) account.hidden = !active;
     if (create) create.hidden = active;
-    if (heroCreate) heroCreate.hidden = active;
+    if (heroCreate) heroCreate.hidden = false;
   };
   client.auth.getSession().then(({ data }) => sync(data.session));
   client.auth.onAuthStateChange((_event, session) => sync(session));
