@@ -792,7 +792,7 @@ html{scroll-padding-top:76px}
 .plan-contract-submit:disabled{opacity:.6;cursor:wait}
 .request-review-label{display:block;margin-top:8px;color:#123b70;font-size:11px;font-weight:800}
 @media(max-width:560px){.plan-contract-card{padding:21px;border-radius:18px}.plan-contract-card h2{font-size:25px}}
-.customer-subscription-status{margin:0 0 18px;padding:14px 16px;border:1px solid #dce8e1;background:#f2f8f4;border-radius:13px;color:#276044;font-size:12px;font-weight:700}.customer-subscription-status small{display:block;margin-top:4px;color:#688477;font-weight:500}</style>
+.customer-subscription-status{margin:0 0 18px;padding:14px 16px;border:1px solid #dce8e1;background:#f2f8f4;border-radius:13px;color:#276044;font-size:12px;font-weight:700}.customer-subscription-status small{display:block;margin-top:4px;color:#688477;font-weight:500}.admin-approve-request{border:0;border-radius:10px;padding:10px 13px;background:#eaf5ee;color:#286644;font:800 11px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap}.admin-approve-request:disabled{opacity:.55;cursor:not-allowed}@media(max-width:640px){.admin-approve-request{width:100%}}</style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=plans-admin-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
@@ -1100,7 +1100,7 @@ html{scroll-padding-top:76px}
           <section class="plan-chat-card">
             <div id="admin-chat-empty" class="chat-empty"><span class="chat-empty-icon">CR</span><h2>Selecciona una solicitud</h2><p>Podrás responder y actualizar su estado desde aquí.</p></div>
             <div id="admin-chat-active" hidden>
-              <div class="chat-head"><div><span class="chat-overline">CONVERSACIÓN</span><h2 id="admin-chat-title">Cliente</h2><p id="admin-chat-subtitle">Plan solicitado</p></div><label class="status-control"><span>Estado</span><select id="admin-request-status"><option value="pending">Pendiente</option><option value="in_progress">En gestión</option><option value="approved">Aprobada</option><option value="rejected">No aprobada</option><option value="closed">Cerrada</option><option value="completed">Completado</option></select></label></div>
+              <div class="chat-head"><div><span class="chat-overline">CONVERSACIÓN</span><h2 id="admin-chat-title">Cliente</h2><p id="admin-chat-subtitle">Plan solicitado</p></div><label class="status-control"><span>Estado</span><select id="admin-request-status"><option value="pending">Pendiente</option><option value="in_progress">En gestión</option><option value="approved">Aprobada</option><option value="rejected">No aprobada</option><option value="closed">Cerrada</option><option value="completed">Completado</option></select></label><button class="admin-approve-request" type="button" data-admin-approve>✓ Aprobar solicitud</button></div>
               <div id="admin-chat-messages" class="chat-messages" aria-live="polite"></div>
               <form id="admin-chat-form" class="chat-compose"><textarea id="admin-chat-input" rows="2" maxlength="3000" placeholder="Responder al cliente…" required></textarea><button type="submit">Enviar <span aria-hidden="true">↑</span></button></form>
             </div>
