@@ -259,6 +259,24 @@ body{max-width:100%;overflow-x:clip}
  }
 }
 
+
+/* Márgenes laterales más aprovechados y consistentes en todas las secciones. */
+@media(min-width:761px){
+ .nav-wrap,.section-shell,.section,.footer-inner,.directory-inner,.feature-inner,.plans-inner{
+   width:calc(100% - 40px)!important;
+ }
+}
+@media(max-width:760px){
+ .nav-wrap,.section-shell,.section,.footer-inner,.directory-inner,.feature-inner,.plans-inner{
+   width:calc(100% - 24px)!important;
+ }
+ .app-view{padding-left:12px!important;padding-right:12px!important}
+ .account-view{padding-left:12px!important;padding-right:12px!important}
+ .account-view .account-layout,.account-layout.is-authenticated{
+   width:100%!important;max-width:none!important
+ }
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
