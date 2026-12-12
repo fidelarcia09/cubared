@@ -73,26 +73,3 @@ if (year) year.textContent = new Date().getFullYear();
   window.addEventListener("hashchange",()=>{const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":"home")});
   const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":"home");
 })();
-
-
-/* Mantiene la barra flotante dentro del viewport visible en navegadores móviles. */
-(() => {
-  const bar = document.querySelector(".bottom-nav");
-  if (!bar) return;
-  const viewport = window.visualViewport;
-  const syncVisibleViewport = () => {
-    const hiddenBottom = viewport
-      ? Math.max(0, window.innerHeight - (viewport.offsetTop + viewport.height))
-      : 0;
-    bar.style.setProperty("--viewport-bottom-offset", hiddenBottom + "px");
-    bar.style.position = "fixed";
-    bar.style.zIndex = "2147483000";
-  };
-  syncVisibleViewport();
-  window.addEventListener("scroll", syncVisibleViewport, { passive: true });
-  window.addEventListener("resize", syncVisibleViewport, { passive: true });
-  if (viewport) {
-    viewport.addEventListener("resize", syncVisibleViewport, { passive: true });
-    viewport.addEventListener("scroll", syncVisibleViewport, { passive: true });
-  }
-})();
