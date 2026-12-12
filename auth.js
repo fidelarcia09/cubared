@@ -81,7 +81,8 @@ function err(e){
   if(s.includes("email not confirmed"))return"Confirma tu correo desde el enlace que te enviamos.";
   if(s.includes("user already registered"))return"Ya existe una cuenta con ese correo. Prueba iniciar sesión.";
   if(s.includes("password should be at least"))return"La contraseña debe tener al menos 8 caracteres.";
-  if(s.includes("rate limit"))return"Has realizado demasiados intentos. Espera un momento.";
+  if(s.includes("rate limit")||s.includes("too many requests"))return"El servicio de acceso ha limitado temporalmente esta operación. Espera un poco antes de volver a intentarlo; no sigas enviando solicitudes seguidas.";
+  if(s.includes("reauthentication"))return"Por seguridad, vuelve a iniciar sesión y después intenta actualizar tu contraseña.";
   return e?.message||"Ha ocurrido un error. Inténtalo de nuevo.";
 }
 if(!supa){notice("No se pudo cargar el servicio de acceso. Comprueba tu conexión e inténtalo de nuevo.","error");return;}
@@ -163,10 +164,10 @@ $("logout").addEventListener("click",async()=>{
   const button=$("logout");
   button.disabled=true;button.textContent="Cerrando sesión…";
   try{
-    const {error}=await withTimeout(supa.auth.signOut(),15000);
+    const {error}=await withTimeout(supa.auth.signOut({scope:"local"}),10000);
     if(error){notice(err(error),"error");return;}
-    showForms();tab("login-form");navigateAccount();
-    notice("Has cerrado sesión correctamente.","success");
+    showForms();tab("login-form");
+    notice("Sesión cerrada correctamente. Puedes volver a entrar cuando quieras.","success");
   }catch(error){notice(err(error),"error");}
   finally{button.disabled=false;button.textContent="Cerrar sesión";}
 });
@@ -198,16 +199,14 @@ document.addEventListener("click",e=>{
 
 $("change-password-form").addEventListener("submit",async e=>{
   e.preventDefault();
-  const f=e.currentTarget,current=$("current-password").value,next=$("new-account-password").value,repeat=$("repeat-account-password").value;
+  const f=e.currentTarget,next=$("new-account-password").value,repeat=$("repeat-account-password").value;
   const el=$("password-message");el.textContent="";el.className="msg";
   if(!activeUser?.email)return passwordNotice("No se pudo identificar tu cuenta. Cierra sesión y vuelve a entrar.","error");
-  if(!current)return passwordNotice("Escribe tu contraseña actual.","error");
   if(next.length<8)return passwordNotice("La nueva contraseña debe tener al menos 8 caracteres.","error");
   if(next!==repeat)return passwordNotice("Las dos contraseñas nuevas no coinciden.","error");
-  if(next===current)return passwordNotice("La nueva contraseña debe ser diferente de la actual.","error");
   formBusy(f,true,"Actualizando…");
   try{
-    const {data,error}=await withTimeout(supa.auth.updateUser({password:next,currentPassword:current}),20000);
+    const {data,error}=await withTimeout(supa.auth.updateUser({password:next}),20000);
     if(error){passwordNotice(err(error),"error");return;}
     if(data?.user)activeUser=data.user;
     f.reset();resetPasswordVisibility(f);
