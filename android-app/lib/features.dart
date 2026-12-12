@@ -174,7 +174,31 @@ class _ProductRow extends StatelessWidget{const _ProductRow(this.p,{this.onAdd})
 class _ReviewRow extends StatelessWidget{const _ReviewRow(this.r);final Map<String,dynamic> r;@override Widget build(BuildContext context)=>Card(color:cubaPaper,elevation:0,child:Padding(padding:const EdgeInsets.all(12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(r['author_name']?.toString()??'Cliente',style:const TextStyle(fontWeight:FontWeight.w800,color:cubaBlueDeep)),Text('★'*((r['rating'] as num?)?.toInt()??0),style:const TextStyle(color:Color(0xFFE0A52C))),Text(r['comment']?.toString()??'')])));}
 
 class _Plans extends StatelessWidget{const _Plans({required this.onSignIn});final VoidCallback onSignIn;@override Widget build(BuildContext context){const plans=[('Básico','basico','500 CUP','20 productos',cubaBlue),('Pro','pro','1 500 CUP','45 productos',Color(0xFF16865A)),('Ultra','ultra','2 500 CUP','80 productos',Color(0xFF7852B8)),('Socio','socio','A negociar','Capacidad personalizada',Color(0xFFB88727))];return Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const _Heading('Planes CubaRed','Elige la capacidad que necesita tu negocio.'),const SizedBox(height:10),...plans.map((p)=>Card(elevation:0,child:ListTile(leading:Container(width:4,height:44,color:p.$5),title:Text(p.$1,style:TextStyle(fontWeight:FontWeight.w800,color:p.$5)),subtitle:Text(p.$3+' · '+p.$4),trailing:TextButton(onPressed:()=>_request(context,p.$2,p.$1,onSignIn),child:Text(p.$2=='socio'?'Ser Socio':'Elegir'))))),Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>Navigator.push(context,MaterialPageRoute(builder:(_)=>const MyPlanRequestsScreen())),icon:const Icon(Icons.receipt_long),label:const Text('Mis solicitudes')))]);}}
-Future<void> _request(BuildContext context,String code,String label,VoidCallback signIn)async{if(supabase.auth.currentUser==null){signIn();_msg(context,'Inicia sesión para solicitar un plan.');return;}var months=1;final chosen=await showDialog<int>(context:context,builder:(dialog)=>StatefulBuilder(builder:(context,setDialog)=>AlertDialog(title:Text('Plan '+label),content:DropdownButtonFormField<int>(value:months,decoration:const InputDecoration(labelText:'Duración'),items:[1,2,3,6,12].map((v)=>DropdownMenuItem(value:v,child:Text(v.toString()+' meses'))).toList(),onChanged:(v)=>setDialog(()=>months=v??1)),actions:[TextButton(onPressed:()=>Navigator.pop(dialog),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(dialog,months),child:const Text('Continuar'))])));if(chosen==null||!context.mounted)return;try{final u=supabase.auth.currentUser!;final profile=await supabase.from('profiles').select('display_name').eq('id',u.id).maybeSingle();final req=await supabase.from('plan_requests').insert({'user_id':u.id,'plan_code':code,'duration_months':chosen,'payment_method':'transferencia','customer_name':profile?['display_name']??u.userMetadata?['display_name']??u.email?.split('@').first??'Cliente','customer_email':u.email??''}).select('id').single();if(context.mounted)Navigator.push(context,MaterialPageRoute(builder:(_)=>PlanChatScreen(id:req['id'].toString(),label:label)));}catch(_){if(context.mounted)_msg(context,'No se pudo crear la solicitud.');}}
+Future<void> _request(BuildContext context,String code,String label,VoidCallback signIn)async{
+  if(supabase.auth.currentUser==null){signIn();_msg(context,'Inicia sesión para solicitar un plan.');return;}
+  const prices={'basico':500,'pro':1500,'ultra':2500};const discounts={1:0,2:5,3:7,6:10,12:12};
+  const capacities={'basico':'Hasta 20 productos','pro':'Hasta 45 productos','ultra':'Hasta 80 productos','socio':'Capacidad personalizada'};
+  const benefits={'basico':['Todo lo incluido en Gratis','Hasta 20 productos publicados','Opciones adicionales para tu tienda'],'pro':['Todo lo incluido en Básico','Hasta 45 productos publicados','Herramientas adicionales de gestión'],'ultra':['Todo lo incluido en Pro','Hasta 80 productos publicados','Opciones avanzadas de diseño'],'socio':['Tienda diseñada a tu estilo','Diseño adaptado a tu negocio','Verificación de CubaRed','Capacidad y presupuesto negociables']};
+  var months=1;
+  final chosen=await showDialog<int>(context:context,builder:(dialog)=>StatefulBuilder(builder:(context,setDialog){
+    final base=prices[code];final discount=discounts[months]??0;final total=base==null?null:(base*months*(100-discount)/100).round();
+    String money(int value)=>value.toString().replaceAllMapped(RegExp(r'(?<=\\d)(?=(?:\\d{3})+$)'),(m)=>' ')+' CUP';
+    return AlertDialog(title:Text(code=='socio'?'Ser Socio':'Plan '+label),content:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.start,mainAxisSize:MainAxisSize.min,children:[
+      Text(capacities[code]??'',style:const TextStyle(fontWeight:FontWeight.w700,color:cubaBlue)),const SizedBox(height:10),
+      ...(benefits[code]??[]).map((v)=>Padding(padding:const EdgeInsets.only(bottom:5),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[const Icon(Icons.check_circle_outline,color:cubaBlue,size:17),const SizedBox(width:7),Expanded(child:Text(v,style:const TextStyle(fontSize:12)))]))),
+      const SizedBox(height:12),
+      DropdownButtonFormField<int>(value:months,decoration:const InputDecoration(labelText:'Duración de la suscripción'),items:[1,2,3,6,12].map((v)=>DropdownMenuItem(value:v,child:Text(v.toString()+' meses'))).toList(),onChanged:(v)=>setDialog(()=>months=v??1)),
+      const SizedBox(height:12),_PlanQuoteLine(label:'Precio mensual',value:base==null?'A negociar':money(base)),_PlanQuoteLine(label:'Descuento',value:base==null?'A negociar':'$discount %'),_PlanQuoteLine(label:'Total',value:total==null?'A confirmar':money(total),emphasize:true),
+      const Divider(height:22),const Text('Transferencia en CUP',style:TextStyle(fontWeight:FontWeight.w800,color:cubaBlueDeep)),const SizedBox(height:6),
+      const Text('Tarjeta xxxxxxxxxxx\nNúmero a confirmar\nTitular Xxxxx',style:TextStyle(fontSize:12,height:1.6,color:Color(0xFF637184))),
+      if(code=='socio')const Padding(padding:EdgeInsets.only(top:8),child:Text('El presupuesto y las condiciones se acuerdan directamente con CubaRed.',style:TextStyle(fontSize:12,color:Color(0xFF637184))))
+    ])),actions:[TextButton(onPressed:()=>Navigator.pop(dialog),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(dialog,months),style:_primary(),child:const Text('Solicitar plan'))]);
+  }));
+  if(chosen==null||!context.mounted)return;
+  try{final u=supabase.auth.currentUser!;final profile=await supabase.from('profiles').select('display_name').eq('id',u.id).maybeSingle();final req=await supabase.from('plan_requests').insert({'user_id':u.id,'plan_code':code,'duration_months':chosen,'payment_method':'transferencia','customer_name':profile?['display_name']??u.userMetadata?['display_name']??u.email?.split('@').first??'Cliente','customer_email':u.email??''}).select('id').single();if(context.mounted)Navigator.push(context,MaterialPageRoute(builder:(_)=>PlanChatScreen(id:req['id'].toString(),label:label)));}catch(_){if(context.mounted)_msg(context,'No se pudo crear la solicitud.');}
+}
+class _PlanQuoteLine extends StatelessWidget{const _PlanQuoteLine({required this.label,required this.value,this.emphasize=false});final String label,value;final bool emphasize;@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.symmetric(vertical:3),child:Row(children:[Expanded(child:Text(label,style:TextStyle(fontSize:13,fontWeight:emphasize?FontWeight.w800:FontWeight.w400,color:emphasize?cubaBlueDeep:const Color(0xFF637184)))),Text(value,style:TextStyle(fontSize:13,fontWeight:FontWeight.w800,color:emphasize?cubaRed:cubaBlueDeep))]));}
+
 class MyPlanRequestsScreen extends StatelessWidget {
   const MyPlanRequestsScreen({super.key});
 
@@ -234,12 +258,21 @@ class PlanChatScreen extends StatefulWidget {
 class _PlanChatScreenState extends State<PlanChatScreen> {
   final input = TextEditingController();
   List<Map<String, dynamic>> messages = [];
+  Map<String,dynamic>? requestDetails;
   bool busy = false, loading = true;
 
   @override
   void initState() {
     super.initState();
     loadMessages();
+    loadRequestDetails();
+  }
+
+  Future<void> loadRequestDetails() async {
+    try {
+      final row = await supabase.from('plan_requests').select('plan_code,status,duration_months,discount_percent,total_cup,payment_card_label,payment_number_label,payment_holder_label').eq('id', widget.id).maybeSingle();
+      if (mounted && row != null) setState(() => requestDetails = row);
+    } catch (_) {}
   }
 
   @override
@@ -285,9 +318,25 @@ class _PlanChatScreenState extends State<PlanChatScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       title: Text('Solicitud · ' + widget.label),
-      actions: [IconButton(onPressed: loadMessages, icon: const Icon(Icons.refresh_rounded))],
+      actions: [IconButton(onPressed: () { loadRequestDetails(); loadMessages(); }, icon: const Icon(Icons.refresh_rounded))],
     ),
     body: Column(children: [
+      if (requestDetails != null)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+          child: Card(color: cubaPaper, elevation: 0, child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Estado: '+({'pending':'Pendiente','in_progress':'En gestión','approved':'Aprobada','rejected':'No aprobada','closed':'Cerrada','completed':'Completada'}[requestDetails!['status']]??requestDetails!['status']).toString(),style:const TextStyle(fontWeight:FontWeight.w800,color:cubaBlueDeep)),
+              const SizedBox(height:4),
+              Text('Duración: ${requestDetails!['duration_months']} mes(es) · Descuento: ${requestDetails!['discount_percent']??0} %',style:const TextStyle(fontSize:12,color:Color(0xFF637184))),
+              Text(requestDetails!['total_cup']==null?'Total: presupuesto a negociar':'Total: ${requestDetails!['total_cup']} CUP',style:const TextStyle(fontWeight:FontWeight.w800,color:cubaBlue)),
+              const Divider(height:14),
+              const Text('Datos para transferencia CUP',style:TextStyle(fontWeight:FontWeight.w800,color:cubaBlueDeep)),
+              Text('${requestDetails!['payment_card_label']??'Tarjeta xxxxxxxxxxx'}\n${requestDetails!['payment_number_label']??'Número a confirmar'}\n${requestDetails!['payment_holder_label']??'Titular Xxxxx'}',style:const TextStyle(fontSize:12,height:1.5,color:Color(0xFF637184))),
+            ]),
+          )),
+        ),
       Expanded(
         child: RefreshIndicator(
           onRefresh: loadMessages,
