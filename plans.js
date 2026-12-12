@@ -5,7 +5,7 @@
   if(!supa)return;
   const planNames={basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
   const statusNames={pending:"Pendiente",in_progress:"En gestión",approved:"Aprobada",rejected:"No aprobada",closed:"Cerrada"};
-  let user=null,isAdmin=false,myRequests=[],adminRequests=[],customerActive=null,adminActive=null,polling=null;
+  let user=null,isAdmin=false,myRequests=[],adminRequests=[],customerActive=null,adminActive=null,polling=null,roleRefreshPromise=null;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>new Date(v).toLocaleString("es",{dateStyle:"short",timeStyle:"short"});
   function go(view){document.dispatchEvent(new CustomEvent("cubared:navigate",{detail:{view}}));}
@@ -15,7 +15,7 @@
     try{const {data}=await supa.auth.getUser();if(data?.user)found=data.user;}catch(_){}
     user=found;isAdmin=found?.app_metadata?.role==="admin";
     const adminLink=$("nav-admin");if(adminLink)adminLink.hidden=!isAdmin;
-    if(isAdmin){try{const refreshed=await supa.auth.refreshSession();if(refreshed.data?.user)user=refreshed.data.user;}catch(_){}}
+    if(isAdmin&&session?.user?.app_metadata?.role!=="admin"&&!roleRefreshPromise){roleRefreshPromise=supa.auth.refreshSession().then(refreshed=>{if(refreshed.data?.user)user=refreshed.data.user;}).catch(()=>{}).finally(()=>{roleRefreshPromise=null;});await roleRefreshPromise;}
     if(!isAdmin&&document.body.dataset.view==="admin")go("home");
     if(user){await loadMyRequests();if(isAdmin)await loadAdminRequests();}
   }
