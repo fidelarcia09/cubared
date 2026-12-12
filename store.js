@@ -486,11 +486,18 @@
       ordered.map((province) => '<button class="store-province-filter" type="button" data-province-filter="' + esc(province) + '" aria-pressed="' + (selectedProvince===province) + '">' + esc(province) + ' · ' + counts.get(province) + '</button>').join("");
   }
   function publicPlanBadge(store) {
-    const labels = {gratis:"Gratis",basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
-    const classes = {gratis:"plan-free",basico:"plan-basic",pro:"plan-pro",ultra:"plan-ultra",socio:"plan-partner"};
-    const code = labels[store.plan_code] ? store.plan_code : "gratis";
-    const label = labels[code];
-    return '<span class="store-tier-badge ' + classes[code] + '" aria-label="Plan ' + label + '">Plan ' + label + '</span>';
+    const labels={gratis:"Gratis",basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
+    const classes={gratis:"plan-free",basico:"plan-basic",pro:"plan-pro",ultra:"plan-ultra",socio:"plan-partner"};
+    const icons={
+      gratis:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 10.2 5 5.5h14l1.5 4.7M4.5 10.2v9.3h15v-9.3M3.5 10.2c0 1.4 2.1 2 3.1.7 1.1 1.3 3.2.7 3.2-.7 0 1.4 2.1 2 3.2.7 1.1 1.3 3.2.7 3.2-.7 0 1.4 2.1 2 3.1.7M9 19.5v-5.8h6v5.8"/></svg>',
+      basico:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 19.2 6v5.2c0 4.6-2.8 8-7.2 10-4.4-2-7.2-5.4-7.2-10V6L12 2.8Z"/><path d="m12 7.2 1.4 2.9 3.2.5-2.3 2.2.5 3.2-2.8-1.5-2.8 1.5.5-3.2-2.3-2.2 3.2-.5L12 7.2Z"/></svg>',
+      pro:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.8 14.7 8l5.8.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.8-.9L12 2.8Z"/><path d="m9.3 12.2 1.8 1.8 3.7-4"/></svg>',
+      ultra:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 8.8 7.1L12 21.2 3.2 9.9 12 2.8Z"/><path d="m3.2 9.9 17.6 0M8 6l4 15.2L16 6"/></svg>',
+      socio:'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m3 7 5.2 4.1L12 4l3.8 7.1L21 7l-1.8 11H4.8L3 7Z"/><path d="M5.2 21h13.6M8 15h.01M12 15h.01M16 15h.01"/></svg>'
+    };
+    const code=labels[store.plan_code]?store.plan_code:"gratis";
+    const label=labels[code];
+    return '<span class="store-tier-badge '+classes[code]+'" aria-label="Plan '+label+'" title="Plan '+label+'">'+icons[code]+'<span>Plan '+label+'</span></span>';
   }
 
   function renderDirectoryResults() {
