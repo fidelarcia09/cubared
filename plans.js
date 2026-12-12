@@ -5,7 +5,7 @@
   if(!supa)return;
   const planNames={basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
   const statusNames={pending:"Pendiente",in_progress:"En gestión",approved:"Aprobada",rejected:"No aprobada",closed:"Cerrada",completed:"Completado"};
-  let user=null,isAdmin=false,myRequests=[],adminRequests=[],customerActive=null,adminActive=null,polling=null,roleRefreshPromise=null;
+  let user=null,isAdmin=false,myRequests=[],adminRequests=[],adminUsers=[],customerActive=null,adminActive=null,polling=null,roleRefreshPromise=null;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const date=v=>new Date(v).toLocaleString("es",{dateStyle:"short",timeStyle:"short"});
   function go(view){document.dispatchEvent(new CustomEvent("cubared:navigate",{detail:{view}}));}
@@ -56,8 +56,29 @@
     const rows=await getMessages(request.id);if(rows!==null){$("customer-chat-messages").innerHTML=messagesMarkup(rows,request);$("customer-chat-messages").scrollTop=$("customer-chat-messages").scrollHeight;}
     renderMyRequests();
   }
-  function showAdminHome(){const home=$("admin-home"),view=$("admin-requests-view");if(home)home.hidden=false;if(view)view.hidden=true;}
-  function showAdminRequests(){const home=$("admin-home"),view=$("admin-requests-view");if(home)home.hidden=true;if(view)view.hidden=false;}
+  function showAdminHome(){const home=$("admin-home"),view=$("admin-requests-view"),usersView=$("admin-users-view");if(home)home.hidden=false;if(view)view.hidden=true;if(usersView)usersView.hidden=true;}
+  function showAdminRequests(){const home=$("admin-home"),view=$("admin-requests-view"),usersView=$("admin-users-view");if(home)home.hidden=true;if(view)view.hidden=false;if(usersView)usersView.hidden=true;}
+  function showAdminUsers(){const home=$("admin-home"),view=$("admin-requests-view"),usersView=$("admin-users-view");if(home)home.hidden=true;if(view)view.hidden=true;if(usersView)usersView.hidden=false;}
+  async function loadAdminUsers(){
+    const list=$("admin-users-list");if(list)list.innerHTML='<p class="workspace-muted">Cargando usuarios…</p>';
+    const {data,error}=await supa.rpc("admin_list_users");
+    if(error){if(list)list.innerHTML='<p class="workspace-muted">No se pudieron cargar los usuarios. Comprueba los permisos de administración.</p>';return;}
+    adminUsers=data||[];
+    const count=$("admin-users-count");if(count)count.textContent=adminUsers.length;
+    renderAdminUsers();
+  }
+  function renderAdminUsers(){
+    const list=$("admin-users-list");if(!list)return;
+    const term=($("admin-user-search")?.value||"").trim().toLocaleLowerCase("es");
+    const filtered=adminUsers.filter(u=>[u.display_name,u.email,u.phone].some(v=>String(v||"").toLocaleLowerCase("es").includes(term)));
+    if(!filtered.length){list.innerHTML='<p class="workspace-muted">'+(adminUsers.length?'No hay usuarios que coincidan con la búsqueda.':'Todavía no hay usuarios registrados.')+'</p>';return;}
+    list.innerHTML=filtered.map(u=>{
+      const name=u.display_name||u.email?.split("@")[0]||"Usuario";
+      const initial=esc(name.trim().charAt(0).toUpperCase()||"U");
+      const last=u.last_sign_in_at?date(u.last_sign_in_at):"Sin acceso registrado";
+      return '<article class="admin-user-card"><div class="admin-user-card-head"><span class="admin-user-avatar">'+initial+'</span><div><h3>'+esc(name)+'</h3><p>'+esc(u.email||"Sin correo")+'</p></div></div><div class="admin-user-meta"><div><span>Teléfono</span><strong>'+esc(u.phone||"No indicado")+'</strong></div><div><span>Registrado</span><strong>'+esc(date(u.registered_at))+'</strong></div><div><span>Último acceso</span><strong>'+esc(last)+'</strong></div><div><span>Tiendas</span><strong>'+Number(u.store_count||0)+' · '+Number(u.published_store_count||0)+' publicadas</strong></div></div></article>';
+    }).join("");
+  }
   async function loadAdminRequests(){
     const {data,error}=await supa.from("plan_requests").select("id,user_id,plan_code,status,customer_name,customer_email,created_at,updated_at").order("created_at",{ascending:false});
     if(error){$("admin-request-list").innerHTML='<p class="workspace-muted">No se pudieron cargar las solicitudes.</p>';return;}
@@ -96,10 +117,12 @@
     const plan=e.target.closest("[data-plan-request]");if(plan){await createRequest(plan.dataset.planRequest);return;}
     const customer=e.target.closest("[data-customer-request]");if(customer){customerActive=customer.dataset.customerRequest;await renderCustomerChat();return;}
     if(e.target.closest("[data-admin-open-requests]")&&isAdmin){showAdminRequests();await loadAdminRequests();return;}
+    if(e.target.closest("[data-admin-open-users]")&&isAdmin){showAdminUsers();await loadAdminUsers();return;}
     if(e.target.closest("[data-admin-back]")&&isAdmin){showAdminHome();return;}
     const admin=e.target.closest("[data-admin-request]");if(admin&&isAdmin){adminActive=admin.dataset.adminRequest;await renderAdminChat();return;}
     if(e.target.closest("[data-return-home]"))go("home");
   });
+  $("admin-user-search").addEventListener("input",renderAdminUsers);
   $("customer-chat-form").addEventListener("submit",async e=>{e.preventDefault();await sendMessage(customerActive,"customer-chat-input","customer-chat-form",renderCustomerChat);});
   $("admin-chat-form").addEventListener("submit",async e=>{e.preventDefault();await sendMessage(adminActive,"admin-chat-input","admin-chat-form",renderAdminChat);});
   $("admin-request-status").addEventListener("change",async e=>{
