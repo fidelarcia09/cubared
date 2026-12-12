@@ -22,21 +22,34 @@
     messages.scrollTop = messages.scrollHeight;
     return item;
   }
+  let typingMessage = null;
   function setBusy(value) {
     busy = value;
     send.disabled = value;
     input.disabled = value;
     send.textContent = value ? "…" : "Enviar";
     root.classList.toggle("is-loading", value);
+    if (value && !typingMessage) {
+      typingMessage = addMessage("Escribiendo.....");
+      typingMessage.classList.add("is-typing");
+      status.textContent = "Escribiendo.....";
+    } else if (!value && typingMessage) {
+      typingMessage.remove();
+      typingMessage = null;
+    }
   }
   function openPanel() {
     panel.hidden = false;
     toggle.setAttribute("aria-expanded", "true");
-    input.focus();
+    toggle.hidden = true;
+    document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => input.focus());
   }
   function closePanel() {
     panel.hidden = true;
+    toggle.hidden = false;
     toggle.setAttribute("aria-expanded", "false");
+    document.body.style.overflow = "";
     toggle.focus();
   }
   toggle.addEventListener("click", () => panel.hidden ? openPanel() : closePanel());
@@ -72,7 +85,7 @@
     history.push({ role: "user", text: message });
     input.value = "";
     setBusy(true);
-    status.textContent = "CubaRed está preparando una respuesta…";
+    status.textContent = "Escribiendo.....";
     try {
       const { data, error } = await client.functions.invoke("cubared-assistant", {
         body: { message, history: history.slice(0, -1).slice(-8) }
