@@ -4,6 +4,33 @@
   const $=id=>document.getElementById(id);
   if(!supa)return;
   const planNames={basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
+  const planPrices={basico:500,pro:1500,ultra:2500};
+  const planDiscounts={1:0,2:5,3:7,6:10,12:12};
+  let selectedPlan=null;
+  const money=value=>new Intl.NumberFormat("es",{maximumFractionDigits:0}).format(value)+" CUP";
+  function updateContractQuote(){
+    if(!selectedPlan)return;
+    const months=Number($("plan-contract-duration").value),discount=planDiscounts[months]||0,base=planPrices[selectedPlan];
+    $("plan-contract-monthly").textContent=base?money(base):"Presupuesto negociado";
+    $("plan-contract-discount").textContent=discount+" %";
+    $("plan-contract-total").textContent=base?money(Math.round(base*months*(1-discount/100))):"A confirmar";
+  }
+  function openPlanContract(plan){
+    if(!planNames[plan])return;
+    selectedPlan=plan;
+    const descriptions={
+      basico:"Incluye las ventajas del plan Gratis y las opciones ampliadas descritas en esta sección.",
+      pro:"Incluye las ventajas del plan Básico y las herramientas adicionales descritas en esta sección.",
+      ultra:"Incluye las ventajas del plan Pro y las opciones avanzadas descritas en esta sección.",
+      socio:"Servicio personalizado. El presupuesto y las condiciones se negocian directamente con CubaRed."
+    };
+    $("plan-contract-title").textContent="Plan "+planNames[plan];
+    $("plan-contract-description").textContent=descriptions[plan];
+    $("plan-contract-benefits").textContent="La solicitud conservará el tiempo elegido, el precio calculado y los datos provisionales de transferencia.";
+    $("plan-contract-duration").value="1";
+    $("plan-contract-modal").hidden=false;
+    updateContractQuote();
+  }
   const statusNames={pending:"Pendiente",in_progress:"En gestión",approved:"Aprobada",rejected:"No aprobada",closed:"Cerrada",completed:"Completado"};
   let user=null,isAdmin=false,myRequests=[],adminRequests=[],adminUsers=[],customerActive=null,adminActive=null,polling=null,roleRefreshPromise=null;
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -20,9 +47,10 @@
     if(user){await loadMyRequests();if(isAdmin)await loadAdminRequests();}
   }
   async function loadMyRequests(){
-    const {data,error}=await supa.from("plan_requests").select("id,plan_code,status,created_at,updated_at").eq("user_id",user.id).order("created_at",{ascending:false});
+    const {data,error}=await supa.from("plan_requests").select("id,plan_code,status,duration_months,discount_percent,total_cup,created_at,updated_at").eq("user_id",user.id).order("created_at",{ascending:false});
     if(error){$("my-plan-requests").innerHTML='<p class="workspace-muted">No se pudieron cargar tus solicitudes. Vuelve a intentarlo.</p>';return;}
     myRequests=data||[];renderMyRequests();
+    const shortcut=$("my-plan-review-link");if(shortcut)shortcut.classList.toggle("is-visible",myRequests.length>0);
     if(customerActive&&!myRequests.some(r=>r.id===customerActive))customerActive=null;
     if(!customerActive&&myRequests.length)customerActive=myRequests[0].id;
     await renderCustomerChat();
@@ -30,14 +58,14 @@
   function renderMyRequests(){
     const el=$("my-plan-requests");if(!el)return;
     if(!myRequests.length){el.innerHTML='<p class="workspace-muted">Todavía no tienes solicitudes. Elige Básico, Pro, Ultra o Socio en Planes.</p>';return;}
-    el.innerHTML=myRequests.map(r=>'<button type="button" class="plan-request-item '+(r.id===customerActive?'is-selected':'')+'" data-customer-request="'+r.id+'"><strong>'+esc(planNames[r.plan_code]||r.plan_code)+'</strong><small>'+date(r.created_at)+'</small><div class="request-item-meta">'+statusBadge(r.status)+'</div></button>').join("");
+    el.innerHTML=myRequests.map(r=>'<button type="button" class="plan-request-item '+(r.id===customerActive?'is-selected':'')+'" data-customer-request="'+r.id+'"><strong>'+esc(planNames[r.plan_code]||r.plan_code)+'</strong><small>'+date(r.created_at)+' · '+Number(r.duration_months||1)+' mes(es)</small><div class="request-item-meta">'+statusBadge(r.status)+'</div></button>').join("");
   }
-  async function createRequest(plan){
-    if(!user){go("account");return;}
+  async function createRequest(plan,months){
+    if(!user){$("plan-contract-modal").hidden=true;go("account");return false;}
     const {data:profile}=await supa.from("profiles").select("display_name").eq("id",user.id).maybeSingle();
-    const {data,error}=await supa.from("plan_requests").insert({user_id:user.id,plan_code:plan,customer_name:profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Cliente",customer_email:user.email||""}).select("id").single();
-    if(error){alert("No se pudo crear la solicitud. Comprueba tu conexión e inténtalo de nuevo.");return;}
-    customerActive=data.id;await loadMyRequests();go("plan-chat");
+    const {data,error}=await supa.from("plan_requests").insert({user_id:user.id,plan_code:plan,duration_months:months,payment_method:"transferencia",customer_name:profile?.display_name||user.user_metadata?.display_name||user.email?.split("@")[0]||"Cliente",customer_email:user.email||""}).select("id").single();
+    if(error){alert("No se pudo crear la solicitud. Comprueba tu conexión e inténtalo de nuevo.");return false;}
+    customerActive=data.id;$("plan-contract-modal").hidden=true;await loadMyRequests();go("plan-chat");return true;
   }
   async function getMessages(requestId){
     const {data,error}=await supa.from("plan_chat_messages").select("id,sender_id,body,created_at").eq("request_id",requestId).order("created_at",{ascending:true});
@@ -52,7 +80,8 @@
     $("customer-chat-empty").hidden=!!request;$("customer-chat-active").hidden=!request;
     if(!request)return;
     $("customer-chat-title").textContent="Plan "+(planNames[request.plan_code]||request.plan_code);
-    $("customer-chat-status").textContent="Estado: "+(statusNames[request.status]||request.status);
+    const duration=Number(request.duration_months||1);
+    $("customer-chat-status").textContent="Estado: "+(statusNames[request.status]||request.status)+" · "+duration+" mes(es) · "+(request.total_cup==null?"Presupuesto a negociar":money(request.total_cup));
     const rows=await getMessages(request.id);if(rows!==null){$("customer-chat-messages").innerHTML=messagesMarkup(rows,request);$("customer-chat-messages").scrollTop=$("customer-chat-messages").scrollHeight;}
     renderMyRequests();
   }
@@ -80,7 +109,7 @@
     }).join("");
   }
   async function loadAdminRequests(){
-    const {data,error}=await supa.from("plan_requests").select("id,user_id,plan_code,status,customer_name,customer_email,created_at,updated_at").order("created_at",{ascending:false});
+    const {data,error}=await supa.from("plan_requests").select("id,user_id,plan_code,status,duration_months,discount_percent,total_cup,customer_name,customer_email,created_at,updated_at").order("created_at",{ascending:false});
     if(error){$("admin-request-list").innerHTML='<p class="workspace-muted">No se pudieron cargar las solicitudes.</p>';return;}
     adminRequests=data||[];
     $("admin-total").textContent=adminRequests.length;
@@ -95,14 +124,14 @@
   function renderAdminRequests(){
     const el=$("admin-request-list");if(!el)return;
     if(!adminRequests.length){el.innerHTML='<p class="workspace-muted">Aún no hay solicitudes de planes.</p>';return;}
-    el.innerHTML=adminRequests.map(r=>'<button type="button" class="plan-request-item '+(r.id===adminActive?'is-selected':'')+'" data-admin-request="'+r.id+'"><strong>'+esc(r.customer_name||r.customer_email||"Cliente")+'</strong><small>'+esc(r.customer_email||"")+' · '+esc(planNames[r.plan_code]||r.plan_code)+'</small><div class="request-item-meta">'+statusBadge(r.status)+'<small>'+date(r.created_at)+'</small></div></button>').join("");
+    el.innerHTML=adminRequests.map(r=>'<button type="button" class="plan-request-item '+(r.id===adminActive?'is-selected':'')+'" data-admin-request="'+r.id+'"><strong>'+esc(r.customer_name||r.customer_email||"Cliente")+'</strong><small>'+esc(r.customer_email||"")+' · '+esc(planNames[r.plan_code]||r.plan_code)+' · '+Number(r.duration_months||1)+' mes(es)</small><div class="request-item-meta">'+statusBadge(r.status)+'<small>'+date(r.created_at)+'</small></div></button>').join("");
   }
   async function renderAdminChat(){
     const request=adminRequests.find(r=>r.id===adminActive);
     $("admin-chat-empty").hidden=!!request;$("admin-chat-active").hidden=!request;
     if(!request)return;
     $("admin-chat-title").textContent=request.customer_name||request.customer_email||"Cliente";
-    $("admin-chat-subtitle").textContent=(request.customer_email||"")+" · Plan "+(planNames[request.plan_code]||request.plan_code);
+    $("admin-chat-subtitle").textContent=(request.customer_email||"")+" · Plan "+(planNames[request.plan_code]||request.plan_code)+" · "+Number(request.duration_months||1)+" mes(es) · "+(request.total_cup==null?"Presupuesto a negociar":money(request.total_cup))+" · Transferencia CUP";
     $("admin-request-status").value=request.status;
     const rows=await getMessages(request.id);if(rows!==null){$("admin-chat-messages").innerHTML=messagesMarkup(rows,request);$("admin-chat-messages").scrollTop=$("admin-chat-messages").scrollHeight;}
     renderAdminRequests();
@@ -114,7 +143,9 @@
     input.value="";await refresh();
   }
   document.addEventListener("click",async e=>{
-    const plan=e.target.closest("[data-plan-request]");if(plan){await createRequest(plan.dataset.planRequest);return;}
+    const plan=e.target.closest("[data-plan-request]");if(plan){openPlanContract(plan.dataset.planRequest);return;}
+    if(e.target.closest("[data-close-plan-contract]")){$("plan-contract-modal").hidden=true;selectedPlan=null;return;}
+    if(e.target.id==="my-plan-review-link"){if(myRequests.length){customerActive=myRequests[0].id;go("plan-chat");}return;}
     const customer=e.target.closest("[data-customer-request]");if(customer){customerActive=customer.dataset.customerRequest;await renderCustomerChat();return;}
     if(e.target.closest("[data-admin-open-requests]")&&isAdmin){showAdminRequests();await loadAdminRequests();return;}
     if(e.target.closest("[data-admin-open-users]")&&isAdmin){showAdminUsers();await loadAdminUsers();return;}
@@ -123,6 +154,14 @@
     if(e.target.closest("[data-return-home]"))go("home");
   });
   $("admin-user-search").addEventListener("input",renderAdminUsers);
+  $("plan-contract-duration").addEventListener("change",updateContractQuote);
+  $("plan-contract-submit").addEventListener("click",async()=>{
+    if(!selectedPlan)return;
+    const button=$("plan-contract-submit");button.disabled=true;button.textContent="Creando solicitud…";
+    try{await createRequest(selectedPlan,Number($("plan-contract-duration").value));}
+    finally{button.disabled=false;button.textContent="Solicitar plan y abrir chat →";}
+  });
+  $("plan-contract-modal").addEventListener("click",e=>{if(e.target.id==="plan-contract-modal"){$("plan-contract-modal").hidden=true;selectedPlan=null;}});
   $("customer-chat-form").addEventListener("submit",async e=>{e.preventDefault();await sendMessage(customerActive,"customer-chat-input","customer-chat-form",renderCustomerChat);});
   $("admin-chat-form").addEventListener("submit",async e=>{e.preventDefault();await sendMessage(adminActive,"admin-chat-input","admin-chat-form",renderAdminChat);});
   $("admin-request-status").addEventListener("change",async e=>{
