@@ -729,10 +729,15 @@ html{scroll-padding-top:76px}
 .chat-compose textarea{flex:1;min-width:0;resize:vertical;min-height:44px;max-height:120px;padding:11px 12px;border:1px solid #dce5ef;border-radius:11px;font:inherit;font-size:12px;outline:none}
 .chat-compose textarea:focus{border-color:#7ba5d4;box-shadow:0 0 0 3px rgba(18,59,112,.08)}
 .chat-compose button{min-height:42px;padding:0 16px;border:0;border-radius:10px;background:#123b70;color:#fff;font-size:12px;font-weight:850;cursor:pointer}
-.admin-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+.admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.admin-open-requests{width:100%;display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #dce6f1;border-radius:17px;background:linear-gradient(135deg,#fff 0%,#f2f6fb 100%);color:#123b70;text-align:left;cursor:pointer;box-shadow:0 12px 30px rgba(18,59,112,.07);transition:transform .18s,border-color .18s}
+.admin-open-requests:hover{transform:translateY(-2px);border-color:#9ab7d7}
+.admin-open-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:#e7eff9;color:#123b70;font-size:24px}
+.admin-open-requests>span:nth-child(2){flex:1;min-width:0}.admin-open-requests strong,.admin-open-requests small{display:block}.admin-open-requests strong{font-size:15px}.admin-open-requests small{margin-top:4px;color:#758396;font-size:11px;line-height:1.5}.admin-open-arrow{font-size:24px;font-weight:800}
+.request-status.completed{background:#e8f7ee;color:#26754a}
 .admin-stats div{padding:14px 16px;border:1px solid #e2e9f1;border-radius:13px;background:#fff}.admin-stats span{display:block;color:#718095;font-size:10px;font-weight:700}.admin-stats strong{display:block;margin-top:4px;color:#123b70;font-size:24px}
 .status-control{display:grid;gap:4px;color:#778599;font-size:9px;font-weight:800}.status-control select{max-width:145px;padding:8px;border:1px solid #dce5ef;border-radius:9px;background:#fff;color:#244766;font-size:11px}
-@media(max-width:760px){.plans-workspace{width:calc(100% - 24px);padding-top:20px}.plan-chat-layout,.admin-layout{grid-template-columns:1fr}.plan-request-sidebar{padding:13px}.plan-request-list{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-chat-card,.chat-empty{min-height:390px}.chat-messages{height:280px}.chat-head{padding:14px}.chat-compose{padding:10px}.admin-stats div{padding:11px}.admin-stats strong{font-size:20px}}
+@media(max-width:760px){.plans-workspace{width:calc(100% - 24px);padding-top:20px}.plan-chat-layout,.admin-layout{grid-template-columns:1fr}.plan-request-sidebar{padding:13px}.plan-request-list{grid-template-columns:repeat(2,minmax(0,1fr))}.plan-chat-card,.chat-empty{min-height:390px}.chat-messages{height:280px}.chat-head{padding:14px}.chat-compose{padding:10px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stats div{padding:11px}.admin-stats strong{font-size:20px}.admin-open-requests{padding:14px}.admin-open-icon{width:40px;height:40px}}
 @media(max-width:420px){.plan-request-list{grid-template-columns:1fr}.chat-message{max-width:90%}.chat-compose button{padding:0 12px}}
 
 </style>
@@ -740,7 +745,7 @@ html{scroll-padding-top:76px}
   <script src="app.js?v=plans-admin-20261212-01" defer></script>
   <script src="auth.js?v=auth-startup-fix-20261212-03" defer></script>
   <script src="store.js?v=auth-startup-fix-20261212-03" defer></script>
-  <script src="plans.js?v=plans-chat-admin-02" defer></script>
+  <script src="plans.js?v=admin-requests-completed-01" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -1016,18 +1021,25 @@ html{scroll-padding-top:76px}
 
   <section class="app-view admin-view" id="admin-view" aria-label="Administración CubaRed" hidden>
     <div class="plans-workspace admin-workspace">
-      <div class="workspace-heading"><span class="eyebrow">CUBARED · CONTROL INTERNO</span><h1>Administración</h1><p>Gestiona solicitudes de planes y conversa con cada negocio.</p></div>
-      <div class="admin-stats"><div><span>Solicitudes</span><strong id="admin-total">—</strong></div><div><span>Pendientes</span><strong id="admin-pending">—</strong></div><div><span>En gestión</span><strong id="admin-active">—</strong></div></div>
-      <div class="admin-layout">
-        <aside class="plan-request-sidebar"><div class="workspace-section-title">Solicitudes recibidas</div><div id="admin-request-list" class="plan-request-list"><p class="workspace-muted">Cargando solicitudes…</p></div></aside>
-        <section class="plan-chat-card">
-          <div id="admin-chat-empty" class="chat-empty"><span class="chat-empty-icon">CR</span><h2>Selecciona una solicitud</h2><p>Podrás responder y actualizar su estado desde aquí.</p></div>
-          <div id="admin-chat-active" hidden>
-            <div class="chat-head"><div><span class="chat-overline">CONVERSACIÓN</span><h2 id="admin-chat-title">Cliente</h2><p id="admin-chat-subtitle">Plan solicitado</p></div><label class="status-control"><span>Estado</span><select id="admin-request-status"><option value="pending">Pendiente</option><option value="in_progress">En gestión</option><option value="approved">Aprobada</option><option value="rejected">No aprobada</option><option value="closed">Cerrada</option></select></label></div>
-            <div id="admin-chat-messages" class="chat-messages" aria-live="polite"></div>
-            <form id="admin-chat-form" class="chat-compose"><textarea id="admin-chat-input" rows="2" maxlength="3000" placeholder="Responder al cliente…" required></textarea><button type="submit">Enviar <span aria-hidden="true">↑</span></button></form>
-          </div>
-        </section>
+      <div id="admin-home">
+        <div class="workspace-heading"><span class="eyebrow">CUBARED · CONTROL INTERNO</span><h1>Administración</h1><p>Gestiona solicitudes de planes y conversa con cada negocio.</p></div>
+        <div class="admin-stats"><div><span>Solicitudes</span><strong id="admin-total">—</strong></div><div><span>Pendientes</span><strong id="admin-pending">—</strong></div><div><span>En gestión</span><strong id="admin-active">—</strong></div><div><span>Completadas</span><strong id="admin-completed">—</strong></div></div>
+        <button class="admin-open-requests" type="button" data-admin-open-requests><span class="admin-open-icon" aria-hidden="true">▤</span><span><strong>Ver solicitudes de planes</strong><small>Revisa cada usuario, responde sus mensajes y conserva el historial.</small></span><span class="admin-open-arrow" aria-hidden="true">→</span></button>
+      </div>
+      <div id="admin-requests-view" hidden>
+        <button class="workspace-back" type="button" data-admin-back>← Volver a administración</button>
+        <div class="workspace-heading"><span class="eyebrow">SOLICITUDES DE CLIENTES</span><h1>Solicitudes de planes</h1><p>Abre una solicitud para conversar con el usuario y actualizar su estado.</p></div>
+        <div class="admin-layout">
+          <aside class="plan-request-sidebar"><div class="workspace-section-title">Solicitudes recibidas</div><div id="admin-request-list" class="plan-request-list"><p class="workspace-muted">Cargando solicitudes…</p></div></aside>
+          <section class="plan-chat-card">
+            <div id="admin-chat-empty" class="chat-empty"><span class="chat-empty-icon">CR</span><h2>Selecciona una solicitud</h2><p>Podrás responder y actualizar su estado desde aquí.</p></div>
+            <div id="admin-chat-active" hidden>
+              <div class="chat-head"><div><span class="chat-overline">CONVERSACIÓN</span><h2 id="admin-chat-title">Cliente</h2><p id="admin-chat-subtitle">Plan solicitado</p></div><label class="status-control"><span>Estado</span><select id="admin-request-status"><option value="pending">Pendiente</option><option value="in_progress">En gestión</option><option value="approved">Aprobada</option><option value="rejected">No aprobada</option><option value="closed">Cerrada</option><option value="completed">Completado</option></select></label></div>
+              <div id="admin-chat-messages" class="chat-messages" aria-live="polite"></div>
+              <form id="admin-chat-form" class="chat-compose"><textarea id="admin-chat-input" rows="2" maxlength="3000" placeholder="Responder al cliente…" required></textarea><button type="submit">Enviar <span aria-hidden="true">↑</span></button></form>
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   </section>
