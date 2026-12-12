@@ -78,3 +78,25 @@ if (year) year.textContent = new Date().getFullYear();
   window.addEventListener("hashchange",()=>{const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":"home")});
   const h=location.hash;show(h==="#tiendas"?"stores":h==="#panel"?"panel":h==="#mi-cuenta"?"account":h==="#admin"?"admin":h==="#solicitud"?"plan-chat":"home");
 })();
+
+
+/* Preferencia de tema persistente, disponible en todo index.html. */
+(() => {
+  const button = document.querySelector("#theme-toggle");
+  if (!button) return;
+  let saved = "light";
+  try { saved = localStorage.getItem("cubared-theme") || "light"; } catch (_) {}
+  function applyTheme(theme) {
+    const dark = theme === "dark";
+    document.body.dataset.theme = dark ? "dark" : "light";
+    button.setAttribute("aria-pressed", String(dark));
+    button.setAttribute("aria-label", dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro");
+    button.title = dark ? "Cambiar a tema claro" : "Cambiar a tema oscuro";
+  }
+  applyTheme(saved);
+  button.addEventListener("click", () => {
+    const next = document.body.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    try { localStorage.setItem("cubared-theme", next); } catch (_) {}
+  });
+})();
