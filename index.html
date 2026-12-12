@@ -648,6 +648,22 @@ html{scroll-padding-top:76px}
 .plans-title-icon svg{width:30px;height:30px;display:block}
 .plans-title-wrap h2{margin:0;color:var(--blue-deep);font-family:"Manrope","DM Sans",sans-serif;font-size:clamp(42px,5.4vw,62px);font-weight:800;line-height:1;letter-spacing:-.065em;text-wrap:balance}
 @media(max-width:680px){.plans-top{padding:66px 0 72px}.plans-title-wrap{gap:13px;margin-bottom:30px}.plans-title-icon{width:49px;height:49px;flex-basis:49px;border-radius:14px}.plans-title-icon svg{width:26px;height:26px}.plans-title-wrap h2{font-size:clamp(39px,11vw,49px)}}
+
+
+/* Portada breve y jerarquía alineada a la izquierda. */
+.hero{display:block;min-height:0;padding-top:76px;padding-bottom:84px}
+.hero-copy{max-width:790px;padding-bottom:0}
+.hero .eyebrow{margin-bottom:18px}
+.hero h1{max-width:760px;font-size:clamp(44px,6.2vw,72px);line-height:1.02;margin-bottom:20px}
+.hero .hero-lead{max-width:590px;font-size:16px;line-height:1.65;margin-bottom:26px}
+.hero-actions{gap:14px}
+.plans-title-wrap{width:100%;justify-content:flex-start;margin:0 0 34px}
+@media(max-width:680px){
+  .hero{padding-top:54px;padding-bottom:58px}
+  .hero h1{font-size:clamp(40px,10.8vw,54px);line-height:1.04;margin-bottom:16px}
+  .hero .hero-lead{font-size:14px;line-height:1.65;margin-bottom:22px}
+  .plans-title-wrap{justify-content:flex-start;margin:0 0 28px}
+}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js" defer></script>
@@ -679,9 +695,9 @@ html{scroll-padding-top:76px}
   <main id="contenido" data-home-view>
     <section class="hero section-shell">
       <div class="hero-copy">
-        <div class="eyebrow"><span class="eyebrow-dot"></span> HECHO PARA EL COMERCIO CUBANO</div>
-        <h1>Tu negocio merece <span>su propio espacio</span> en internet.</h1>
-        <p class="hero-lead">Crea una tienda online para tus productos, organiza tus pedidos y comparte tu catálogo con tus clientes. Sin tener que aprender a programar.</p>
+        <div class="eyebrow"><span class="eyebrow-dot"></span> PARA NEGOCIOS CUBANOS</div>
+        <h1>Tu negocio, <span>en internet.</span></h1>
+        <p class="hero-lead">Muestra tus productos y recibe pedidos desde tu propia tienda online.</p>
         <div class="hero-actions">
           <a class="button" id="hero-create" href="#mi-cuenta" data-view-target="account">Crear tienda <span aria-hidden="true">↗</span></a>
         </div>
