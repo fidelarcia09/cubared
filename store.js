@@ -675,10 +675,21 @@
       setPanelMode("manage"); renderOwnedStore(); await loadOwnedProducts(); await loadDirectory();
       showMessage("¡Tu tienda ya está creada y aparece en Tiendas!","success");
     } catch (error) {
-      if (uploadedPath) await supa.storage.from(BUCKET).remove([uploadedPath]);
-      if (createdStore) await supa.from("stores").delete().eq("id",createdStore.id).eq("owner_id",currentUser.id);
+      // Si el INSERT ya creó la tienda, no la borres por un fallo posterior
+      // al cargar productos o actualizar el directorio.
+      if (!createdStore && uploadedPath) {
+        const cleanup = await supa.storage.from(BUCKET).remove([uploadedPath]);
+        if (cleanup.error) console.warn("No se pudo limpiar la portada temporal.", cleanup.error);
+      }
       const message = error && error.message ? error.message : "";
-      showMessage(message.indexOf("duplicate key") >= 0 ? "Ya tienes una tienda creada en esta cuenta." : "No se pudo crear la tienda: " + (message || "comprueba tu conexión"),"error");
+      if (createdStore) {
+        currentStore = createdStore;
+        setPanelMode("manage");
+        renderOwnedStore();
+        showMessage("Tu tienda se creó correctamente, pero hubo un problema al actualizar el panel. Pulsa para volver a cargarla.","success");
+      } else {
+        showMessage(message.indexOf("duplicate key") >= 0 ? "Ya tienes una tienda creada en esta cuenta." : "No se pudo crear la tienda: " + (message || "comprueba tu conexión"),"error");
+      }
     } finally { busy(createForm,false); }
   });
 
@@ -686,7 +697,7 @@
   if (productForm) productForm.addEventListener("submit", async (event) => {
     event.preventDefault(); clearMessage();
     if (!currentUser || !currentStore) return;
-    if (currentProducts.length >= 5) return showMessage("El plan Gratis permite hasta 5 productos.","error");
+    if (currentProducts.length >= currentPlan.limit) return showMessage("Alcanzaste el límite de " + currentPlan.limit + " productos de tu plan " + currentPlan.label + ".","error");
     const file = $("product-image-file").files[0];
     try { validateImage(file,false); } catch (error) { return showMessage(error.message,"error"); }
     const name = $("product-name").value.trim();
