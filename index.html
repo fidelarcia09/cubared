@@ -2396,6 +2396,75 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
   #panel-view .store-panel-quicknav a{padding-inline:7px}
   #panel-view .store-panel-quicknav a span{font-size:9px}
 }
+
+/* Panel móvil: composición fiel a la referencia visual CubaRed. */
+#panel-view{background:#02091f;color:#f4f7ff;min-height:100vh;padding:0 0 100px;position:relative;overflow:hidden}
+#panel-view:before{content:"";position:absolute;inset:0 0 auto;height:520px;pointer-events:none;background:radial-gradient(ellipse at 80% 25%,rgba(0,95,255,.24),transparent 58%),radial-gradient(ellipse at 12% 5%,rgba(0,205,255,.12),transparent 46%),linear-gradient(145deg,#03091e,#06143b 62%,#02091f)}
+#panel-view .store-panel-wrap{position:relative;z-index:1;width:min(100%,560px);padding:18px 16px 28px;margin:0 auto}
+#panel-view .store-panel-heading{display:flex;flex-direction:column;align-items:stretch;gap:24px;margin:0 0 26px;padding:0;border:0;background:transparent;box-shadow:none}
+#panel-view .panel-brand-row{display:flex;align-items:center;gap:12px;padding:4px 0 15px;border-bottom:1px solid rgba(0,191,255,.42);box-shadow:0 12px 22px -19px #00cfff}
+#panel-view .panel-heading-mark{width:58px;height:58px;flex:none;border:1px solid #00cfff;border-radius:15px;background:linear-gradient(145deg,#061b48,#02091f);display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 0 18px rgba(0,177,255,.45);transform:none}
+#panel-view .panel-heading-mark i{display:block;width:5px;height:19px;border-radius:4px;background:#dff8ff;box-shadow:0 0 8px #00cfff}
+#panel-view .panel-heading-mark i:nth-child(2){height:28px;background:#00d9ff}
+#panel-view .panel-heading-mark i:nth-child(3){height:14px}
+#panel-view .panel-brand-name{font:800 30px/1 "Manrope","DM Sans",sans-serif;letter-spacing:-1.5px;color:#fff}
+#panel-view .panel-brand-name span{color:#00d7ff}
+#panel-view .panel-heading-copy h1{margin:0;color:#f7f9ff;font:800 clamp(24px,6.4vw,31px)/1.16 "Manrope","DM Sans",sans-serif;letter-spacing:-.8px;max-width:none}
+#panel-view .store-panel-quicknav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 17px}
+#panel-view .store-panel-quicknav a{min-height:108px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 5px;border:1px solid #087eff;border-radius:20px;background:linear-gradient(150deg,rgba(0,63,160,.48),rgba(2,12,43,.95));color:#f4f7ff;text-align:center;box-shadow:inset 0 0 16px rgba(0,140,255,.12),0 0 13px rgba(0,119,255,.26);font-size:14px;font-weight:800;line-height:1.18}
+#panel-view .store-panel-quicknav a svg{width:34px;height:34px;fill:none;stroke:#00d9ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(0,217,255,.65))}
+#panel-view .store-panel-quicknav a:active{transform:scale(.98)}
+#panel-view .store-overview-card{position:relative;display:flex;align-items:center;min-height:178px;overflow:hidden;margin:0 0 16px;padding:68px 16px 16px 17px;border:2px solid #00cfff;border-radius:23px;background:#03143c;box-shadow:0 0 18px rgba(0,177,255,.42),inset 0 0 24px rgba(0,103,255,.2)}
+#panel-view .store-overview-card:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,7,29,.94),rgba(0,14,49,.77) 54%,rgba(0,10,32,.25));pointer-events:none}
+#panel-view .store-overview-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:0;opacity:.95}
+#panel-view .store-overview-copy{position:relative;z-index:1;min-width:0;padding:0 0 0 0}
+#panel-view .store-overview-copy:before{content:"CR";position:absolute;left:0;top:2px;width:54px;height:54px;border:2px solid #00d9ff;border-radius:50%;display:grid;place-items:center;background:rgba(1,11,39,.92);color:#fff;font:800 22px "Manrope",sans-serif;box-shadow:0 0 12px #00aaff}
+#panel-view .store-overview-copy h2{margin:0 0 4px 68px;color:#fff;font:800 23px/1.2 "Manrope","DM Sans",sans-serif;letter-spacing:-.5px}
+#panel-view .store-overview-copy p{margin:0 0 7px 68px;color:#e1eaff;font-size:13px;line-height:1.4}
+#panel-view .store-overview-location{display:block;margin-left:68px;color:#d8e7ff;font-size:12px}
+#panel-view .store-plan-pill{position:absolute;z-index:2;top:12px;right:12px;padding:7px 12px;border:1px solid rgba(255,215,0,.4);border-radius:30px;background:#18233a;color:#ffd600;font-size:12px;font-weight:800;box-shadow:0 0 12px rgba(255,214,0,.15)}
+#panel-view .panel-customize-link{display:flex;align-items:center;gap:12px;min-height:92px;margin:0 0 16px;padding:15px 16px;border:1px solid #087eff;border-radius:20px;background:linear-gradient(145deg,rgba(0,48,130,.56),rgba(2,12,39,.96));color:#fff;box-shadow:0 0 14px rgba(0,119,255,.22)}
+#panel-view .panel-customize-symbol{width:42px;height:42px;flex:none;display:grid;place-items:center;color:#b9d8ff;font-size:36px;line-height:1;text-shadow:0 0 12px #258dff}
+#panel-view .panel-customize-copy{display:grid;gap:2px;min-width:0}
+#panel-view .panel-customize-copy strong{font:800 18px/1.2 "Manrope","DM Sans",sans-serif}
+#panel-view .panel-customize-copy small{color:#c6d8f4;font-size:12px}
+#panel-view .panel-customize-arrow{width:25px;height:25px;margin-left:auto;fill:none;stroke:#e9f4ff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+#panel-view .store-card{border:1px solid #087eff!important;border-radius:20px!important;background:linear-gradient(150deg,rgba(0,35,103,.75),rgba(2,10,34,.98))!important;color:#f5f8ff!important;box-shadow:0 0 15px rgba(0,119,255,.2),inset 0 0 18px rgba(0,100,255,.08)!important}
+#panel-view .store-edit-card,#panel-view .review-style-settings{padding:19px 15px;margin:0 0 16px}
+#panel-view .store-card-heading{border:0!important;padding:0!important;margin:0 0 16px!important}
+#panel-view .store-card-heading h2{color:#fff!important;font:800 20px/1.2 "Manrope","DM Sans",sans-serif!important}
+#panel-view .store-card-heading p{color:#bfd0ed!important;font-size:12px!important}
+#panel-view .store-step{color:#55cfff!important}
+#panel-view .store-card .account-primary,#panel-view .store-submit{background:linear-gradient(110deg,#087dff,#0055e8)!important;border:1px solid #00cfff!important;color:white!important;box-shadow:0 0 12px rgba(0,153,255,.4)!important}
+#panel-view .review-style-option{background:rgba(0,18,57,.82)!important;border-color:#126bce!important;color:#fff!important}
+#panel-view .review-style-option strong{color:#fff!important}
+#panel-view .review-style-option small{color:#b9cbea!important}
+#panel-view .store-management-grid{display:flex;flex-direction:column;gap:0}
+#panel-view .managed-products-card{order:1;width:100%;padding:18px 13px;margin:0 0 16px}
+#panel-view .product-create-card{order:2;width:100%;padding:18px 13px;margin:0 0 16px}
+#panel-view .catalog-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 15px!important}
+#panel-view .catalog-heading-main{display:flex;align-items:center;gap:12px;min-width:0}
+#panel-view .catalog-cube{color:#00d9ff;font-size:35px;line-height:1;text-shadow:0 0 12px #008cff}
+#panel-view .catalog-heading-main h2{margin:0!important;font-size:20px!important}
+#panel-view .catalog-heading-main p{margin:3px 0 0!important;font-size:12px!important}
+#panel-view .catalog-add-button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:45px;padding:0 14px;border:1px solid #00d9ff;border-radius:14px;background:linear-gradient(110deg,#087dff,#0055e8);color:#fff;font-size:14px;font-weight:800;box-shadow:0 0 13px rgba(0,153,255,.38);white-space:nowrap}
+#panel-view .catalog-add-button span{font-size:24px;line-height:1}
+#panel-view .managed-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#panel-view .managed-product{position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;border:1px solid #087eff!important;border-radius:17px!important;background:linear-gradient(180deg,#061c4b,#020a22)!important;color:#fff!important;box-shadow:0 0 10px rgba(0,116,255,.18)!important}
+#panel-view .managed-product>img{width:100%;height:112px;object-fit:cover;border:0;border-radius:0}
+#panel-view .managed-product-placeholder{height:112px;display:grid;place-items:center;background:#071b45;color:#00d9ff;font-size:28px;font-weight:800}
+#panel-view .managed-product-copy{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 7px 5px;text-align:center}
+#panel-view .managed-product-copy strong{color:#fff;font-size:14px;line-height:1.25}
+#panel-view .managed-product-copy>span{color:#eaf2ff;font-size:13px}
+#panel-view .managed-product-copy p{color:#b9cbea;font-size:10px}
+#panel-view .managed-product-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:6px 6px 9px}
+#panel-view .managed-product-actions button{border:1px solid #1579d9;border-radius:8px;background:#09275c;color:#fff;font-size:10px;padding:5px 7px}
+#panel-view .product-drag-handle{display:none}
+#panel-view .store-products-empty{color:#c4d5f0}
+#panel-view .store-form .account-field label{color:#eaf2ff}
+#panel-view .store-form .account-field input,#panel-view .store-form .account-field textarea,#panel-view .store-form .account-field select{background:#061735!important;border-color:#1b5794!important;color:#fff!important}
+#panel-view .store-form .account-field small{color:#a9c3e4}
+@media(max-width:420px){#panel-view .store-panel-wrap{padding-inline:12px}#panel-view .store-panel-heading{gap:21px}#panel-view .store-panel-quicknav a{min-height:101px;font-size:13px}#panel-view .store-overview-card{min-height:165px;padding-left:13px}#panel-view .store-overview-copy h2{font-size:20px}#panel-view .managed-product>img,#panel-view .managed-product-placeholder{height:100px}#panel-view .catalog-add-button{padding-inline:10px;font-size:12px}}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=single-session-20261213-01" defer></script>
@@ -2771,8 +2840,11 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
   <section class="app-view panel-view" id="panel-view" aria-label="Panel" hidden>
     <div class="store-panel-wrap">
       <div class="store-panel-heading">
+        <div class="panel-brand-row">
+          <span class="panel-heading-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <strong class="panel-brand-name">Cuba<span>Red</span></strong>
+        </div>
         <div class="panel-heading-copy"><h1>Gestiona tu tienda fácilmente</h1></div>
-        <span class="panel-heading-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>
       <div id="store-message" class="store-message" role="status" aria-live="polite"></div>
       <div id="store-loading" class="store-card store-loading" hidden><span class="store-loader"></span><p>Cargando tu espacio…</p></div>
@@ -2809,9 +2881,9 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
           <div class="panel-summary-data"><div class="product-limit-row"><strong id="product-count">0 de 5 productos</strong><span id="current-plan-label">Plan Gratis</span></div><div class="product-progress"><span id="product-progress"></span></div></div>
         </section>
         <nav class="store-panel-quicknav" aria-label="Accesos rápidos">
-          <a href="#store-design-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5 8.5 18l10-10a2.1 2.1 0 0 0-3-3l-10 10L4 19.5Z"/><path d="m14 6 4 4M4 19.5l4.5-1.5"/></svg><span>Diseño de tienda</span></a>
-          <a href="#product-create-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/><circle cx="12" cy="12" r="9"/></svg><span>Añadir productos</span></a>
-          <a href="#product-catalog-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M8 4v16M12 9h5M12 13h5M12 17h3"/></svg><span>Organizar productos</span></a>
+          <a href="#store-design-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H18a3 3 0 0 0 3-3c0-5-4-9-9-9Z"/><circle cx="7.5" cy="10" r="1"/><circle cx="10" cy="6.8" r="1"/><circle cx="15" cy="7.5" r="1"/></svg><span>Diseño<br>de Tienda</span></a>
+          <a href="#product-create-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="M3 7v10l9 5V12M21 7v10l-9 5"/></svg><span>Añadir<br>Productos</span></a>
+          <a href="#product-catalog-panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v18M17 3v18M3 7h18M3 17h18"/><path d="m4 8 3-3 3 3M14 16l3 3 3-3"/></svg><span>Organizar<br>Productos</span></a>
         </nav>
         <section class="store-overview-card" id="store-overview-panel">
           <img id="owned-store-cover" src="" alt="">
@@ -2822,7 +2894,7 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
             <span class="store-overview-location" id="owned-store-location"></span>
           </div>
         </section>
-        <a class="panel-customize-link" href="#store-design-panel"><span>Personaliza tu Tienda</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+        <a class="panel-customize-link" href="#store-design-panel"><span class="panel-customize-symbol" aria-hidden="true">⚙</span><span class="panel-customize-copy"><strong>Personaliza tu Tienda</strong><small>Hazla única y destaca</small></span><svg class="panel-customize-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
         <section class="store-card store-edit-card" id="store-design-panel">
           <div class="store-card-heading"><div><span class="store-step">TU TIENDA</span><h2>Personaliza tu tienda</h2><p>Actualiza los datos y la apariencia de tu negocio.</p></div><button class="account-primary" type="button" id="toggle-store-edit">Editar tienda <span>→</span></button></div>
           <form id="store-edit-form" class="store-form store-full-edit-form" hidden>
@@ -2877,7 +2949,7 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
             </form>
           </section>
           <section class="store-card managed-products-card" id="product-catalog-panel">
-            <div class="store-card-heading"><div><span class="store-step">TU CATÁLOGO</span><h2>Tus productos</h2><p>Gestiona tu catálogo y organiza tus artículos.</p></div></div>
+            <div class="store-card-heading catalog-heading"><div class="catalog-heading-main"><span class="catalog-cube" aria-hidden="true">◆</span><span><h2>Tus Productos</h2><p>Gestiona tu catálogo</p></span></div><a class="catalog-add-button" href="#product-create-panel"><span aria-hidden="true">＋</span> Agregar</a></div>
             <div id="managed-products" class="managed-products"></div>
           </section>
         </div>
