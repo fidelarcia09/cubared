@@ -1975,6 +1975,86 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
  .managed-product-actions{grid-column:1/-1;justify-content:flex-start}
 }
 
+
+
+/* CubaRed Panel refresh — identidad azul y rojo, mobile first */
+#panel-view{background:var(--paper);min-height:calc(100vh - 78px);padding:34px 24px 54px}
+#panel-view .store-panel-wrap{width:min(1120px,100%);margin:0 auto}
+#panel-view .store-panel-heading{align-items:flex-start;display:block;margin:0 0 22px}
+#panel-view .store-panel-heading h1{color:var(--blue-deep);font-size:clamp(34px,4vw,46px);letter-spacing:-1.7px;margin:0 0 5px}
+#panel-view .store-panel-heading h1:after{content:"";display:block;width:44px;height:4px;background:var(--red);border-radius:5px;margin-top:12px}
+#panel-view .store-panel-heading>p{font-size:13px;color:#687789;max-width:520px}
+#panel-view .store-overview-card{position:relative;overflow:hidden;grid-template-columns:minmax(190px,280px) 1fr;gap:24px;padding:16px;margin-bottom:16px;background:linear-gradient(115deg,#0d2d55 0%,#123b70 72%,#174b82 100%);border:1px solid rgba(18,59,112,.2);border-radius:20px;box-shadow:0 14px 32px rgba(18,59,112,.16)}
+#panel-view .store-overview-card:after{content:"";position:absolute;right:-65px;top:-100px;width:250px;height:250px;border:1px solid rgba(255,255,255,.13);border-radius:50%;box-shadow:0 0 0 26px rgba(255,255,255,.025),0 0 0 54px rgba(255,255,255,.02);pointer-events:none}
+#panel-view .store-overview-card>img{height:174px;border:1px solid rgba(255,255,255,.18);border-radius:14px}
+#panel-view .store-overview-copy{position:relative;z-index:1;padding:6px 4px}
+#panel-view .store-overview-copy h2{color:#fff;font-size:26px;margin:11px 0 5px;letter-spacing:-.7px}
+#panel-view .store-overview-copy p{color:#dce8f5;font-size:12px;margin-bottom:8px}
+#panel-view .store-overview-location{color:#c7d7e8}
+#panel-view .store-overview-copy .store-plan-pill{background:#fff;color:var(--blue);border:0}
+#panel-view .store-panel-quicknav{position:static;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 18px;padding:0;border:0;background:transparent}
+#panel-view .store-panel-quicknav a{min-height:82px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:14px 16px;background:#fff;border:1px solid #e1e8f0;border-radius:15px;color:var(--blue-deep);box-shadow:0 5px 16px rgba(18,59,112,.045);transition:border-color .18s,transform .18s,box-shadow .18s}
+#panel-view .store-panel-quicknav a:before{font-size:19px;line-height:1;color:var(--red);font-weight:800}
+#panel-view .store-panel-quicknav a:nth-child(1):before{content:"◈"}
+#panel-view .store-panel-quicknav a:nth-child(2):before{content:"＋"}
+#panel-view .store-panel-quicknav a:nth-child(3):before{content:"↕"}
+#panel-view .store-panel-quicknav a:hover{background:#fff;border-color:rgba(214,40,57,.35);transform:translateY(-2px);box-shadow:0 9px 22px rgba(18,59,112,.09)}
+#panel-view .store-card{border:1px solid #e2e9f1;border-radius:18px;background:#fff;box-shadow:0 8px 26px rgba(18,59,112,.055)}
+#panel-view .store-edit-card,#panel-view .product-create-card,#panel-view .managed-products-card{padding:24px;margin-bottom:18px}
+#panel-view .store-card-heading h2{color:var(--blue-deep);font-size:22px}
+#panel-view .store-step{color:var(--red)}
+#panel-view .store-management-grid{gap:18px}
+#panel-view .managed-product{border-radius:14px;background:#fbfcfe;border-color:#e5ebf2}
+#panel-view .managed-product-frame-strong{border-color:var(--blue)}
+#panel-view .product-order-controls button{color:var(--blue);border-color:#d9e3ef;background:#fff}
+#panel-view .product-edit{border-color:#d8e3ef;color:var(--blue);background:#f3f7fb;border-radius:8px;padding:7px 10px;font-size:11px;font-weight:700}
+#panel-view .product-delete{border-radius:8px}
+#panel-view .account-primary{background:var(--blue);border-color:var(--blue);box-shadow:0 7px 16px rgba(18,59,112,.15)}
+#panel-view .account-primary:hover{background:#0d2d55}
+#panel-view .store-message{max-width:100%}
+@media(max-width:760px){
+ #panel-view{padding:23px 14px 34px;min-height:calc(100vh - 66px)}
+ #panel-view .store-panel-wrap{width:100%}
+ #panel-view .store-panel-heading{margin:0 3px 17px}
+ #panel-view .store-panel-heading h1{font-size:34px;margin-bottom:5px}
+ #panel-view .store-panel-heading h1:after{margin-top:9px;width:36px;height:3px}
+ #panel-view .store-panel-heading>p{font-size:12px;line-height:1.5}
+ #panel-view .store-overview-card{grid-template-columns:1fr;gap:12px;padding:12px;border-radius:17px}
+ #panel-view .store-overview-card>img{height:148px;border-radius:12px}
+ #panel-view .store-overview-copy{padding:2px 5px 5px}
+ #panel-view .store-overview-copy h2{font-size:22px;margin:8px 0 4px}
+ #panel-view .store-overview-copy p{font-size:12px}
+ #panel-view .store-panel-quicknav{gap:8px;margin-bottom:14px}
+ #panel-view .store-panel-quicknav a{min-height:78px;padding:11px 10px;border-radius:13px;font-size:11px;line-height:1.25}
+ #panel-view .store-panel-quicknav a:before{font-size:18px}
+ #panel-view .store-card{border-radius:16px}
+ #panel-view .store-edit-card,#panel-view .product-create-card,#panel-view .managed-products-card{padding:17px;margin-bottom:14px}
+ #panel-view .store-card-heading{gap:10px;margin-bottom:18px;align-items:center}
+ #panel-view .store-card-heading h2{font-size:19px}
+ #panel-view .store-card-heading p{font-size:11px;line-height:1.5}
+ #panel-view .store-card-heading .account-primary{min-height:39px;padding:0 11px;font-size:11px;white-space:nowrap}
+ #panel-view .store-management-grid{grid-template-columns:1fr;gap:14px}
+ #panel-view .store-form-grid{grid-template-columns:1fr;gap:15px}
+ #panel-view .store-field-wide{grid-column:auto}
+ #panel-view .managed-products{gap:9px}
+ #panel-view .managed-product{grid-template-columns:70px minmax(0,1fr);gap:10px;padding:9px}
+ #panel-view .managed-product>img,#panel-view .managed-product-placeholder{width:70px;height:70px}
+ #panel-view .managed-product-copy strong{font-size:12px}
+ #panel-view .managed-product-copy>span{font-size:11px}
+ #panel-view .managed-product-copy p{font-size:10px}
+ #panel-view .managed-product-actions{grid-column:1/-1;justify-content:flex-start;padding-top:7px;border-top:1px solid #edf1f5}
+ #panel-view .managed-product-actions button{min-height:32px}
+ #panel-view .product-drag-handle{font-size:10px}
+ #panel-view .store-form-footer{gap:12px;align-items:stretch;flex-direction:column}
+ #panel-view .store-form-footer .account-primary{width:100%}
+}
+@media(max-width:380px){
+ #panel-view{padding-inline:11px}
+ #panel-view .store-panel-quicknav{gap:6px}
+ #panel-view .store-panel-quicknav a{padding:10px 8px;font-size:10px}
+ #panel-view .store-card-heading .account-primary{padding-inline:8px;font-size:10px}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=single-session-20261213-01" defer></script>
