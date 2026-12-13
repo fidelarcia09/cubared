@@ -225,6 +225,8 @@
     preview.dataset.buttonStyle=buttonStyle;
     preview.dataset.frameStyle=frameStyle;
     preview.dataset.reviewStyle=reviewStyle;
+    const previewName=$("store-design-preview-name");
+    if(previewName)previewName.textContent=currentStore.name||"Mi tienda";
     const label=$("store-design-preview-summary");
     if(label)label.textContent="Fondo "+bg.toUpperCase()+" · Botones "+({solid:"rellenos",outline:"contorno",pill:"redondeados"}[buttonStyle]||"rellenos");
     const swatches=$("store-design-preview-swatches");
@@ -911,6 +913,15 @@
 
   const editStoreButton=$("toggle-store-edit");
   const storeEditForm=$("store-edit-form");
+  document.querySelectorAll("[data-open-store-design]").forEach(action=>{
+    action.addEventListener("click",()=>{
+      const target=action.dataset.openStoreDesign;
+      document.querySelector('[data-panel-nav="store"]')?.click();
+      if(storeEditForm?.hidden)editStoreButton?.click();
+      const field=target==="theme"?"edit-store-theme-options":target==="background"?"edit-store-background-color":"edit-store-button-style";
+      window.setTimeout(()=>$(field)?.scrollIntoView({behavior:"smooth",block:"center"}),180);
+    });
+  });
   const storeEditFile=$("edit-store-cover");
   const storeEditBackgroundFile=$("edit-store-background-image");
   const storeEditStatus=$("store-edit-status");
