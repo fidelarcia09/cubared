@@ -2719,7 +2719,8 @@ body[data-theme="dark"] .panel-view .store-form-section-label small{color:#aab9c
         <section class="panel-dashboard-summary" aria-label="Resumen de tu tienda">
           <div class="panel-summary-title"><span>RESUMEN</span><strong>Tu negocio, de un vistazo</strong></div>
           <div class="panel-summary-data">
-          </div>
+          <div class="product-limit-row"><strong id="product-count">0 de 5 productos</strong><span id="current-plan-label">Plan Gratis</span></div>
+            <div class="product-progress"><span id="product-progress"></span></div></div>
         </section>
         <section class="store-overview-card" id="store-overview-panel">
           <img id="owned-store-cover" src="" alt="">
@@ -2769,8 +2770,7 @@ body[data-theme="dark"] .panel-view .store-form-section-label small{color:#aab9c
         <div class="store-management-grid">
           <section class="store-card product-create-card" id="product-create-panel">
             <div class="store-card-heading"><div><span class="store-step">CATÁLOGO</span><h2>Nuevo producto</h2><p>Añade un artículo a tu tienda.</p></div></div>
-            <div class="product-limit-row"><strong id="product-count">0 de 5 productos</strong><span id="current-plan-label">Plan Gratis</span></div>
-            <div class="product-progress"><span id="product-progress"></span></div>
+            
             <form id="product-create-form" class="store-form" novalidate>
               <div class="account-field"><label for="product-name">Nombre del producto</label><input id="product-name" type="text" maxlength="120" placeholder="Ej. Camisa de lino" required></div>
               <div class="account-field"><label for="product-description">Descripción</label><textarea id="product-description" maxlength="1200" rows="3" placeholder="Detalles del producto…"></textarea></div>
