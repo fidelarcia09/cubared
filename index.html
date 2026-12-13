@@ -2641,12 +2641,101 @@ body[data-theme="dark"] #panel-view .panel-menu button[aria-current="page"]{back
 body[data-theme="dark"] #panel-view .panel-sidebar-foot{border-color:#293b52;color:#9aaabd}
 body[data-theme="dark"] #panel-view .panel-mobile-toolbar button{background:#1b304a;border-color:#34516f;color:#eaf2fb}
 
+
+/* Herramientas visuales del panel de tienda */
+#panel-view .product-create-heading{align-items:center}
+#panel-view .product-create-icon{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:14px;background:#eaf1f9;color:#123b70;font-size:27px;font-weight:500}
+#panel-view .product-create-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 18px}
+#panel-view .product-form-section-title{grid-column:1/-1;display:flex;align-items:center;gap:11px;padding:2px 0 4px;border-bottom:1px solid #edf1f5}
+#panel-view .product-form-section-title>span{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:#eaf1f9;color:#123b70;font-size:10px;font-weight:850}
+#panel-view .product-form-section-title>div{display:grid;gap:2px}
+#panel-view .product-form-section-title strong{font-size:12px;color:#173d68}
+#panel-view .product-form-section-title small{font-size:10px;color:#8290a0}
+#panel-view .product-field-name,#panel-view .product-field-description,#panel-view .product-field-photo{grid-column:1/-1}
+#panel-view .product-create-form .account-field{min-width:0}
+#panel-view .product-create-form .account-field input,#panel-view .product-create-form .account-field textarea,#panel-view .product-create-form .account-field select{min-height:46px}
+#panel-view .product-create-form .account-field textarea{min-height:94px}
+#panel-view .product-upload-zone{min-height:86px;border-style:dashed;background:#f7faff}
+#panel-view .product-upload-zone .store-upload-icon{width:43px;height:43px}
+#panel-view .product-image-preview{display:block;width:100%;max-height:230px;object-fit:contain;margin-top:12px;padding:8px;border:1px solid #e1e8f0;border-radius:13px;background:#f7f9fc}
+#panel-view .product-image-preview[hidden]{display:none!important}
+#panel-view .product-submit-row{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:15px;margin-top:4px;padding-top:16px;border-top:1px solid #edf1f5}
+#panel-view .product-submit-row p{margin:0;color:#8491a1;font-size:10px;line-height:1.5}
+#panel-view #product-submit{width:auto;min-width:190px;min-height:47px}
+#panel-view .managed-product{grid-template-columns:76px minmax(0,1fr);gap:12px}
+#panel-view .managed-product>img,#panel-view .managed-product-placeholder{width:76px;height:76px}
+#panel-view .managed-product-actions{grid-column:1/-1;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:7px;padding-top:9px;border-top:1px solid #edf1f5}
+#panel-view .managed-product-actions button{min-height:34px;padding:0 11px;border-radius:9px;font-size:10px;font-weight:750}
+#panel-view .managed-product-actions .product-order-controls{display:flex;gap:5px;margin-right:auto}
+#panel-view .managed-product-actions .product-order-controls button{width:34px;padding:0;border:1px solid #dce5ef;background:#f6f9fc;color:#123b70}
+#panel-view .managed-product-actions .product-drag-handle{font-size:10px;color:#8190a0}
+#panel-view .managed-product-actions .product-edit{border:1px solid #d9e5f2;background:#edf4fb;color:#123b70}
+#panel-view .managed-product-actions .product-delete{border:1px solid #f0d5d8;background:#fff7f7;color:#b72c39}
+#panel-view .store-design-preview{--preview-primary:#123b70;--preview-accent:#d62839;--preview-bg:#f5f7fa;padding:14px;border:1px solid #e0e8f1;border-radius:16px;background:#fff}
+#panel-view .store-design-preview-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;color:#8090a1;font-size:9px;font-weight:850;letter-spacing:.1em}
+#panel-view .store-design-live-dot{display:flex;align-items:center;gap:6px;color:#278653;font-size:8px;letter-spacing:.06em}
+#panel-view .store-design-live-dot:before{content:"";width:6px;height:6px;border-radius:50%;background:#35a56c}
+#panel-view .store-design-preview-page{padding:13px;border-radius:12px;background:var(--preview-bg);border:1px solid #e5eaf0}
+#panel-view .store-design-preview-brand{display:flex;align-items:center;gap:8px;padding-bottom:11px;border-bottom:1px solid rgba(100,120,145,.16)}
+#panel-view .store-design-preview-brand i{width:24px;height:24px;border-radius:7px;background:var(--preview-primary);box-shadow:inset 0 -3px 0 var(--preview-accent)}
+#panel-view .store-design-preview-brand strong{color:var(--preview-primary);font-size:11px}
+#panel-view .store-design-preview-brand>span{margin-left:auto;color:#8794a4;font-size:8px;font-weight:800;letter-spacing:.1em}
+#panel-view .store-design-preview-product{display:flex;align-items:center;gap:11px;margin:12px 0;padding:9px;border:1px solid rgba(100,120,145,.18);border-radius:10px;background:rgba(255,255,255,.82)}
+#panel-view .store-design-preview-product-image{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:8px;background:#eaf1f9;color:#123b70;font-size:13px;font-weight:850}
+#panel-view .store-design-preview-product>div:last-child{display:grid;gap:4px}
+#panel-view .store-design-preview-product strong{font-size:10px;color:var(--preview-primary)}
+#panel-view .store-design-preview-product small{font-size:9px;color:#8290a0}
+#panel-view .store-design-preview-product b{font-size:9px;color:var(--preview-accent)}
+#panel-view .store-design-preview-button{min-height:31px;padding:0 13px;border:1px solid var(--preview-primary);border-radius:8px;background:var(--preview-primary);color:#fff;font-size:9px;font-weight:800}
+#panel-view .store-design-preview[data-button-style="outline"] .store-design-preview-button{background:transparent;color:var(--preview-primary)}
+#panel-view .store-design-preview[data-button-style="pill"] .store-design-preview-button{border-radius:30px}
+#panel-view .store-design-preview[data-frame-style="none"] .store-design-preview-product{border-color:transparent}
+#panel-view .store-design-preview[data-frame-style="strong"] .store-design-preview-product{border:2px solid var(--preview-primary)}
+#panel-view .store-design-preview-footer{display:flex;align-items:center;gap:10px;margin-top:11px}
+#panel-view .store-design-preview-footer>span{display:flex;gap:4px}
+#panel-view .store-design-preview-footer i{display:block;width:17px;height:17px;border-radius:5px}
+#panel-view .store-design-preview-footer small{color:#8491a1;font-size:9px;line-height:1.4}
+#panel-view .store-design-tools{display:grid;gap:9px;margin:14px 0 22px}
+#panel-view .store-design-tool{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid #e5ebf2;border-radius:12px;background:#fff}
+#panel-view .store-design-tool-icon{width:36px;height:36px;display:grid;place-items:center;border-radius:10px;background:#edf3fa;color:#123b70;font-size:19px}
+#panel-view .store-design-tool>div{display:grid;gap:3px;min-width:0}
+#panel-view .store-design-tool strong{font-size:11px;color:#173d68}
+#panel-view .store-design-tool small{font-size:9px;color:#8290a0;line-height:1.4}
+#panel-view .store-design-tool button{min-height:33px;padding:0 11px;border:1px solid #d9e5f2;border-radius:9px;background:#f4f8fc;color:#123b70;font-size:9px;font-weight:800}
+#panel-view .store-design-reviews-heading{padding-top:15px;border-top:1px solid #edf1f5}
+#panel-view .store-design-reviews-heading h3{margin:5px 0;color:#173d68;font-size:17px}
+#panel-view .store-design-reviews-heading p{margin:0;color:#8491a1;font-size:10px}
+#panel-view .store-design-save-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#panel-view .store-design-plan-note{margin:12px 0 0;color:#8491a1;font-size:10px;line-height:1.55}
+#panel-view .review-style-options{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){
+ #panel-view .product-create-form{grid-template-columns:minmax(0,1fr);gap:14px}
+ #panel-view .product-field-name,#panel-view .product-field-description,#panel-view .product-field-photo{grid-column:1}
+ #panel-view .product-submit-row{align-items:stretch;flex-direction:column}
+ #panel-view #product-submit{width:100%}
+ #panel-view .managed-product{grid-template-columns:64px minmax(0,1fr)}
+ #panel-view .managed-product>img,#panel-view .managed-product-placeholder{width:64px;height:64px}
+ #panel-view .managed-product-actions{gap:6px}
+ #panel-view .store-design-tool{grid-template-columns:34px minmax(0,1fr) auto;padding:10px}
+ #panel-view .store-design-tool-icon{width:32px;height:32px}
+ #panel-view .review-style-options{grid-template-columns:1fr}
+ #panel-view .review-style-option{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;column-gap:10px}
+ #panel-view .review-style-preview{grid-row:span 2;height:54px}
+ #panel-view .review-style-preview i{height:34px}
+}
+body[data-theme="dark"] #panel-view .product-form-section-title{border-color:#293b52}
+body[data-theme="dark"] #panel-view .product-form-section-title strong,body[data-theme="dark"] #panel-view .store-design-tool strong,body[data-theme="dark"] #panel-view .store-design-reviews-heading h3{color:#eaf2fb}
+body[data-theme="dark"] #panel-view .store-design-preview,body[data-theme="dark"] #panel-view .store-design-tool{background:#142338;border-color:#2a3b52}
+body[data-theme="dark"] #panel-view .store-design-tool button{background:#1b304a;border-color:#34516f;color:#eaf2fb}
+body[data-theme="dark"] #panel-view .store-design-preview-top,body[data-theme="dark"] #panel-view .store-design-preview-footer small,body[data-theme="dark"] #panel-view .store-design-tool small{color:#9aabc0}
+body[data-theme="dark"] #panel-view .store-design-reviews-heading{border-color:#293b52}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=single-session-20261213-01" defer></script>
   <script src="auth.js?v=single-session-20261213-01" defer></script>
 <script src="assistant.js?v=single-session-20261213-01" defer></script>
-  <script src="store.js?v=single-session-20261213-01" defer></script>
+  <script src="store.js?v=panel-design-20261213-02" defer></script>
   <script src="plans.js?v=auth-callback-safe-20261212-02" defer></script>
 </head>
 <body>
@@ -3115,26 +3204,45 @@ body[data-theme="dark"] #panel-view .panel-mobile-toolbar button{background:#1b3
           </form>
         </section>
         <section class="store-card review-style-settings" data-panel-section="design">
-          <div class="store-card-heading"><div><span class="store-step">APARIENCIA</span><h2>Diseño avanzado</h2><p>Configura cómo se presentan las opiniones de tus clientes.</p></div></div>
+          <div class="store-card-heading"><div><span class="store-step">IDENTIDAD VISUAL</span><h2>Diseño avanzado</h2><p>Personaliza la apariencia de tu tienda y comprueba cómo se verá antes de guardar.</p></div></div>
+          <div class="store-design-preview" id="store-design-preview" data-button-style="solid" data-frame-style="soft" data-review-style="cards">
+            <div class="store-design-preview-top"><span>VISTA PREVIA DE TU TIENDA</span><span class="store-design-live-dot">EN VIVO</span></div>
+            <div class="store-design-preview-page">
+              <div class="store-design-preview-brand"><i></i><strong id="store-design-preview-name">Mi tienda</strong><span>TIENDA</span></div>
+              <div class="store-design-preview-product"><div class="store-design-preview-product-image">CR</div><div><strong>Producto destacado</strong><small>Así se verá tu catálogo</small><b>Precio del producto</b></div></div>
+              <button type="button" tabindex="-1" class="store-design-preview-button">Contactar tienda</button>
+            </div>
+            <div class="store-design-preview-footer"><span id="store-design-preview-swatches"><i></i><i></i><i></i></span><small id="store-design-preview-summary">Colores y acabados de tu tienda</small></div>
+          </div>
+          <div class="store-design-tools">
+            <article class="store-design-tool"><span class="store-design-tool-icon">◈</span><div><strong>Colores de marca</strong><small>Paletas disponibles según tu plan.</small></div><button type="button" data-open-store-design="theme">Configurar</button></article>
+            <article class="store-design-tool"><span class="store-design-tool-icon">▧</span><div><strong>Fondos y portada</strong><small>Color de página e imágenes de fondo.</small></div><button type="button" data-open-store-design="background">Configurar</button></article>
+            <article class="store-design-tool"><span class="store-design-tool-icon">▱</span><div><strong>Botones y marcos</strong><small>Elige el acabado de los elementos.</small></div><button type="button" data-open-store-design="finish">Configurar</button></article>
+          </div>
+          <div class="store-design-reviews-heading"><div><span class="store-step">EXPERIENCIA DEL CLIENTE</span><h3>Estilo de las reseñas</h3><p>Elige cómo se mostrarán las opiniones en tu tienda pública.</p></div></div>
           <div class="review-style-options" role="radiogroup" aria-label="Diseño de reseñas">
             <label class="review-style-option"><input type="radio" name="store-review-style" value="cards"><span class="review-style-preview preview-cards"><i></i><i></i><i></i></span><strong>Tarjetas</strong><small>Opiniones en bloques</small></label>
             <label class="review-style-option"><input type="radio" name="store-review-style" value="minimal"><span class="review-style-preview preview-minimal"><i></i><i></i><i></i></span><strong>Minimalista</strong><small>Lista sencilla y limpia</small></label>
             <label class="review-style-option"><input type="radio" name="store-review-style" value="featured"><span class="review-style-preview preview-featured"><i></i><i></i></span><strong>Destacadas</strong><small>Una opinión protagonista</small></label>
           </div>
-          <button class="account-primary review-style-save" id="save-review-style" type="button">Guardar diseño</button>
-          <span class="review-style-status" id="review-style-status" role="status" aria-live="polite"></span>
+          <div class="store-design-save-row"><button class="account-primary review-style-save" id="save-review-style" type="button">Guardar estilo de reseñas</button><span class="review-style-status" id="review-style-status" role="status" aria-live="polite"></span></div>
+          <p class="store-design-plan-note">Los colores personalizados y algunas paletas dependen del plan de tu tienda. El fondo, la portada y los acabados disponibles se configuran desde el editor.</p>
         </section>
         <div class="store-management-grid">
           <section class="store-card product-create-card" id="product-create-panel" data-panel-section="add">
-            <div class="store-card-heading"><div><span class="store-step">CATÁLOGO</span><h2>Añadir producto</h2><p>Incorpora un nuevo artículo a tu tienda.</p></div></div>
-            
-            <form id="product-create-form" class="store-form" novalidate>
-              <div class="account-field"><label for="product-name">Nombre del producto</label><input id="product-name" type="text" maxlength="120" placeholder="Ej. Camisa de lino" required></div>
-              <div class="account-field"><label for="product-description">Descripción</label><textarea id="product-description" maxlength="1200" rows="3" placeholder="Detalles del producto…"></textarea></div>
-              <div class="account-field"><label for="product-price">Precio</label><input id="product-price" type="text" maxlength="60" placeholder="Ej. 500 CUP o 5 USD"><small>Puedes escribir el precio y la moneda como los anuncias.</small></div>
-              <div class="account-field"><label for="product-frame-style">Marco del producto</label><select id="product-frame-style"><option value="soft">Marco suave</option><option value="strong">Marco destacado</option><option value="none">Sin marco</option></select></div>
-              <div class="account-field"><label for="product-image-file">Foto del producto</label><label class="store-upload store-upload-compact" for="product-image-file"><span class="store-upload-icon">↑</span><span><strong>Seleccionar foto</strong><small id="product-image-filename">Foto opcional</small></span><span class="store-upload-limit">Máx. 5 MB</span></label><input class="store-file-input" id="product-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></div>
-              <button class="account-primary store-submit" id="product-submit" type="submit">Añadir producto</button>
+            <div class="store-card-heading product-create-heading">
+              <div><span class="store-step">CATÁLOGO DE TU NEGOCIO</span><h2>Publicar un producto</h2><p>Completa lo esencial y prepara una ficha clara para tus clientes.</p></div>
+              <span class="product-create-icon" aria-hidden="true">＋</span>
+            </div>
+            <form id="product-create-form" class="store-form product-create-form" novalidate>
+              <div class="product-form-section-title"><span>01</span><div><strong>Información del producto</strong><small>Nombre, descripción y precio.</small></div></div>
+              <div class="account-field product-field-name"><label for="product-name">¿Qué producto vas a publicar?</label><input id="product-name" type="text" maxlength="120" placeholder="Ej. Camisa de lino" required></div>
+              <div class="account-field product-field-description"><label for="product-description">Descripción para tus clientes</label><textarea id="product-description" maxlength="1200" rows="3" placeholder="Material, características, tallas, detalles importantes…"></textarea></div>
+              <div class="account-field"><label for="product-price">Precio y moneda</label><input id="product-price" type="text" maxlength="60" placeholder="Ej. 500 CUP o 5 USD"><small>Escríbelo como quieres que aparezca en tu tienda.</small></div>
+              <div class="account-field"><label for="product-frame-style">Presentación de la tarjeta</label><select id="product-frame-style"><option value="soft">Borde suave</option><option value="strong">Borde destacado</option><option value="none">Sin borde</option></select></div>
+              <div class="product-form-section-title product-form-photo-title"><span>02</span><div><strong>Fotografía del producto</strong><small>Una buena imagen ayuda a mostrarlo mejor.</small></div></div>
+              <div class="account-field product-field-photo"><label for="product-image-file">Imagen principal</label><label class="store-upload product-upload-zone" for="product-image-file"><span class="store-upload-icon">↑</span><span><strong>Elegir fotografía</strong><small id="product-image-filename">JPG, PNG, WEBP o AVIF · Máx. 5 MB</small></span><span class="store-upload-limit">Seleccionar</span></label><input class="store-file-input" id="product-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"><img id="product-image-preview" class="product-image-preview" alt="Vista previa de la fotografía del producto" hidden></div>
+              <div class="product-submit-row"><p>Podrás editar la ficha y su fotografía después de publicarla.</p><button class="account-primary store-submit" id="product-submit" type="submit"><span>＋</span> Publicar producto</button></div>
             </form>
           </section>
           <section class="store-card managed-products-card" id="product-catalog-panel" data-panel-section="products">
