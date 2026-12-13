@@ -2593,6 +2593,54 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
   }
 }
 
+
+/* Panel administrativo interno: menú contextual solo dentro de la vista Panel. */
+#panel-view .panel-shell{display:grid;grid-template-columns:238px minmax(0,1fr);gap:22px;align-items:start;width:100%}
+#panel-view .panel-sidebar{position:sticky;top:22px;min-width:0;padding:17px 13px 13px;background:#fff;border:1px solid #e1e8f0;border-radius:18px;box-shadow:0 8px 24px rgba(18,59,112,.055)}
+#panel-view .panel-sidebar-brand{display:flex;align-items:center;gap:11px;padding:5px 7px 18px;border-bottom:1px solid #edf1f5}
+#panel-view .panel-sidebar-mark{width:39px;height:39px;flex:0 0 39px;display:grid;place-items:center;border-radius:12px;background:#123b70;color:#fff;font-size:12px;font-weight:850;letter-spacing:-.6px;box-shadow:inset 0 -3px 0 #d62839}
+#panel-view .panel-sidebar-brand>span:last-child{display:grid;gap:2px;min-width:0}
+#panel-view .panel-sidebar-brand strong{font-size:13px;color:#123b70}
+#panel-view .panel-sidebar-brand small{font-size:10px;color:#8290a1}
+#panel-view .panel-menu-label{padding:19px 9px 8px;color:#9aa5b2;font-size:9px;font-weight:850;letter-spacing:.13em}
+#panel-view .panel-menu{display:grid;gap:5px}
+#panel-view .panel-menu button{width:100%;min-height:44px;display:flex;align-items:center;gap:11px;padding:0 11px;border:1px solid transparent;border-radius:10px;background:transparent;color:#596a7e;text-align:left;font-size:12px;font-weight:700;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+#panel-view .panel-menu button svg{width:18px;height:18px;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#panel-view .panel-menu button:hover{background:#f5f8fc;color:#123b70}
+#panel-view .panel-menu button[aria-current="page"]{background:#eaf1f9;border-color:#dce7f3;color:#123b70}
+#panel-view .panel-menu button[aria-current="page"] svg{color:#d62839}
+#panel-view .panel-sidebar-foot{display:flex;align-items:center;gap:8px;margin:20px 5px 2px;padding:13px 5px 2px;border-top:1px solid #edf1f5;color:#8996a5;font-size:9px;font-weight:650}
+#panel-view .panel-sidebar-foot-dot{width:7px;height:7px;border-radius:50%;background:#3a9b69;box-shadow:0 0 0 3px #eaf6ef}
+#panel-view .panel-main{min-width:0}
+#panel-view .panel-content{min-width:0;display:grid;gap:17px}
+#panel-view .panel-content>[data-panel-section]{margin:0;min-width:0}
+#panel-view .panel-content>.store-management-grid{margin:0;min-width:0}
+#panel-view .store-management-grid.panel-grid-single{grid-template-columns:minmax(0,1fr)}
+#panel-view .panel-mobile-toolbar{display:none}
+#panel-view .panel-menu-backdrop{display:none}
+@media(max-width:900px){#panel-view .panel-shell{grid-template-columns:210px minmax(0,1fr);gap:15px}}
+@media(max-width:760px){
+  #panel-view .panel-shell{display:block}
+  #panel-view .panel-sidebar{position:fixed;z-index:2147482001;top:12px;bottom:12px;left:12px;width:min(292px,calc(100vw - 48px));overflow-y:auto;padding:17px 13px 14px;border-radius:19px;box-shadow:0 20px 60px rgba(7,25,48,.24);transform:translateX(calc(-100% - 24px));transition:transform .22s ease}
+  #panel-view .panel-shell.is-menu-open .panel-sidebar{transform:translateX(0)}
+  #panel-view .panel-menu-backdrop{position:fixed;z-index:2147482000;inset:0;display:block;width:100%;height:100%;border:0;background:rgba(8,24,43,.42);backdrop-filter:blur(2px)}
+  #panel-view .panel-menu-backdrop[hidden]{display:none}
+  #panel-view .panel-mobile-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:13px 14px;border:1px solid #e1e8f0;border-radius:14px;background:#fff;box-shadow:0 5px 16px rgba(18,59,112,.045)}
+  #panel-view .panel-mobile-toolbar>div{display:grid;gap:2px;min-width:0}
+  #panel-view .panel-mobile-toolbar>div>span{font-size:8px;font-weight:850;letter-spacing:.12em;color:#d62839}
+  #panel-view .panel-mobile-toolbar strong{font-size:15px;color:#123b70}
+  #panel-view .panel-mobile-toolbar button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:39px;padding:0 12px;border:1px solid #dce5ef;border-radius:10px;background:#f7f9fc;color:#123b70;font-size:11px;font-weight:800}
+  #panel-view .panel-mobile-toolbar button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+  #panel-view .panel-content{gap:13px}
+}
+@media(prefers-reduced-motion:reduce){#panel-view .panel-sidebar{transition:none}}
+body[data-theme="dark"] #panel-view .panel-sidebar,body[data-theme="dark"] #panel-view .panel-mobile-toolbar{background:#142338;border-color:#2a3b52}
+body[data-theme="dark"] #panel-view .panel-sidebar-brand strong,body[data-theme="dark"] #panel-view .panel-mobile-toolbar strong{color:#eaf2fb}
+body[data-theme="dark"] #panel-view .panel-sidebar-brand small,body[data-theme="dark"] #panel-view .panel-menu button{color:#aab9cb}
+body[data-theme="dark"] #panel-view .panel-menu button[aria-current="page"]{background:#203752;border-color:#34516f;color:#eaf2fb}
+body[data-theme="dark"] #panel-view .panel-sidebar-foot{border-color:#293b52;color:#9aaabd}
+body[data-theme="dark"] #panel-view .panel-mobile-toolbar button{background:#1b304a;border-color:#34516f;color:#eaf2fb}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=single-session-20261213-01" defer></script>
@@ -3000,11 +3048,34 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
         </form>
       </section>
       <div id="store-manage" hidden>
+        <div class="panel-shell" id="panel-shell">
+          <button class="panel-menu-backdrop" id="panel-menu-backdrop" type="button" aria-label="Cerrar menú" hidden></button>
+          <aside class="panel-sidebar" id="panel-sidebar" aria-label="Menú del panel">
+            <div class="panel-sidebar-brand">
+              <span class="panel-sidebar-mark" aria-hidden="true">CR</span>
+              <span><strong>Administración</strong><small>Gestiona tu tienda</small></span>
+            </div>
+            <div class="panel-menu-label">MI NEGOCIO</div>
+            <nav class="panel-menu" aria-label="Secciones de administración">
+              <button type="button" data-panel-nav="summary" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span>Resumen</span></button>
+              <button type="button" data-panel-nav="store"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18l-1.5-6h-15L3 10Z"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></svg><span>Mi tienda</span></button>
+              <button type="button" data-panel-nav="design"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 1.5-3.3 1.8 1.8 0 0 1 1.4-3h.9A4 4 0 0 0 21 10.8C21 6.5 17 3 12 3Z"/><path d="M7.5 10h.01M10 7h.01M15 7h.01"/></svg><span>Diseño avanzado</span></button>
+              <button type="button" data-panel-nav="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Añadir producto</span></button>
+              <button type="button" data-panel-nav="products"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4-8 4-8-4Z"/><path d="M4 7v10l8 4 8-4V7M12 11v10"/></svg><span>Tus productos</span></button>
+            </nav>
+            <div class="panel-sidebar-foot"><span class="panel-sidebar-foot-dot"></span> Panel de gestión CubaRed</div>
+          </aside>
+          <div class="panel-main">
+            <div class="panel-mobile-toolbar">
+              <div><span>GESTIÓN DE NEGOCIO</span><strong id="panel-current-section">Resumen</strong></div>
+              <button type="button" id="panel-menu-toggle" aria-expanded="false" aria-controls="panel-sidebar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg> Menú</button>
+            </div>
+            <div class="panel-content">
         <section class="panel-dashboard-summary" aria-label="Resumen de tu tienda" hidden>
           <div class="panel-summary-title"><span>RESUMEN</span><strong>Tu negocio, de un vistazo</strong></div>
           <div class="panel-summary-data"><div class="product-limit-row"><strong id="product-count">0 de 5 productos</strong><span id="current-plan-label">Plan Gratis</span></div><div class="product-progress"><span id="product-progress"></span></div></div>
         </section>
-        <section class="store-overview-card" id="store-overview-panel">
+        <section class="store-overview-card" id="store-overview-panel" data-panel-section="summary">
           <img id="owned-store-cover" src="" alt="">
           <div class="store-overview-copy">
             <span class="store-plan-pill">PLAN GRATIS</span>
@@ -3013,7 +3084,7 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
             <span class="store-overview-location" id="owned-store-location"></span>
           </div>
         </section>
-        <section class="store-card store-edit-card" id="store-design-panel">
+        <section class="store-card store-edit-card" id="store-design-panel" data-panel-section="store">
           <div class="store-card-heading"><div><span class="store-step">TU TIENDA</span><h2>Personaliza tu tienda</h2><p>Actualiza los datos y la apariencia de tu negocio.</p></div><button class="account-primary" type="button" id="toggle-store-edit">Editar tienda <span>→</span></button></div>
           <form id="store-edit-form" class="store-form store-full-edit-form" hidden>
             <div class="store-form-grid">
@@ -3043,7 +3114,7 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
             <p class="store-cover-edit-status" id="store-edit-status" role="status" aria-live="polite"></p>
           </form>
         </section>
-        <section class="store-card review-style-settings">
+        <section class="store-card review-style-settings" data-panel-section="design">
           <div class="store-card-heading"><div><span class="store-step">APARIENCIA</span><h2>Diseño avanzado</h2><p>Configura cómo se presentan las opiniones de tus clientes.</p></div></div>
           <div class="review-style-options" role="radiogroup" aria-label="Diseño de reseñas">
             <label class="review-style-option"><input type="radio" name="store-review-style" value="cards"><span class="review-style-preview preview-cards"><i></i><i></i><i></i></span><strong>Tarjetas</strong><small>Opiniones en bloques</small></label>
@@ -3054,7 +3125,7 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
           <span class="review-style-status" id="review-style-status" role="status" aria-live="polite"></span>
         </section>
         <div class="store-management-grid">
-          <section class="store-card product-create-card" id="product-create-panel">
+          <section class="store-card product-create-card" id="product-create-panel" data-panel-section="add">
             <div class="store-card-heading"><div><span class="store-step">CATÁLOGO</span><h2>Añadir producto</h2><p>Incorpora un nuevo artículo a tu tienda.</p></div></div>
             
             <form id="product-create-form" class="store-form" novalidate>
@@ -3066,10 +3137,13 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
               <button class="account-primary store-submit" id="product-submit" type="submit">Añadir producto</button>
             </form>
           </section>
-          <section class="store-card managed-products-card" id="product-catalog-panel">
+          <section class="store-card managed-products-card" id="product-catalog-panel" data-panel-section="products">
             <div class="store-card-heading catalog-heading"><div class="catalog-heading-main"><span class="catalog-cube" aria-hidden="true">◆</span><span><h2>Tus Productos</h2><p>Gestiona tu catálogo</p></span></div></div>
             <div id="managed-products" class="managed-products"></div>
           </section>
+        </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -3187,6 +3261,73 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
 
 <
 
+
+
+<script>
+/* Navegación del panel: aislada de las vistas públicas de CubaRed. */
+(() => {
+  const shell=document.getElementById("panel-shell");
+  const manage=document.getElementById("store-manage");
+  if(!shell||!manage)return;
+  const menuButtons=[...shell.querySelectorAll("[data-panel-nav]")];
+  const toggle=document.getElementById("panel-menu-toggle");
+  const backdrop=document.getElementById("panel-menu-backdrop");
+  const currentLabel=document.getElementById("panel-current-section");
+  const grid=shell.querySelector(".store-management-grid");
+  const sections={
+    summary:["#store-overview-panel"],
+    store:["#store-design-panel"],
+    design:[".review-style-settings"],
+    add:["#product-create-panel"],
+    products:["#product-catalog-panel"]
+  };
+  const labels={summary:"Resumen",store:"Mi tienda",design:"Diseño avanzado",add:"Añadir producto",products:"Tus productos"};
+  function closeMenu(){
+    shell.classList.remove("is-menu-open");
+    toggle?.setAttribute("aria-expanded","false");
+    if(backdrop)backdrop.hidden=true;
+  }
+  function openMenu(){
+    shell.classList.add("is-menu-open");
+    toggle?.setAttribute("aria-expanded","true");
+    if(backdrop)backdrop.hidden=false;
+  }
+  function showSection(name){
+    if(!sections[name])name="summary";
+    Object.entries(sections).forEach(([key,selectors])=>{
+      selectors.forEach(selector=>{
+        const node=shell.querySelector(selector);
+        if(node)node.hidden=key!==name;
+      });
+    });
+    if(grid){
+      grid.hidden=name!=="add"&&name!=="products";
+      grid.classList.toggle("panel-grid-single",name==="add"||name==="products");
+      const create=grid.querySelector("#product-create-panel");
+      const products=grid.querySelector("#product-catalog-panel");
+      if(create)create.hidden=name!=="add";
+      if(products)products.hidden=name!=="products";
+    }
+    menuButtons.forEach(button=>{
+      if(button.dataset.panelNav===name)button.setAttribute("aria-current","page");
+      else button.removeAttribute("aria-current");
+    });
+    if(currentLabel)currentLabel.textContent=labels[name];
+    manage.dataset.panelActive=name;
+    closeMenu();
+  }
+  menuButtons.forEach(button=>button.addEventListener("click",()=>showSection(button.dataset.panelNav)));
+  toggle?.addEventListener("click",()=>shell.classList.contains("is-menu-open")?closeMenu():openMenu());
+  backdrop?.addEventListener("click",closeMenu);
+  document.addEventListener("keydown",event=>{
+    if(event.key==="Escape"&&shell.classList.contains("is-menu-open")){
+      closeMenu();
+      toggle?.focus();
+    }
+  });
+  showSection(manage.dataset.panelActive||"summary");
+})();
+</script>
 
 </body>
 </html>
