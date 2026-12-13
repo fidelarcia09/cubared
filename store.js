@@ -434,12 +434,8 @@
     event.preventDefault();
     const button = form.querySelector('[type="submit"]');
     const status = $("review-submit-status");
-    const authCheck = await supa.auth.getSession();
-    const verifiedUser = authCheck.data?.session?.user || null;
-    if (authCheck.error) {
-      if (status) status.textContent = "No se pudo comprobar la sesión por un problema de conexión. Inténtalo otra vez.";
-      return;
-    }
+    const activeSession = window.cubaRedSession || observedPanelSession || null;
+    const verifiedUser = activeSession?.user || null;
     if (!verifiedUser) {
       currentUser = null;
       if (status) status.textContent = "Tu sesión ha expirado. Inicia sesión nuevamente para continuar.";
@@ -702,15 +698,9 @@
     try {
       // Verifica que el INSERT salga con la sesión autenticada del propietario.
       // No se relajan las políticas RLS: solo se continúa si la identidad coincide.
-      const sessionResult=await supa.auth.getSession();
-      let activeSession=sessionResult.data?.session||observedPanelSession||null;
-      if(sessionResult.error)throw new Error("No se pudo comprobar tu sesión. Actualiza la página y vuelve a intentarlo.");
-      if(!activeSession?.user||activeSession.user.id!==currentUser.id){
-        const refreshed=await supa.auth.refreshSession();
-        activeSession=refreshed.data?.session||null;
-        if(refreshed.error||!activeSession?.user||activeSession.user.id!==currentUser.id)
-          throw new Error("Tu sesión no está activa como propietario. Cierra sesión, vuelve a entrar y prueba otra vez.");
-      }
+      const activeSession=window.cubaRedSession||observedPanelSession||null;
+      if(!activeSession?.user||activeSession.user.id!==currentUser.id)
+        throw new Error("Tu sesión ya no está disponible. Vuelve a iniciar sesión antes de guardar.");
       if(currentStore.owner_id!==activeSession.user.id)
         throw new Error("La tienda cargada no pertenece a la cuenta activa. Actualiza el panel antes de guardar.");
       currentUser=activeSession.user;
@@ -922,17 +912,12 @@
     const oldPath=currentStore.cover_image_path;
     const oldBackgroundPath=currentStore.background_image_path;
     try{
-      // Usa la sesión persistida; no bloquea el guardado por un fallo aislado al renovar el token.
-      const sessionResult=await supa.auth.getSession();
-      const activeSession=sessionResult.data?.session;
-      if(sessionResult.error||!activeSession?.user||activeSession.user.id!==currentUser.id||!activeSession.access_token){
-        const userResult=await supa.auth.getUser();
-        if(userResult.error||userResult.data?.user?.id!==currentUser.id)
-          throw new Error("No se pudo verificar tu sesión. Comprueba la conexión y vuelve a intentarlo.");
-        currentUser=userResult.data.user;
-      }else{
-        currentUser=activeSession.user;
-      }
+      // Reutiliza la sesión ya restaurada por el cliente único de Supabase.
+      // No fuerza getUser/refreshSession durante el guardado.
+      const activeSession=window.cubaRedSession||observedPanelSession||null;
+      if(!activeSession?.user||activeSession.user.id!==currentUser.id||!activeSession.access_token)
+        throw new Error("Tu sesión ya no está disponible. Vuelve a iniciar sesión antes de guardar.");
+      currentUser=activeSession.user;
       if(file){
         newPath=currentUser.id+"/"+currentStore.id+"/cover-"+crypto.randomUUID()+"."+extensionFor(file);
         await uploadImage(file,newPath);
@@ -993,14 +978,9 @@
     if(session?.user){loadPanel(session);return;}
     if(event==="INITIAL_SESSION")loadPanel(session);
   });
-  const refreshPanelOnEntry = async () => {
-    try{
-      const result=await withTimeout(supa.auth.getSession(),12000);
-      loadPanel(result.data?.session||observedPanelSession||null);
-    }catch(error){
-      if(observedPanelSession?.user){loadPanel(observedPanelSession);return;}
-      setPanelMode("error");showMessage("No se pudo actualizar el panel. Comprueba tu conexión.","error");
-    }
+  const refreshPanelOnEntry = () => {
+    const activeSession=window.cubaRedSession||observedPanelSession||null;
+    loadPanel(activeSession);
   };
   document.addEventListener("cubared:navigate", (event) => {
     if (event.detail?.view === "panel") refreshPanelOnEntry();
