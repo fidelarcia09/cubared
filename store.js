@@ -955,6 +955,7 @@
       options.style.setProperty("--custom-primary",$("edit-store-primary").value);
       options.style.setProperty("--custom-accent",$("edit-store-accent").value);
     }
+    renderDesignPreview();
   }));
   $("edit-store-theme-options")?.addEventListener("change",(event)=>{
     const radio=event.target.closest('input[name="store-theme-choice"]');
@@ -972,6 +973,7 @@
     const file=event.target.files[0];
     $("edit-store-background-filename").textContent=file?file.name:"Se mantiene el fondo actual";
     if(storeEditStatus){storeEditStatus.textContent="";storeEditStatus.className="store-cover-edit-status";}
+    renderDesignPreview();
   });
   storeEditForm?.addEventListener("submit",async(event)=>{
     event.preventDefault();
