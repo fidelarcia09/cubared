@@ -700,6 +700,20 @@
     busy(productForm,true,"Guardando producto…");
     let uploadedPath = null;
     try {
+      // Verifica que el INSERT salga con la sesión autenticada del propietario.
+      // No se relajan las políticas RLS: solo se continúa si la identidad coincide.
+      const sessionResult=await supa.auth.getSession();
+      let activeSession=sessionResult.data?.session||observedPanelSession||null;
+      if(sessionResult.error)throw new Error("No se pudo comprobar tu sesión. Actualiza la página y vuelve a intentarlo.");
+      if(!activeSession?.user||activeSession.user.id!==currentUser.id){
+        const refreshed=await supa.auth.refreshSession();
+        activeSession=refreshed.data?.session||null;
+        if(refreshed.error||!activeSession?.user||activeSession.user.id!==currentUser.id)
+          throw new Error("Tu sesión no está activa como propietario. Cierra sesión, vuelve a entrar y prueba otra vez.");
+      }
+      if(currentStore.owner_id!==activeSession.user.id)
+        throw new Error("La tienda cargada no pertenece a la cuenta activa. Actualiza el panel antes de guardar.");
+      currentUser=activeSession.user;
       if (file) {
         uploadedPath = currentUser.id + "/" + currentStore.id + "/products/" + crypto.randomUUID() + "." + extensionFor(file);
         await uploadImage(file,uploadedPath);
