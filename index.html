@@ -2465,6 +2465,12 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
 #panel-view .store-form .account-field input,#panel-view .store-form .account-field textarea,#panel-view .store-form .account-field select{background:#061735!important;border-color:#1b5794!important;color:#fff!important}
 #panel-view .store-form .account-field small{color:#a9c3e4}
 @media(max-width:420px){#panel-view .store-panel-wrap{padding-inline:12px}#panel-view .store-panel-heading{gap:21px}#panel-view .store-panel-quicknav a{min-height:101px;font-size:13px}#panel-view .store-overview-card{min-height:165px;padding-left:13px}#panel-view .store-overview-copy h2{font-size:20px}#panel-view .managed-product>img,#panel-view .managed-product-placeholder{height:100px}#panel-view .catalog-add-button{padding-inline:10px;font-size:12px}}
+
+#panel-view .panel-customize-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 3px}
+#panel-view .panel-customize-tiles a{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:10px 4px;border:1px solid #087eff;border-radius:15px;background:linear-gradient(150deg,rgba(0,65,160,.55),rgba(1,10,37,.96));color:#f5f8ff;text-align:center;font-size:12px;font-weight:800;line-height:1.25;box-shadow:inset 0 0 13px rgba(0,150,255,.12),0 0 9px rgba(0,120,255,.18)}
+#panel-view .panel-customize-tiles svg{width:29px;height:29px;fill:none;stroke:#70d9ff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(0,190,255,.45))}
+#panel-view .panel-customize-tiles a:active{transform:scale(.97)}
+@media(max-width:380px){#panel-view .panel-customize-tiles{gap:6px}#panel-view .panel-customize-tiles a{font-size:10px;min-height:101px}#panel-view .panel-customize-tiles svg{width:25px;height:25px}}
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=single-session-20261213-01" defer></script>
@@ -2897,6 +2903,12 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
         <a class="panel-customize-link" href="#store-design-panel"><span class="panel-customize-symbol" aria-hidden="true">⚙</span><span class="panel-customize-copy"><strong>Personaliza tu Tienda</strong><small>Hazla única y destaca</small></span><svg class="panel-customize-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
         <section class="store-card store-edit-card" id="store-design-panel">
           <div class="store-card-heading"><div><span class="store-step">TU TIENDA</span><h2>Personaliza tu tienda</h2><p>Actualiza los datos y la apariencia de tu negocio.</p></div><button class="account-primary" type="button" id="toggle-store-edit">Editar tienda <span>→</span></button></div>
+          <div class="panel-customize-tiles" aria-label="Opciones de personalización">
+            <a href="#edit-store-cover" data-panel-edit-shortcut="edit-store-cover"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 17 5-5 3 3 3-4 5 6"/></svg><span>Fondo<br>y Portada</span></a>
+            <a href="#edit-store-button-style" data-panel-edit-shortcut="edit-store-button-style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4 20 10M4 20l4.5-1 10-10a2.8 2.8 0 0 0-4-4l-10 10L4 20Z"/></svg><span>Botones<br>y Colores</span></a>
+            <a href="#edit-store-frame-style" data-panel-edit-shortcut="edit-store-frame-style"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3"/></svg><span>Marco</span></a>
+            <a href="#save-review-style" data-panel-edit-shortcut="review"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg><span>Diseño<br>Avanzado</span></a>
+          </div>
           <form id="store-edit-form" class="store-form store-full-edit-form" hidden>
             <div class="store-form-grid">
               <div class="store-form-section-label store-field-wide"><span>01</span><div><strong>Información del negocio</strong><small>Nombre y presentación pública.</small></div></div>
@@ -3068,5 +3080,24 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
   </nav>
 
 <
+
+<script>
+(() => {
+  document.addEventListener("click", (event) => {
+    const shortcut = event.target.closest("[data-panel-edit-shortcut]");
+    if (!shortcut) return;
+    const targetId = shortcut.dataset.panelEditShortcut;
+    if (targetId === "review") {
+      document.getElementById("review-style-settings")?.scrollIntoView({behavior:"smooth",block:"center"});
+      return;
+    }
+    event.preventDefault();
+    const form = document.getElementById("store-edit-form");
+    const toggle = document.getElementById("toggle-store-edit");
+    if (form?.hidden) toggle?.click();
+    requestAnimationFrame(() => document.getElementById(targetId)?.scrollIntoView({behavior:"smooth",block:"center"}));
+  });
+})();
+</script>
 </body>
 </html>
