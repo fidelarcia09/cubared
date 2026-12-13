@@ -37,6 +37,11 @@ if (year) year.textContent = new Date().getFullYear();
   window.cubaRedSupabase = window.cubaRedSupabase || window.supabase?.createClient(SUPABASE_URL, KEY);
   const client = window.cubaRedSupabase;
   if (!client) return;
+  // Una sola fuente de verdad para la sesión en toda la página.
+  window.cubaRedSession = null;
+  window.cubaRedAuthReady = false;
+  let resolveInitialCubaRedSession;
+  window.cubaRedSessionReady = new Promise(resolve => { resolveInitialCubaRedSession = resolve; });
   const login = document.querySelector("#nav-login");
   const account = document.querySelector("#nav-account");
   const create = document.querySelector("#nav-create");
@@ -48,8 +53,14 @@ if (year) year.textContent = new Date().getFullYear();
     if (create) create.hidden = active;
     if (heroCreate) heroCreate.hidden = false;
   };
-  client.auth.getSession().then(({ data }) => sync(data.session));
-  client.auth.onAuthStateChange((_event, session) => sync(session));
+  client.auth.onAuthStateChange((event, session) => {
+    window.cubaRedSession = session || null;
+    if (event === "INITIAL_SESSION" && !window.cubaRedAuthReady) {
+      window.cubaRedAuthReady = true;
+      resolveInitialCubaRedSession(window.cubaRedSession);
+    }
+    sync(session);
+  });
 })();
 
 /* Navegación de vistas: todo funciona dentro de index.html. */
@@ -216,8 +227,10 @@ if (year) year.textContent = new Date().getFullYear();
     event.preventDefault();
     submit.disabled = true;
     try {
-      const { data: sessionData, error: sessionError } = await client.auth.getSession();
-      if (sessionError || !sessionData.session?.user) {
+      const session = window.cubaRedAuthReady
+        ? window.cubaRedSession
+        : await window.cubaRedSessionReady;
+      if (!session?.user) {
         await updateAccess(null);
         panel?.classList.add("open");
         return;
@@ -249,7 +262,7 @@ if (year) year.textContent = new Date().getFullYear();
       feedback.className = "platform-review-feedback is-success";
       panel?.classList.remove("open");
       await loadReviews();
-      await updateAccess(sessionData.session);
+      await updateAccess(session);
     } catch (_) {
       feedback.textContent = "Ocurrió un problema de conexión. Inténtalo nuevamente.";
       feedback.className = "platform-review-feedback is-error";
@@ -261,7 +274,6 @@ if (year) year.textContent = new Date().getFullYear();
   loadReviews().catch(() => {
     feed.innerHTML = '<div class="platform-reviews-empty">No se pudieron cargar las reseñas en este momento.</div>';
   });
-  client.auth.getSession().then(({ data }) => updateAccess(data.session)).catch(() => {});
   client.auth.onAuthStateChange((_event, session) => {
     setTimeout(() => { updateAccess(session).catch(() => {}); }, 0);
   });
