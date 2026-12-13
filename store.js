@@ -463,9 +463,17 @@
     if (!selected) { if(status) status.textContent = "Selecciona un diseño."; return; }
     const button = $("save-review-style");
     button.disabled = true; button.textContent = "Guardando…";
-    const result = await supa.from("stores").update({review_style:selected.value}).eq("id",currentStore.id).eq("owner_id",currentUser.id);
+    let result;
+    try{
+      await requireActiveSession(currentUser.id);
+      result = await supa.from("stores").update({review_style:selected.value}).eq("id",currentStore.id).eq("owner_id",currentUser.id);
+    }catch(error){
+      button.disabled = false; button.textContent = "Guardar diseño";
+      if(status)status.textContent=error.message||"No se pudo validar tu sesión.";
+      return;
+    }
     button.disabled = false; button.textContent = "Guardar diseño";
-    if (result.error) { if(status) status.textContent = "No se pudo guardar. Inténtalo de nuevo."; return; }
+    if (result.error) { if(status) status.textContent = result.error.code==="42501" ? "La sesión no está autorizada. Vuelve a entrar y prueba de nuevo." : (result.error.message||"No se pudo guardar el diseño."); return; }
     currentStore.review_style = selected.value;
     const directoryStore = directoryStores.find(item=>item.id===currentStore.id);
     if (directoryStore) directoryStore.review_style = selected.value;
@@ -753,12 +761,9 @@
     try {
       // Verifica que el INSERT salga con la sesión autenticada del propietario.
       // No se relajan las políticas RLS: solo se continúa si la identidad coincide.
-      const activeSession=window.cubaRedSession||observedPanelSession||null;
-      if(!activeSession?.user||activeSession.user.id!==currentUser.id)
-        throw new Error("Tu sesión ya no está disponible. Vuelve a iniciar sesión antes de guardar.");
+      const activeSession=await requireActiveSession(currentUser.id);
       if(currentStore.owner_id!==activeSession.user.id)
         throw new Error("La tienda cargada no pertenece a la cuenta activa. Actualiza el panel antes de guardar.");
-      currentUser=activeSession.user;
       if (file) {
         uploadedPath = currentUser.id + "/" + currentStore.id + "/products/" + crypto.randomUUID() + "." + extensionFor(file);
         await uploadImage(file,uploadedPath);
@@ -778,6 +783,7 @@
 
   async function saveProductOrder() {
     if(!currentStore||!currentUser)return;
+    try{await requireActiveSession(currentUser.id);}catch(error){showMessage(error.message,"error");await loadOwnedProducts();return;}
     const updates=currentProducts.map((product,index)=>supa.from("products").update({display_order:index}).eq("id",product.id).eq("store_id",currentStore.id));
     const results=await Promise.all(updates);
     const failed=results.find(result=>result.error);
@@ -969,10 +975,9 @@
     try{
       // Reutiliza la sesión ya restaurada por el cliente único de Supabase.
       // No fuerza getUser/refreshSession durante el guardado.
-      const activeSession=window.cubaRedSession||observedPanelSession||null;
-      if(!activeSession?.user||activeSession.user.id!==currentUser.id||!activeSession.access_token)
-        throw new Error("Tu sesión ya no está disponible. Vuelve a iniciar sesión antes de guardar.");
-      currentUser=activeSession.user;
+      const activeSession=await requireActiveSession(currentUser.id);
+      if(currentStore.owner_id!==activeSession.user.id)
+        throw new Error("La tienda no pertenece a la cuenta que está activa. Actualiza el panel e inténtalo otra vez.");
       if(file){
         newPath=currentUser.id+"/"+currentStore.id+"/cover-"+crypto.randomUUID()+"."+extensionFor(file);
         await uploadImage(file,newPath);
@@ -1007,7 +1012,11 @@
     }catch(error){
       const failedUploads=[newPath,newBackgroundPath].filter(Boolean);
       if(failedUploads.length)await supa.storage.from(BUCKET).remove(failedUploads);
-      setEditStatus(error.message||"No se pudieron guardar los cambios.","error");
+      const raw=String(error?.message||"No se pudieron guardar los cambios.");
+      const denied=/permission denied|row.level security|42501/i.test(raw);
+      setEditStatus(denied
+        ? "Supabase rechazó el guardado porque la petición llegó sin una sesión autenticada. Cierra sesión, vuelve a entrar y prueba otra vez. No hemos abierto permisos públicos."
+        : raw,"error");
     }finally{button.disabled=false;button.innerHTML='Guardar todos los cambios <span>→</span>';}
   });
   function setEditStatus(message,type){
@@ -1018,8 +1027,23 @@
     const file = event.target.files[0]; $("store-cover-filename").textContent = file ? file.name : "Ninguna imagen seleccionada";
   });
   $("product-image-file")?.addEventListener("change",(event) => {
-    const file = event.target.files[0]; $("product-image-filename").textContent = file ? file.name : "Foto opcional";
+    const file = event.target.files[0];
+    $("product-image-filename").textContent = file ? file.name : "Foto opcional";
+    const preview=$("product-image-preview");
+    if(preview){
+      if(file){
+        const reader=new FileReader();
+        reader.onload=()=>{preview.src=String(reader.result||"");preview.hidden=false;};
+        reader.readAsDataURL(file);
+      }else{preview.removeAttribute("src");preview.hidden=true;}
+    }
   });
+  ["edit-store-theme-options","edit-store-custom-colors","edit-store-background-color","edit-store-button-style","edit-store-frame-style"].forEach(id=>{
+    const node=$(id);if(!node)return;
+    node.addEventListener("input",renderDesignPreview);
+    node.addEventListener("change",renderDesignPreview);
+  });
+  document.querySelectorAll('input[name="store-review-style"]').forEach(input=>input.addEventListener("change",renderDesignPreview));
 
   if (!supa) { setPanelMode("login"); showMessage("No se pudo cargar el servicio de tiendas. Comprueba tu conexión.","error"); return; }
   populateProvinces();
