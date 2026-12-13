@@ -234,9 +234,11 @@ if(recovery){
   if(new URLSearchParams(location.search).get("verified")==="1"){
     notice("¡Correo confirmado! Tu cuenta de CubaRed ya está activada. Puedes iniciar sesión.","success");
   }
-  withTimeout(supa.auth.getSession(),12000).then(({data,error})=>{
-    if(error){showForms();notice("No se pudo comprobar tu sesión. Comprueba tu conexión e inténtalo de nuevo.","error");return;}
-    if(data?.session?.user)showAccount(data.session.user);
+  const initialSession = window.cubaRedAuthReady
+    ? Promise.resolve(window.cubaRedSession)
+    : window.cubaRedSessionReady;
+  withTimeout(initialSession,12000).then(session=>{
+    if(session?.user)showAccount(session.user);
     else showForms();
   }).catch(error=>{
     showForms();
