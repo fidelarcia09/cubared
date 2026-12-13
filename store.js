@@ -251,6 +251,7 @@
         return;
       }
       setPanelMode("loading");
+      await requireActiveSession(currentUser.id);
       await withTimeout(refreshCurrentPlan(),12000);
       if(version!==panelLoadVersion)return;
       const result=await withTimeout(supa.from("stores").select("id,owner_id,name,description,email,whatsapp,province,municipality,cover_image_path,background_image_path,page_background_color,button_style,frame_style,is_published,review_style,theme_preset,theme_primary,theme_accent,created_at").eq("owner_id",currentUser.id).maybeSingle(),15000);
@@ -866,6 +867,7 @@
     const product=currentProducts.find(item=>item.id===button.dataset.removeProduct);
     if(!product)return;
     button.disabled=true;button.textContent="Eliminando…";
+    try{await requireActiveSession(currentUser.id);}catch(error){button.disabled=false;button.textContent="Eliminar";return showMessage(error.message,"error");}
     const result=await supa.from("products").delete().eq("id",product.id).eq("store_id",currentStore.id);
     if(result.error){button.disabled=false;button.textContent="Eliminar";return showMessage("No se pudo eliminar el producto.","error");}
     if(product.image_path){
@@ -890,6 +892,7 @@
     const submit=form.querySelector('[type="submit"]');submit.disabled=true;submit.textContent="Guardando…";
     let newPath=null;
     try{
+      await requireActiveSession(currentUser.id);
       if(file&&file.size){
         newPath=currentUser.id+"/"+currentStore.id+"/products/"+crypto.randomUUID()+"."+extensionFor(file);
         await uploadImage(file,newPath);
