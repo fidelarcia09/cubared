@@ -2055,6 +2055,133 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
  #panel-view .store-card-heading .account-primary{padding-inline:8px;font-size:10px}
 }
 
+
+
+/* CubaRed Panel — composición móvil de gestión, manteniendo los controles y sus IDs. */
+.panel-view{
+  min-height:100vh;
+  padding:26px 20px 120px;
+  background:#f2f5f9;
+}
+.panel-view .store-panel-wrap{width:min(1120px,100%);margin:0 auto}
+.panel-view .store-panel-heading{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  min-height:174px;margin:0 0 18px;padding:27px 30px;
+  border:1px solid rgba(255,255,255,.12);border-radius:24px;
+  background:linear-gradient(118deg,#0d2d55 0%,#123b70 58%,#1c568f 100%);
+  box-shadow:0 16px 38px rgba(13,45,85,.18)
+}
+.panel-view .store-panel-heading:after{
+  content:"";position:absolute;z-index:-1;width:280px;height:280px;right:-65px;top:-175px;
+  border:1px solid rgba(255,255,255,.16);border-radius:50%;
+  box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025)
+}
+.panel-view .store-panel-heading:before{
+  content:"CUBARED";position:absolute;z-index:-1;right:22px;bottom:-23px;
+  color:rgba(255,255,255,.055);font:800 74px/1 "Manrope",sans-serif;letter-spacing:-.08em
+}
+.panel-view .store-panel-heading h1{margin:0 0 7px;color:#fff;font:800 clamp(30px,5vw,43px)/1.05 "Manrope","DM Sans",sans-serif;letter-spacing:-.055em}
+.panel-view .store-panel-heading>p{max-width:480px;margin:0;color:#d4e2f1;font-size:13px;line-height:1.6}
+.panel-view #store-message{margin:0 0 16px}
+.panel-view #store-loading{margin-bottom:16px;padding:22px;border-radius:16px}
+.panel-view #store-login-required,.panel-view #store-create-card{margin-bottom:17px}
+.panel-view .store-overview-card{
+  grid-template-columns:minmax(170px,235px) minmax(0,1fr);gap:22px;
+  margin:0 0 15px;padding:14px;border:1px solid #e1e8f0;border-radius:20px;
+  box-shadow:0 8px 24px rgba(18,59,112,.055)
+}
+.panel-view .store-overview-card>img{height:155px;border-radius:14px}
+.panel-view .store-overview-copy h2{margin:8px 0 5px;font-size:25px}
+.panel-view .store-overview-copy p{margin-bottom:8px}
+.panel-view .store-panel-quicknav{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  margin:0 0 17px;padding:0
+}
+.panel-view .store-panel-quicknav a{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:58px;padding:12px 15px;border:1px solid #dce5ef;border-radius:14px;
+  background:#fff;color:#123b70;font-size:12px;font-weight:800;
+  box-shadow:0 5px 16px rgba(18,59,112,.035);transition:.18s
+}
+.panel-view .store-panel-quicknav a:after{content:"↗";color:#d62839;font-size:16px}
+.panel-view .store-panel-quicknav a:hover{border-color:#b6c9df;transform:translateY(-1px)}
+.panel-view .store-card{
+  padding:25px;border:1px solid #e1e8f0;border-radius:19px;
+  box-shadow:0 8px 24px rgba(18,59,112,.045)
+}
+.panel-view .store-card-heading{align-items:center;margin-bottom:21px}
+.panel-view .store-card-heading h2{font:800 22px/1.2 "Manrope","DM Sans",sans-serif;letter-spacing:-.045em}
+.panel-view .store-card-heading p{font-size:12px}
+.panel-view .store-step{font-size:9px;letter-spacing:.15em}
+.panel-view .store-edit-card{margin-bottom:15px}
+.panel-view .review-style-settings{margin:0 0 15px}
+.panel-view .store-management-grid{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:15px}
+.panel-view .product-create-card,.panel-view .managed-products-card{min-width:0}
+.panel-view .product-progress{height:7px;border-radius:20px}
+.panel-view .managed-product{padding:11px;border-radius:13px}
+.panel-view .store-form-section-label{display:flex;align-items:center;gap:12px;padding:5px 0 1px}
+.panel-view .store-form-section-label>span{
+  width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center;
+  border-radius:10px;background:#fff0f1;color:#d62839;font-size:10px;font-weight:900
+}
+.panel-view .store-form-section-label strong{display:block;color:#123b70;font-size:12px}
+.panel-view .store-form-section-label small{display:block;margin-top:2px;color:#8793a2;font-size:10px}
+@media(max-width:760px){
+  .panel-view{padding:14px 12px 120px;background:#f3f6fa}
+  .panel-view .store-panel-wrap{width:100%}
+  .panel-view .store-panel-heading{
+    min-height:142px;margin:0 0 13px;padding:22px 20px;border-radius:20px
+  }
+  .panel-view .store-panel-heading h1{font-size:34px}
+  .panel-view .store-panel-heading>p{max-width:290px;font-size:12px}
+  .panel-view .store-panel-heading:before{right:8px;bottom:-10px;font-size:52px}
+  .panel-view .store-overview-card{
+    grid-template-columns:88px minmax(0,1fr);gap:13px;margin-bottom:12px;padding:10px;border-radius:17px
+  }
+  .panel-view .store-overview-card>img{height:88px;border-radius:12px}
+  .panel-view .store-overview-copy{min-width:0;padding:2px 0}
+  .panel-view .store-overview-copy h2{font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+  .panel-view .store-overview-copy p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:10px;line-height:1.4;margin:0 0 5px}
+  .panel-view .store-overview-location{font-size:9px}
+  .panel-view .store-plan-pill{padding:5px 7px;font-size:8px}
+  .panel-view .store-panel-quicknav{
+    display:flex;gap:8px;overflow-x:auto;margin:0 -1px 13px;padding:1px 1px 5px;
+    scrollbar-width:none;scroll-snap-type:x proximity
+  }
+  .panel-view .store-panel-quicknav::-webkit-scrollbar{display:none}
+  .panel-view .store-panel-quicknav a{
+    flex:0 0 auto;min-height:43px;padding:0 13px;border-radius:12px;
+    font-size:10px;white-space:nowrap;scroll-snap-align:start
+  }
+  .panel-view .store-card{padding:18px 15px;border-radius:17px}
+  .panel-view .store-card-heading{gap:10px;margin-bottom:17px}
+  .panel-view .store-card-heading h2{font-size:20px}
+  .panel-view .store-card-heading p{font-size:11px;line-height:1.5}
+  .panel-view .store-edit-card,.panel-view .review-style-settings{margin-bottom:12px}
+  .panel-view .store-management-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .panel-view .product-create-card,.panel-view .managed-products-card{padding:18px 15px}
+  .panel-view .store-form-section-label{gap:10px}
+  .panel-view .store-form-section-label>span{width:29px;height:29px;flex-basis:29px}
+  .panel-view .store-form-section-label strong{font-size:11px}
+  .panel-view .store-form-section-label small{font-size:9px}
+  .panel-view .store-form-footer{gap:12px}
+}
+@media(max-width:380px){
+  .panel-view{padding-inline:9px}
+  .panel-view .store-panel-heading{padding-inline:17px}
+  .panel-view .store-overview-card{grid-template-columns:74px minmax(0,1fr);gap:10px}
+  .panel-view .store-overview-card>img{height:74px}
+  .panel-view .store-overview-copy h2{font-size:16px}
+  .panel-view .store-card{padding:16px 12px}
+}
+body[data-theme="dark"] .panel-view{background:#0b1220}
+body[data-theme="dark"] .panel-view .store-panel-quicknav a{background:#142136;border-color:#2b3d55;color:#e5edf7}
+body[data-theme="dark"] .panel-view .store-panel-quicknav a:after{color:#ff8792}
+body[data-theme="dark"] .panel-view .store-form-section-label strong{color:#e5edf7}
+body[data-theme="dark"] .panel-view .store-form-section-label small{color:#aab9cc}
+@media(prefers-reduced-motion:reduce){.panel-view .store-panel-quicknav a{transition:none}}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=single-session-20261213-01" defer></script>
