@@ -127,9 +127,28 @@
         '</article>';
     }).join("");
   }
+  async function requireActiveSession(expectedUserId) {
+    if (window.cubaRedAuthReady === false && window.cubaRedSessionReady) {
+      await withTimeout(window.cubaRedSessionReady,12000);
+    }
+    const result = await supa.auth.getSession();
+    if (result.error) throw result.error;
+    const session = result.data?.session || null;
+    if (!session?.user || !session.access_token || (expectedUserId && session.user.id !== expectedUserId)) {
+      throw new Error("Tu sesión no está activa en este momento. Cierra sesión, vuelve a entrar y después guarda los cambios.");
+    }
+    observedPanelSession = session;
+    window.cubaRedSession = session;
+    currentUser = session.user;
+    return session;
+  }
+
   async function refreshCurrentPlan() {
     currentPlan = {label:"Gratis",limit:5};
     if (currentUser) {
+      const sessionState = await supa.auth.getSession();
+      const session = sessionState.data?.session || null;
+      if (session?.user?.id === currentUser.id && session.access_token) {
       const subscription = await supa.from("plan_subscriptions").select("plan_code,product_limit,expires_at").eq("user_id",currentUser.id).maybeSingle();
       if (!subscription.error && subscription.data && new Date(subscription.data.expires_at) > new Date()) {
         const labels = {basico:"Básico",pro:"Pro",ultra:"Ultra",socio:"Socio"};
@@ -138,6 +157,7 @@
           label:labels[subscription.data.plan_code] || "Gratis",
           limit:subscription.data.product_limit || limits[subscription.data.plan_code] || 5
         };
+      }
       }
     }
     const planClasses = {Gratis:"plan-free",Básico:"plan-basic",Pro:"plan-pro",Ultra:"plan-ultra",Socio:"plan-partner"};
@@ -185,6 +205,30 @@
     const fields={"edit-store-name":currentStore.name,"edit-store-description":currentStore.description,"edit-store-email":currentStore.email,"edit-store-whatsapp":currentStore.whatsapp,"edit-store-province":currentStore.province,"edit-store-municipality":currentStore.municipality,"edit-store-background-color":currentStore.page_background_color||"#F5F7FA","edit-store-button-style":currentStore.button_style||"solid","edit-store-frame-style":currentStore.frame_style||"soft"};
     Object.entries(fields).forEach(([id,value])=>{if($(id))$(id).value=value||"";});
     populateThemeEditor();
+    renderDesignPreview();
+  }
+  function renderDesignPreview(){
+    if(!currentStore)return;
+    const preview=$("store-design-preview");
+    if(!preview)return;
+    const themeValue=$("edit-store-theme")?.value||currentStore.theme_preset||"cubared";
+    const colors=themeValue==="custom"
+      ? {primary:$("edit-store-primary")?.value||"#123B70",accent:$("edit-store-accent")?.value||"#D62839"}
+      : (THEME_PRESETS[themeValue]||themeColors(currentStore));
+    const bg=$("edit-store-background-color")?.value||currentStore.page_background_color||"#F5F7FA";
+    const buttonStyle=$("edit-store-button-style")?.value||currentStore.button_style||"solid";
+    const frameStyle=$("edit-store-frame-style")?.value||currentStore.frame_style||"soft";
+    const reviewStyle=document.querySelector('input[name="store-review-style"]:checked')?.value||currentStore.review_style||"cards";
+    preview.style.setProperty("--preview-primary",colors.primary);
+    preview.style.setProperty("--preview-accent",colors.accent);
+    preview.style.setProperty("--preview-bg",bg);
+    preview.dataset.buttonStyle=buttonStyle;
+    preview.dataset.frameStyle=frameStyle;
+    preview.dataset.reviewStyle=reviewStyle;
+    const label=$("store-design-preview-summary");
+    if(label)label.textContent="Fondo "+bg.toUpperCase()+" · Botones "+({solid:"rellenos",outline:"contorno",pill:"redondeados"}[buttonStyle]||"rellenos");
+    const swatches=$("store-design-preview-swatches");
+    if(swatches)swatches.innerHTML='<i style="background:'+colors.primary+'"></i><i style="background:'+colors.accent+'"></i><i style="background:'+bg+';border:1px solid #d8e0ea"></i>';
   }
   function withTimeout(promise,ms=15000){
     return new Promise((resolve,reject)=>{
