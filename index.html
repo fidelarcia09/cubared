@@ -2182,6 +2182,132 @@ body[data-theme="dark"] .panel-view .store-form-section-label strong{color:#e5ed
 body[data-theme="dark"] .panel-view .store-form-section-label small{color:#aab9cc}
 @media(prefers-reduced-motion:reduce){.panel-view .store-panel-quicknav a{transition:none}}
 
+
+/* CubaRed Panel — reconstrucción de jerarquía y composición */
+#panel-view{
+  background:#f4f6f9;
+  min-height:calc(100vh - 78px);
+  padding:34px 22px 116px;
+}
+#panel-view .store-panel-wrap{width:min(1080px,100%);margin:0 auto}
+#panel-view .store-panel-heading{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  min-height:118px;margin:0 0 22px;padding:0 4px;
+  background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible;
+}
+#panel-view .store-panel-heading:before,#panel-view .store-panel-heading:after{display:none}
+#panel-view .panel-heading-copy{min-width:0}
+#panel-view .panel-kicker{display:block;margin-bottom:9px;color:#d62839;font-size:10px;font-weight:800;letter-spacing:.14em}
+#panel-view .store-panel-heading h1{margin:0 0 7px;color:#123b70;font:800 clamp(30px,4vw,42px)/1.08 "Manrope","DM Sans",sans-serif;letter-spacing:-.055em}
+#panel-view .store-panel-heading>p,#panel-view .panel-heading-copy>p{margin:0;color:#64748b;font-size:13px;line-height:1.55}
+#panel-view .panel-heading-mark{width:58px;height:58px;flex:0 0 58px;display:flex;align-items:center;justify-content:center;gap:4px;border-radius:17px;background:#123b70;box-shadow:0 9px 20px rgba(18,59,112,.15);transform:rotate(-4deg)}
+#panel-view .panel-heading-mark i{display:block;width:5px;border-radius:5px;background:#fff;height:19px}
+#panel-view .panel-heading-mark i:nth-child(2){height:27px;background:#d62839}
+#panel-view .panel-heading-mark i:nth-child(3){height:14px}
+#panel-view #store-message{margin:0 0 15px}
+#panel-view .panel-dashboard-summary{
+  display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.2fr);align-items:center;
+  gap:24px;margin:0 0 15px;padding:17px 21px;
+  background:#fff;border:1px solid #e2e8f0;border-radius:14px;
+}
+#panel-view .panel-summary-title{display:grid;gap:5px}
+#panel-view .panel-summary-title span{font-size:9px;font-weight:800;letter-spacing:.13em;color:#d62839}
+#panel-view .panel-summary-title strong{font-size:16px;color:#123b70;letter-spacing:-.02em}
+#panel-view .panel-summary-data{min-width:0}
+#panel-view .panel-summary-data .product-limit-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 9px}
+#panel-view .panel-summary-data .product-limit-row strong{font-size:12px;color:#123b70;font-variant-numeric:tabular-nums}
+#panel-view .panel-summary-data .product-limit-row span{font-size:10px;color:#66778a;font-weight:700}
+#panel-view .panel-summary-data .product-progress{height:6px;overflow:hidden;border-radius:20px;background:#e9eef4}
+#panel-view .panel-summary-data .product-progress>span{display:block;height:100%;border-radius:20px;background:#d62839;transition:width .25s ease}
+#panel-view .store-overview-card{
+  display:grid;grid-template-columns:190px minmax(0,1fr);align-items:center;gap:21px;
+  margin:0 0 13px;padding:13px;background:#fff;border:1px solid #e1e7ef;border-radius:15px;box-shadow:none;
+}
+#panel-view .store-overview-card>img{width:100%;height:132px;object-fit:cover;border-radius:9px}
+#panel-view .store-overview-copy{min-width:0;padding:3px 4px}
+#panel-view .store-overview-copy h2{margin:8px 0 5px;color:#123b70;font-size:23px;letter-spacing:-.04em}
+#panel-view .store-overview-copy p{margin:0 0 7px;color:#617186;font-size:12px;line-height:1.5}
+#panel-view .store-panel-quicknav{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;
+  margin:0 0 24px;padding:0;border:1px solid #dce4ed;border-radius:12px;overflow:hidden;background:#fff;
+}
+#panel-view .store-panel-quicknav a{
+  min-height:56px;display:flex;align-items:center;justify-content:flex-start;gap:11px;
+  padding:10px 16px;border:0;border-right:1px solid #e6ebf1;border-radius:0;
+  background:#fff;color:#123b70;font-size:12px;font-weight:700;box-shadow:none;
+}
+#panel-view .store-panel-quicknav a:last-child{border-right:0}
+#panel-view .store-panel-quicknav a span{color:#d62839;font-size:9px;font-weight:800;letter-spacing:.08em}
+#panel-view .store-panel-quicknav a:before,#panel-view .store-panel-quicknav a:after{display:none;content:none}
+#panel-view .store-panel-quicknav a:hover{background:#f7f9fc;color:#d62839;transform:none}
+#panel-view .store-card{
+  background:#fff;border:1px solid #e1e7ef;border-radius:15px;box-shadow:none;
+}
+#panel-view .store-edit-card,#panel-view .review-style-settings,
+#panel-view .product-create-card,#panel-view .managed-products-card{padding:23px;margin:0 0 15px}
+#panel-view .store-card-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:0 0 20px;padding-bottom:15px;border-bottom:1px solid #edf0f4}
+#panel-view .store-card-heading h2{margin:4px 0 4px;color:#123b70;font:700 20px/1.2 "DM Sans",sans-serif;letter-spacing:-.035em}
+#panel-view .store-card-heading p{margin:0;color:#69798c;font-size:11px;line-height:1.5}
+#panel-view .store-step{font-size:9px;font-weight:800;letter-spacing:.13em;color:#d62839}
+#panel-view .store-management-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:15px;align-items:start}
+#panel-view .product-create-card,#panel-view .managed-products-card{min-width:0}
+#panel-view .managed-product{border-radius:10px;box-shadow:none}
+#panel-view .account-primary{background:#123b70;border-color:#123b70;box-shadow:none}
+#panel-view .account-primary:hover{background:#0d2d55}
+#panel-view .store-form-section-label{margin-top:4px}
+#panel-view .store-form-section-label>span{background:#fcebed;color:#d62839}
+#panel-view input:focus-visible,#panel-view textarea:focus-visible,#panel-view select:focus-visible,
+#panel-view button:focus-visible,#panel-view a:focus-visible{outline:2px solid #d62839;outline-offset:2px}
+@media(max-width:760px){
+  #panel-view{padding:17px 13px 112px;min-height:calc(100vh - 66px)}
+  #panel-view .store-panel-wrap{width:100%}
+  #panel-view .store-panel-heading{min-height:91px;margin:0 0 14px;padding:0 2px}
+  #panel-view .panel-kicker{font-size:9px;margin-bottom:6px}
+  #panel-view .store-panel-heading h1{font-size:30px;margin-bottom:5px}
+  #panel-view .panel-heading-copy>p{max-width:270px;font-size:11px}
+  #panel-view .panel-heading-mark{width:43px;height:43px;flex-basis:43px;border-radius:13px;gap:3px}
+  #panel-view .panel-heading-mark i{width:4px;height:15px}
+  #panel-view .panel-heading-mark i:nth-child(2){height:21px}
+  #panel-view .panel-heading-mark i:nth-child(3){height:11px}
+  #panel-view .panel-dashboard-summary{grid-template-columns:1fr;gap:11px;margin-bottom:10px;padding:13px 15px;border-radius:12px}
+  #panel-view .panel-summary-title{gap:3px}
+  #panel-view .panel-summary-title span{font-size:8px}
+  #panel-view .panel-summary-title strong{font-size:14px}
+  #panel-view .panel-summary-data .product-limit-row{margin-bottom:7px}
+  #panel-view .store-overview-card{grid-template-columns:82px minmax(0,1fr);gap:12px;margin-bottom:10px;padding:10px;border-radius:12px}
+  #panel-view .store-overview-card>img{height:82px;border-radius:8px}
+  #panel-view .store-overview-copy{padding:0}
+  #panel-view .store-overview-copy h2{font-size:16px;margin:5px 0 3px;line-height:1.2}
+  #panel-view .store-overview-copy p{font-size:10px;line-height:1.35;margin-bottom:4px}
+  #panel-view .store-overview-location{font-size:9px}
+  #panel-view .store-plan-pill{font-size:8px;padding:4px 7px}
+  #panel-view .store-panel-quicknav{grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0 0 17px;border-radius:10px}
+  #panel-view .store-panel-quicknav a{min-height:50px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:7px 9px;font-size:10px;line-height:1.15}
+  #panel-view .store-panel-quicknav a span{font-size:8px}
+  #panel-view .store-edit-card,#panel-view .review-style-settings,#panel-view .product-create-card,#panel-view .managed-products-card{padding:16px 13px;margin-bottom:11px;border-radius:12px}
+  #panel-view .store-card-heading{gap:9px;margin-bottom:15px;padding-bottom:12px}
+  #panel-view .store-card-heading h2{font-size:18px}
+  #panel-view .store-card-heading p{font-size:10px}
+  #panel-view .store-management-grid{grid-template-columns:1fr;gap:11px}
+  #panel-view .store-form-grid{grid-template-columns:1fr;gap:13px}
+  #panel-view .store-field-wide{grid-column:auto}
+  #panel-view .managed-products{gap:8px}
+  #panel-view .managed-product{grid-template-columns:64px minmax(0,1fr);gap:9px;padding:8px}
+  #panel-view .managed-product>img,#panel-view .managed-product-placeholder{width:64px;height:64px}
+  #panel-view .managed-product-actions{grid-column:1/-1;justify-content:flex-start;padding-top:7px;border-top:1px solid #edf0f4}
+  #panel-view .store-form-footer{gap:10px;align-items:stretch;flex-direction:column}
+  #panel-view .store-form-footer .account-primary{width:100%}
+}
+@media(max-width:370px){
+  #panel-view{padding-inline:10px}
+  #panel-view .store-panel-heading h1{font-size:27px}
+  #panel-view .panel-dashboard-summary{padding:12px}
+  #panel-view .store-panel-quicknav a{padding-inline:6px;font-size:9px}
+  #panel-view .store-overview-card{grid-template-columns:70px minmax(0,1fr);gap:9px}
+  #panel-view .store-overview-card>img{height:70px}
+}
+@media(prefers-reduced-motion:reduce){#panel-view *{scroll-behavior:auto!important;transition:none!important}}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=single-session-20261213-01" defer></script>
@@ -2557,7 +2683,8 @@ body[data-theme="dark"] .panel-view .store-form-section-label small{color:#aab9c
   <section class="app-view panel-view" id="panel-view" aria-label="Panel" hidden>
     <div class="store-panel-wrap">
       <div class="store-panel-heading">
-        <h1>Panel</h1><p>Tu negocio, tus productos y tu diseño en un solo lugar.</p>
+        <div class="panel-heading-copy"><span class="panel-kicker">CUBARED · ESPACIO DE NEGOCIO</span><h1>Panel de control</h1><p>Todo lo que necesitas para gestionar tu tienda, en un solo lugar.</p></div>
+        <span class="panel-heading-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>
       <div id="store-message" class="store-message" role="status" aria-live="polite"></div>
       <div id="store-loading" class="store-card store-loading" hidden><span class="store-loader"></span><p>Cargando tu espacio…</p></div>
@@ -2589,11 +2716,17 @@ body[data-theme="dark"] .panel-view .store-form-section-label small{color:#aab9c
         </form>
       </section>
       <div id="store-manage" hidden>
+        <section class="panel-dashboard-summary" aria-label="Resumen de tu tienda">
+          <div class="panel-summary-title"><span>RESUMEN</span><strong>Tu negocio, de un vistazo</strong></div>
+          <div class="panel-summary-data">
+            
+          </div>
+        </section>
         <section class="store-overview-card" id="store-overview-panel">
           <img id="owned-store-cover" src="" alt="">
           <div class="store-overview-copy"><span class="store-plan-pill">PLAN GRATIS</span><h2 id="owned-store-name"></h2><p id="owned-store-description"></p><span class="store-overview-location" id="owned-store-location"></span></div>
         </section>
-        <nav class="store-panel-quicknav" aria-label="Secciones del panel"><a href="#store-design-panel">Diseño de tienda</a><a href="#product-create-panel">Añadir productos</a><a href="#product-catalog-panel">Organizar productos</a></nav>
+        <nav class="store-panel-quicknav" aria-label="Secciones del panel"><a href="#store-design-panel"><span>01</span> Mi tienda</a><a href="#product-create-panel"><span>02</span> Añadir producto</a><a href="#product-catalog-panel"><span>03</span> Catálogo</a></nav>
         <section class="store-card store-edit-card" id="store-design-panel">
           <div class="store-card-heading"><div><span class="store-step">TU TIENDA</span><h2>Diseño y datos</h2><p>Personaliza la apariencia y actualiza tu información.</p></div><button class="account-primary" type="button" id="toggle-store-edit">Editar tienda <span>→</span></button></div>
           <form id="store-edit-form" class="store-form store-full-edit-form" hidden>
