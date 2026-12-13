@@ -13,30 +13,25 @@
   const client = window.cubaRedSupabase;
   const history = [];
   let busy = false;
-  let observedSession = null;
-  let authReady = false;
+  let observedSession = window.cubaRedSession || null;
+  let authReady = Boolean(window.cubaRedAuthReady);
   client?.auth.onAuthStateChange((event, session) => {
     observedSession = session || null;
     if (event === "INITIAL_SESSION") authReady = true;
   });
 
   async function resolveSession() {
-    // Supabase may still be restoring persisted auth when the assistant is opened.
-    const first = await client.auth.getSession();
-    if (first.data?.session) return first.data.session;
-    if (observedSession) return observedSession;
-    if (!authReady) {
-      await new Promise(resolve => {
-        const started = Date.now();
-        const check = () => {
-          if (authReady || observedSession || Date.now() - started >= 2500) resolve();
-          else setTimeout(check, 50);
-        };
-        check();
-      });
+    // Reutiliza la sesión centralizada; no vuelve a consultar /token.
+    if (window.cubaRedAuthReady) return window.cubaRedSession || observedSession || null;
+    if (window.cubaRedSessionReady) {
+      try {
+        return await Promise.race([
+          window.cubaRedSessionReady,
+          new Promise(resolve => setTimeout(() => resolve(null), 2500))
+        ]) || observedSession || null;
+      } catch (_) {}
     }
-    const second = await client.auth.getSession();
-    return second.data?.session || observedSession || null;
+    return observedSession || null;
   }
 
   function addMessage(text, who = "assistant") {
