@@ -118,11 +118,12 @@
     if (!products.length) { target.innerHTML = '<div class="store-products-empty">Todavía no has añadido productos.</div>'; return; }
     target.innerHTML = products.map((product) => {
       const url = imageUrl(product.image_path);
-      return '<article class="managed-product">' +
+      const frame = ["none","soft","strong"].includes(product.frame_style) ? product.frame_style : "soft";
+      return '<article class="managed-product managed-product-frame-' + frame + '"' + (ownerView ? ' draggable="true" data-product-card="' + esc(product.id) + '"' : '') + '>' +
         (url ? '<img src="' + esc(url) + '" alt="' + esc(product.name) + '" loading="lazy">' : '<div class="managed-product-placeholder">CR</div>') +
         '<div class="managed-product-copy"><strong>' + esc(product.name) + '</strong><span>' + esc(product.price_label || "Consultar") + '</span>' +
         (product.description ? '<p>' + esc(product.description) + '</p>' : '') + '</div>' +
-        (ownerView ? '<div class="managed-product-actions"><button class="product-edit" type="button" data-edit-product="' + esc(product.id) + '">Editar</button><button class="product-delete" type="button" data-remove-product="' + esc(product.id) + '" aria-label="Eliminar ' + esc(product.name) + '">Eliminar</button></div>' : '') +
+        (ownerView ? '<div class="managed-product-actions"><span class="product-drag-handle" aria-hidden="true">⠿ Mover</span><span class="product-order-controls"><button type="button" data-move-product="up" data-product-id="' + esc(product.id) + '" aria-label="Mover ' + esc(product.name) + ' arriba">↑</button><button type="button" data-move-product="down" data-product-id="' + esc(product.id) + '" aria-label="Mover ' + esc(product.name) + ' abajo">↓</button></span><button class="product-edit" type="button" data-edit-product="' + esc(product.id) + '">Editar</button><button class="product-delete" type="button" data-remove-product="' + esc(product.id) + '" aria-label="Eliminar ' + esc(product.name) + '">Eliminar</button></div>' : '') +
         '</article>';
     }).join("");
   }
@@ -161,7 +162,7 @@
   }
   async function loadOwnedProducts() {
     if (!currentStore) return;
-    const result = await supa.from("products").select("id,store_id,name,description,price_label,image_path,created_at").eq("store_id",currentStore.id).order("created_at",{ascending:false});
+    const result = await supa.from("products").select("id,store_id,name,description,price_label,image_path,frame_style,display_order,created_at").eq("store_id",currentStore.id).order("display_order",{ascending:true}).order("created_at",{ascending:false});
     if (result.error) throw result.error;
     currentProducts = result.data || [];
     const productLimit = currentPlan.limit;
@@ -322,7 +323,8 @@
       '<div class="store-detail-products-heading"><h3>Productos</h3><span>' + products.length + (products.length === 1 ? ' producto' : ' productos') + '</span></div>' +
       (products.length ? '<div class="store-detail-products">' + products.map((product) => {
         const photo = imageUrl(product.image_path);
-        return '<article class="store-detail-product">' +
+        const frame = ["none","soft","strong"].includes(product.frame_style)?product.frame_style:"soft";
+        return '<article class="store-detail-product store-detail-product-frame-' + frame + '">' +
           (photo ? '<img class="store-detail-product-image" src="' + esc(photo) + '" alt="' + esc(product.name) + '" loading="lazy">' : '<div class="store-detail-product-placeholder">CR</div>') +
           '<div class="store-detail-product-copy"><h4>' + esc(product.name) + '</h4>' +
           (product.description ? '<p>' + esc(product.description) + '</p>' : '') +
@@ -548,7 +550,7 @@
     if (directoryStores.length) {
       const ids = directoryStores.map((store) => store.id);
       const [productResult,reviewResult] = await Promise.all([
-        supa.from("products").select("id,store_id,name,description,price_label,image_path,created_at").in("store_id",ids).order("created_at",{ascending:false}),
+        supa.from("products").select("id,store_id,name,description,price_label,image_path,frame_style,display_order,created_at").in("store_id",ids).order("display_order",{ascending:true}).order("created_at",{ascending:false}),
         supa.from("store_reviews").select("store_id,rating").in("store_id",ids)
       ]);
       (productResult.data || []).forEach((product) => {
@@ -702,7 +704,7 @@
         uploadedPath = currentUser.id + "/" + currentStore.id + "/products/" + crypto.randomUUID() + "." + extensionFor(file);
         await uploadImage(file,uploadedPath);
       }
-      const result = await supa.from("products").insert({store_id:currentStore.id,name,description,price_label:price,image_path:uploadedPath});
+      const result = await supa.from("products").insert({store_id:currentStore.id,name,description,price_label:price,image_path:uploadedPath,frame_style:$("product-frame-style")?.value||"soft",display_order:currentProducts.length});
       if (result.error) throw result.error;
       productForm.reset(); $("product-image-filename").textContent = "Foto opcional";
       await loadOwnedProducts(); await loadDirectory();
@@ -712,6 +714,61 @@
       const message = error && error.message ? error.message : "";
       showMessage(message.indexOf("FREE_PRODUCT_LIMIT_REACHED") >= 0 ? "Alcanzaste el límite de productos de tu plan. Actualiza tu plan para ampliar tu catálogo." : "No se pudo guardar el producto: " + (message || "comprueba tu conexión"),"error");
     } finally { busy(productForm,false); }
+  });
+
+
+  async function saveProductOrder() {
+    if(!currentStore||!currentUser)return;
+    const updates=currentProducts.map((product,index)=>supa.from("products").update({display_order:index}).eq("id",product.id).eq("store_id",currentStore.id));
+    const results=await Promise.all(updates);
+    const failed=results.find(result=>result.error);
+    if(failed){showMessage("No se pudo guardar el nuevo orden. Inténtalo otra vez.","error");await loadOwnedProducts();return;}
+    currentProducts=currentProducts.map((product,index)=>({...product,display_order:index}));
+    renderProducts(currentProducts,"managed-products",true);
+    await loadDirectory();
+    showMessage("Orden de productos guardado.","success");
+  }
+  const managedProducts=$("managed-products");
+  let draggedProductId=null;
+  managedProducts?.addEventListener("dragstart",event=>{
+    const card=event.target.closest("[data-product-card]");
+    if(!card)return;
+    draggedProductId=card.dataset.productCard;
+    card.classList.add("is-dragging");
+    if(event.dataTransfer){event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",draggedProductId);}
+  });
+  managedProducts?.addEventListener("dragover",event=>{
+    const card=event.target.closest("[data-product-card]");
+    if(!card||!draggedProductId)return;
+    event.preventDefault();
+    managedProducts.querySelectorAll(".is-drop-target").forEach(node=>node.classList.remove("is-drop-target"));
+    card.classList.add("is-drop-target");
+  });
+  managedProducts?.addEventListener("drop",async event=>{
+    const target=event.target.closest("[data-product-card]");
+    if(!target||!draggedProductId)return;
+    event.preventDefault();
+    const from=currentProducts.findIndex(item=>item.id===draggedProductId);
+    const to=currentProducts.findIndex(item=>item.id===target.dataset.productCard);
+    if(from<0||to<0||from===to)return;
+    const next=[...currentProducts], [moved]=next.splice(from,1);next.splice(to,0,moved);
+    currentProducts=next;draggedProductId=null;
+    renderProducts(currentProducts,"managed-products",true);
+    await saveProductOrder();
+  });
+  managedProducts?.addEventListener("dragend",()=>{
+    draggedProductId=null;
+    managedProducts.querySelectorAll(".is-dragging,.is-drop-target").forEach(node=>node.classList.remove("is-dragging","is-drop-target"));
+  });
+  managedProducts?.addEventListener("click",async event=>{
+    const move=event.target.closest("[data-move-product]");
+    if(!move)return;
+    const index=currentProducts.findIndex(item=>item.id===move.dataset.productId);
+    const nextIndex=index+(move.dataset.moveProduct==="up"?-1:1);
+    if(index<0||nextIndex<0||nextIndex>=currentProducts.length)return;
+    const next=[...currentProducts], [moved]=next.splice(index,1);next.splice(nextIndex,0,moved);
+    currentProducts=next;renderProducts(currentProducts,"managed-products",true);
+    await saveProductOrder();
   });
 
   $("managed-products")?.addEventListener("click",async(event)=>{
@@ -727,6 +784,7 @@
       form.innerHTML='<div class="account-field"><label>Nombre</label><input name="name" maxlength="120" required value="'+esc(product.name)+'"></div>'+
         '<div class="account-field"><label>Descripción</label><textarea name="description" maxlength="1200" rows="3">'+esc(product.description||"")+'</textarea></div>'+
         '<div class="account-field"><label>Precio</label><input name="price_label" maxlength="60" value="'+esc(product.price_label||"Consultar")+'"></div>'+
+        '<div class="account-field"><label>Marco del producto</label><select name="frame_style"><option value="soft"'+((product.frame_style||"soft")==="soft"?" selected":"")+'>Marco suave</option><option value="strong"'+(product.frame_style==="strong"?" selected":"")+'>Marco destacado</option><option value="none"'+(product.frame_style==="none"?" selected":"")+'>Sin marco</option></select></div>'+ 
         '<div class="account-field"><label>Cambiar foto (opcional)</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></div>'+
         '<div class="managed-product-edit-actions"><button type="submit" class="account-primary">Guardar producto</button><button type="button" class="product-edit-cancel">Cancelar</button></div>';
       card.insertAdjacentElement("afterend",form);
@@ -769,7 +827,8 @@
         newPath=currentUser.id+"/"+currentStore.id+"/products/"+crypto.randomUUID()+"."+extensionFor(file);
         await uploadImage(file,newPath);
       }
-      const update={name,description,price_label:price};
+      const frameStyle=["none","soft","strong"].includes(values.get("frame_style"))?String(values.get("frame_style")):"soft";
+      const update={name,description,price_label:price,frame_style:frameStyle};
       if(newPath)update.image_path=newPath;
       const result=await supa.from("products").update(update).eq("id",product.id).eq("store_id",currentStore.id);
       if(result.error)throw result.error;
