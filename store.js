@@ -231,6 +231,19 @@
     if(label)label.textContent="Fondo "+bg.toUpperCase()+" · Botones "+({solid:"rellenos",outline:"contorno",pill:"redondeados"}[buttonStyle]||"rellenos");
     const swatches=$("store-design-preview-swatches");
     if(swatches)swatches.innerHTML='<i style="background:'+colors.primary+'"></i><i style="background:'+colors.accent+'"></i><i style="background:'+bg+';border:1px solid #d8e0ea"></i>';
+    const previewPage=preview.querySelector(".store-design-preview-page");
+    const savedBackground=currentStore.background_image_path?imageUrl(currentStore.background_image_path):"";
+    if(previewPage){
+      previewPage.style.backgroundImage=savedBackground?'linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.88)),url("'+savedBackground+'")':"none";
+      previewPage.style.backgroundSize="cover";
+      previewPage.style.backgroundPosition="center";
+    }
+    const backgroundFile=$("edit-store-background-image")?.files?.[0];
+    if(backgroundFile&&previewPage){
+      const reader=new FileReader();
+      reader.onload=()=>{previewPage.style.backgroundImage='linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.88)),url("'+String(reader.result||"")+'")';};
+      reader.readAsDataURL(backgroundFile);
+    }
   }
   function withTimeout(promise,ms=15000){
     return new Promise((resolve,reject)=>{
@@ -774,6 +787,8 @@
       const result = await supa.from("products").insert({store_id:currentStore.id,name,description,price_label:price,image_path:uploadedPath,frame_style:$("product-frame-style")?.value||"soft",display_order:currentProducts.length});
       if (result.error) throw result.error;
       productForm.reset(); $("product-image-filename").textContent = "Foto opcional";
+      const productPreview=$("product-image-preview");
+      if(productPreview){productPreview.removeAttribute("src");productPreview.hidden=true;}
       await loadOwnedProducts(); await loadDirectory();
       showMessage("Producto añadido correctamente.","success");
     } catch (error) {
