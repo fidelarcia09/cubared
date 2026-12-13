@@ -1933,12 +1933,54 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
 .public-store-card::before,
 .public-store-card::after{content:none!important;display:none!important}
 
+
+/* Panel CubaRed: jerarquía compacta y controles de organización. */
+.store-panel-heading{display:flex;align-items:end;justify-content:space-between;gap:14px;margin-bottom:18px}
+.store-panel-heading p{margin:0;color:#718093;font-size:13px}
+.store-panel-quicknav{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 22px;padding:10px;border:1px solid #e6ebf1;border-radius:14px;background:#fff;position:sticky;top:76px;z-index:8}
+.store-panel-quicknav a{padding:9px 13px;border-radius:9px;background:#f2f6fb;color:#174575;font-size:12px;font-weight:700}
+.store-panel-quicknav a:hover{background:#e5eef8}
+.store-edit-card,.product-create-card,.managed-products-card{border:1px solid #e6ebf1;box-shadow:0 8px 26px rgba(18,59,112,.055)}
+.store-card-heading p{max-width:480px}
+.store-management-grid{align-items:start;gap:18px}
+.managed-products{display:grid;gap:11px}
+.managed-product{position:relative;display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:13px;padding:12px;border:1px solid #e6ebf1;border-radius:14px;background:#fff;transition:border-color .18s,box-shadow .18s,transform .18s}
+.managed-product.is-dragging{opacity:.45;border-style:dashed}
+.managed-product.is-drop-target{border-color:#2c73b9;box-shadow:0 0 0 3px rgba(44,115,185,.12)}
+.managed-product-frame-none{border:1px solid transparent}
+.managed-product-frame-soft{border:1px solid #e2e9f1}
+.managed-product-frame-strong{border:2px solid var(--store-primary,#123b70);box-shadow:0 5px 18px rgba(18,59,112,.1)}
+.managed-product>img,.managed-product-placeholder{width:92px;height:88px;object-fit:cover;border-radius:10px}
+.managed-product-copy{min-width:0}
+.managed-product-copy strong{display:block;color:#183653;font-size:14px}
+.managed-product-copy p{margin:5px 0 0;color:#718093;font-size:11px;line-height:1.45}
+.managed-product-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.managed-product-actions button{font-size:11px}
+.product-order-controls{display:flex;gap:4px;margin-right:4px}
+.product-order-controls button{width:29px;height:29px;padding:0;border:1px solid #dfe7f0;border-radius:8px;background:#f8fafc;color:#174575;font-weight:800;cursor:pointer}
+.product-drag-handle{display:inline-flex;align-items:center;gap:5px;color:#8290a0;font-size:10px;font-weight:700;cursor:grab}
+.managed-product-edit{grid-column:1/-1;margin-top:8px}
+.store-detail-product-frame-none{border:1px solid transparent}
+.store-detail-product-frame-soft{border:1px solid rgba(18,59,112,.12);box-shadow:0 5px 18px rgba(18,59,112,.045)}
+.store-detail-product-frame-strong{border:2px solid var(--store-primary,#123b70);box-shadow:0 10px 24px rgba(18,59,112,.12)}
+.store-detail-product{border-radius:16px;overflow:hidden}
+@media(max-width:760px){
+ .store-panel-heading{display:block}
+ .store-panel-heading p{margin-top:4px}
+ .store-panel-quicknav{top:64px;gap:6px;padding:8px}
+ .store-panel-quicknav a{font-size:11px;padding:8px 10px}
+ .store-management-grid{grid-template-columns:1fr}
+ .managed-product{grid-template-columns:72px minmax(0,1fr);gap:10px}
+ .managed-product>img,.managed-product-placeholder{width:72px;height:74px}
+ .managed-product-actions{grid-column:1/-1;justify-content:flex-start}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=info-guide-20261212-01" defer></script>
   <script src="auth.js?v=account-session-password-fix-20261212-01" defer></script>
 <script src="assistant.js?v=session-restore-20261212-01" defer></script>
-  <script src="store.js?v=store-design-session-fix-20261212-02" defer></script>
+  <script src="store.js?v=panel-layout-20261212-02" defer></script>
   <script src="plans.js?v=auth-callback-safe-20261212-02" defer></script>
 </head>
 <body>
@@ -2308,7 +2350,7 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
   <section class="app-view panel-view" id="panel-view" aria-label="Panel" hidden>
     <div class="store-panel-wrap">
       <div class="store-panel-heading">
-        <h1>Panel</h1>
+        <h1>Panel</h1><p>Tu negocio, tus productos y tu diseño en un solo lugar.</p>
       </div>
       <div id="store-message" class="store-message" role="status" aria-live="polite"></div>
       <div id="store-loading" class="store-card store-loading" hidden><span class="store-loader"></span><p>Cargando tu espacio…</p></div>
@@ -2340,12 +2382,13 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
         </form>
       </section>
       <div id="store-manage" hidden>
-        <section class="store-overview-card">
+        <section class="store-overview-card" id="store-overview-panel">
           <img id="owned-store-cover" src="" alt="">
           <div class="store-overview-copy"><span class="store-plan-pill">PLAN GRATIS</span><h2 id="owned-store-name"></h2><p id="owned-store-description"></p><span class="store-overview-location" id="owned-store-location"></span></div>
         </section>
-        <section class="store-card store-edit-card">
-          <div class="store-card-heading"><div><span class="store-step">CENTRO DE PERSONALIZACIÓN</span><h2>Editar mi tienda</h2><p>Actualiza toda la información, el contacto, la ubicación, la portada y la identidad visual de tu negocio.</p></div><button class="account-primary" type="button" id="toggle-store-edit">Editar tienda <span>→</span></button></div>
+        <nav class="store-panel-quicknav" aria-label="Secciones del panel"><a href="#store-design-panel">Diseño de tienda</a><a href="#product-create-panel">Añadir productos</a><a href="#product-catalog-panel">Organizar productos</a></nav>
+        <section class="store-card store-edit-card" id="store-design-panel">
+          <div class="store-card-heading"><div><span class="store-step">TU TIENDA</span><h2>Diseño y datos</h2><p>Personaliza la apariencia y actualiza tu información.</p></div><button class="account-primary" type="button" id="toggle-store-edit">Editar tienda <span>→</span></button></div>
           <form id="store-edit-form" class="store-form store-full-edit-form" hidden>
             <div class="store-form-grid">
               <div class="store-form-section-label store-field-wide"><span>01</span><div><strong>Información del negocio</strong><small>Nombre y presentación pública.</small></div></div>
@@ -2385,20 +2428,21 @@ body[data-theme="dark"] .store-tier-badge.plan-partner{background:#493817;color:
           <span class="review-style-status" id="review-style-status" role="status" aria-live="polite"></span>
         </section>
         <div class="store-management-grid">
-          <section class="store-card product-create-card">
-            <div class="store-card-heading"><div><span class="store-step">CATÁLOGO · NUEVO</span><h2>Añadir producto</h2><p>Completa los datos y publica un artículo en tu tienda.</p></div></div>
+          <section class="store-card product-create-card" id="product-create-panel">
+            <div class="store-card-heading"><div><span class="store-step">CATÁLOGO</span><h2>Nuevo producto</h2><p>Añade un artículo a tu tienda.</p></div></div>
             <div class="product-limit-row"><strong id="product-count">0 de 5 productos</strong><span id="current-plan-label">Plan Gratis</span></div>
             <div class="product-progress"><span id="product-progress"></span></div>
             <form id="product-create-form" class="store-form" novalidate>
               <div class="account-field"><label for="product-name">Nombre del producto</label><input id="product-name" type="text" maxlength="120" placeholder="Ej. Camisa de lino" required></div>
               <div class="account-field"><label for="product-description">Descripción</label><textarea id="product-description" maxlength="1200" rows="3" placeholder="Detalles del producto…"></textarea></div>
               <div class="account-field"><label for="product-price">Precio</label><input id="product-price" type="text" maxlength="60" placeholder="Ej. 500 CUP o 5 USD"><small>Puedes escribir el precio y la moneda como los anuncias.</small></div>
+              <div class="account-field"><label for="product-frame-style">Marco del producto</label><select id="product-frame-style"><option value="soft">Marco suave</option><option value="strong">Marco destacado</option><option value="none">Sin marco</option></select></div>
               <div class="account-field"><label for="product-image-file">Foto del producto</label><label class="store-upload store-upload-compact" for="product-image-file"><span class="store-upload-icon">↑</span><span><strong>Seleccionar foto</strong><small id="product-image-filename">Foto opcional</small></span><span class="store-upload-limit">Máx. 5 MB</span></label><input class="store-file-input" id="product-image-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></div>
               <button class="account-primary store-submit" id="product-submit" type="submit">Añadir producto</button>
             </form>
           </section>
-          <section class="store-card managed-products-card">
-            <div class="store-card-heading"><div><span class="store-step">CATÁLOGO · ADMINISTRACIÓN</span><h2>Tus productos</h2><p>Revisa y administra los artículos publicados.</p></div></div>
+          <section class="store-card managed-products-card" id="product-catalog-panel">
+            <div class="store-card-heading"><div><span class="store-step">ORDEN Y ESTILO</span><h2>Tus productos</h2><p>Arrastra para cambiar el orden o usa las flechas.</p></div></div>
             <div id="managed-products" class="managed-products"></div>
           </section>
         </div>
