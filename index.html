@@ -2459,6 +2459,77 @@ body[data-theme="dark"] #panel-view .managed-product{background:#101d30;border-c
 #panel-view .store-form .account-field input,#panel-view .store-form .account-field textarea,#panel-view .store-form .account-field select{background:#fff!important;border-color:#dce5ef!important;color:var(--ink)!important}
 #panel-view .store-form .account-field small{color:var(--muted)}
 @media(max-width:390px){#panel-view .store-panel-wrap{padding-inline:11px}#panel-view .store-panel-heading{gap:6px}#panel-view .panel-heading-copy h1{font-size:15px}#panel-view .store-panel-quicknav{gap:6px}#panel-view .store-panel-quicknav a{padding:8px 6px;font-size:10px;gap:5px}#panel-view .store-panel-quicknav a svg{width:19px;height:19px}#panel-view .managed-product>img,#panel-view .managed-product-placeholder{height:88px}}
+
+/* Corrección móvil: selector de diseños de reseñas */
+#panel-view .review-style-options{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  align-items:stretch;
+  min-width:0;
+}
+#panel-view .review-style-option{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:8px;
+  width:100%;
+  min-width:0;
+  min-height:0;
+  overflow:hidden;
+  overflow-wrap:normal;
+  word-break:normal;
+  white-space:normal;
+}
+#panel-view .review-style-option input{
+  align-self:flex-start;
+  flex:none;
+  margin:0 0 2px;
+}
+#panel-view .review-style-option strong,
+#panel-view .review-style-option small{
+  display:block;
+  width:100%;
+  min-width:0;
+  overflow-wrap:normal;
+  word-break:normal;
+  white-space:normal;
+  line-height:1.35;
+}
+#panel-view .review-style-preview{
+  display:flex;
+  width:100%;
+  min-width:0;
+  height:42px;
+  flex:none;
+  margin:0;
+}
+@media(max-width:760px){
+  #panel-view .review-style-options{
+    display:flex;
+    gap:10px;
+    width:100%;
+    max-width:100%;
+    margin:12px 0;
+    padding:2px 2px 10px;
+    overflow-x:auto;
+    overflow-y:hidden;
+    overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    -webkit-overflow-scrolling:touch;
+  }
+  #panel-view .review-style-option{
+    flex:0 0 min(72%,230px);
+    width:min(72%,230px);
+    min-height:174px;
+    padding:12px;
+    scroll-snap-align:start;
+  }
+  #panel-view .review-style-option strong{font-size:13px}
+  #panel-view .review-style-option small{font-size:11px}
+  #panel-view .review-style-preview{height:52px}
+}
+
 </style>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="app.js?v=single-session-20261213-01" defer></script>
