@@ -292,6 +292,77 @@ body.store-open .view.store-detail-active #createdStoresList .store-contact-acti
  }
 }
 
+
+/* Tarjetas de producto cuadradas, compactas y uniformes */
+body.store-open .view.store-detail-active #createdStoresList .store-detail-products{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:11px!important;
+ padding:0 12px!important;
+ align-items:stretch!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-product{
+ aspect-ratio:1/1!important;
+ min-width:0!important;
+ min-height:0!important;
+ height:auto!important;
+ display:flex!important;
+ flex-direction:column!important;
+ overflow:hidden!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-product-photo{
+ flex:1 1 auto!important;
+ min-height:0!important;
+ height:auto!important;
+ width:100%!important;
+ overflow:hidden!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-product-photo img{
+ display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-product-info{
+ flex:0 0 auto!important;
+ min-height:0!important;
+ padding:7px 8px 8px!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-product-info>strong{
+ display:-webkit-box!important;
+ -webkit-box-orient:vertical!important;
+ -webkit-line-clamp:2!important;
+ overflow:hidden!important;
+ min-height:0!important;
+ max-height:2.5em!important;
+ font-size:12px!important;
+ line-height:1.25!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-product-buy{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:space-between!important;
+ gap:5px!important;
+ margin:6px -8px -8px!important;
+ padding:7px 8px 8px!important;
+ min-width:0!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-product-buy>b{
+ min-width:0!important;font-size:12px!important;white-space:nowrap!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-product-buy .store-add-labeled{
+ height:29px!important;min-height:29px!important;padding:0 7px!important;
+ gap:4px!important;font-size:10px!important;border-radius:8px!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-product-buy .store-add-labeled svg{
+ width:14px!important;height:14px!important;flex-basis:14px!important;
+}
+@media(max-width:390px){
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-products{gap:9px!important;padding:0 10px!important}
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-product-info{padding:6px 7px 7px!important}
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-product-info>strong{font-size:11px!important}
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-product-buy{margin:5px -7px -7px!important;padding:6px 7px 7px!important}
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-product-buy>b{font-size:11px!important}
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-product-buy .store-add-labeled{height:27px!important;min-height:27px!important;font-size:9px!important;padding:0 6px!important}
+}
+
 </style>
 </head>
 <body>
