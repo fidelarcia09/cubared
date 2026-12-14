@@ -578,6 +578,40 @@ body.store-open .view.store-detail-active #createdStoresList .store-review-card{
  .hero-art{right:28px;width:140px;height:150px;font-size:82px}
  .hero-cta{font-size:10px;padding:10px 14px}
 }
+
+/* CubaRed · carrusel: jerarquía y espacios seguros */
+.hero-wrap{padding:12px 14px 0}
+.hero{height:auto;min-height:0}
+.hero-track{height:clamp(218px,58vw,246px)}
+.hero-slide{display:flex;align-items:stretch;box-sizing:border-box;padding:0;isolation:isolate}
+.hero-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;width:68%;max-width:68%;min-width:0;height:100%;box-sizing:border-box;padding:18px 4px 18px 18px}
+.hero .promo{max-width:100%;font-size:8px;line-height:1.25;letter-spacing:.07em;white-space:normal;padding:5px 7px}
+.hero h1{font-size:clamp(19px,5.4vw,24px);line-height:1.08;letter-spacing:-.55px;margin:10px 0 7px;overflow-wrap:anywhere}
+.hero p{font-size:11px;line-height:1.4;margin:0 0 12px;max-width:100%;color:#eaf4ff}
+.hero-cta{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;max-width:100%;min-height:36px;box-sizing:border-box;padding:9px 11px;font-size:9px;line-height:1.2;white-space:normal;text-align:center;border-radius:10px}
+.hero-art{z-index:1;right:12px;top:50%;bottom:auto;transform:translateY(-50%) rotate(-5deg);width:27%;max-width:112px;height:clamp(96px,29vw,132px);font-size:clamp(46px,13vw,68px);border-radius:23px;background:linear-gradient(145deg,#ffffff20,#ffffff08);border:1px solid #ffffff24;filter:drop-shadow(0 9px 8px #08264c40)}
+.dots{align-items:center;justify-content:center;gap:9px;padding:10px 0 2px;min-height:20px}
+.dots button{width:7px;height:7px;min-width:7px;min-height:7px;padding:0;cursor:pointer}
+.dots button.active{width:21px;min-width:21px}
+.category-strip{padding:12px 18px 5px}
+@media(max-width:360px){
+ .hero-track{height:232px}
+ .hero-content{width:69%;max-width:69%;padding:15px 3px 15px 14px}
+ .hero h1{font-size:19px;margin:8px 0 6px}
+ .hero p{font-size:10px;line-height:1.35;margin-bottom:9px}
+ .hero .promo{font-size:7px}
+ .hero-cta{min-height:34px;padding:8px 9px;font-size:8.5px}
+ .hero-art{right:8px;width:25%;height:92px;font-size:45px}
+}
+@media(min-width:600px){
+ .hero-wrap{max-width:760px;margin:0 auto;padding-top:14px}
+ .hero-track{height:248px}
+ .hero-content{width:70%;max-width:70%;padding-left:30px}
+ .hero h1{font-size:29px}
+ .hero p{font-size:12px;max-width:390px}
+ .hero-cta{font-size:10px;padding:10px 14px}
+ .hero-art{right:34px;width:150px;max-width:150px;height:160px;font-size:84px}
+}
 </style>
 </head>
 <body>
