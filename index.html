@@ -236,6 +236,62 @@ body.store-open .view.store-detail-active #createdStoresList .store-add-labeled 
  body.store-open .view.store-detail-active #createdStoresList .store-contact-actions .store-contact{height:52px!important;min-height:52px!important;font-size:13px!important}
 }
 
+
+/* Ajuste final de proporciones: portada horizontal y contenido compacto dentro */
+body.store-open .view.store-detail-active #createdStoresList .store-detail-hero{
+ height:clamp(270px,74vw,330px)!important;
+ min-height:270px!important;
+ overflow:hidden!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-hero:after{
+ inset:20% 0 0!important;
+ background:linear-gradient(180deg,transparent 8%,rgba(4,18,38,.88) 100%)!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-hero-identity{
+ left:16px!important;right:14px!important;bottom:72px!important;
+ gap:11px!important;align-items:flex-end!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-logo{
+ width:88px!important;height:88px!important;flex:0 0 88px!important;
+ border-radius:18px!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-heading{padding-bottom:2px!important}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-heading h2{
+ font-size:clamp(17px,4.7vw,23px)!important;margin:3px 0!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-detail-heading p{font-size:11px!important;margin:3px 0!important}
+body.store-open .view.store-detail-active #createdStoresList .store-contact-actions{
+ left:13px!important;right:13px!important;bottom:12px!important;gap:10px!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-contact-actions .store-contact{
+ height:48px!important;min-height:48px!important;border-radius:13px!important;font-size:13px!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-contact-actions .store-contact svg{
+ width:20px!important;height:20px!important;flex-basis:20px!important;
+}
+@media(max-width:390px){
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-hero{
+  height:280px!important;min-height:280px!important;
+ }
+ body.store-open .view.store-detail-active #createdStoresList .store-hero-identity{
+  left:12px!important;right:10px!important;bottom:68px!important;gap:9px!important;
+ }
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-logo{
+  width:78px!important;height:78px!important;flex-basis:78px!important;border-radius:16px!important;
+ }
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-heading h2{font-size:17px!important}
+ body.store-open .view.store-detail-active #createdStoresList .store-detail-heading p{font-size:10px!important}
+ body.store-open .view.store-detail-active #createdStoresList .store-contact-actions{
+  left:10px!important;right:10px!important;bottom:10px!important;gap:8px!important;
+ }
+ body.store-open .view.store-detail-active #createdStoresList .store-contact-actions .store-contact{
+  height:45px!important;min-height:45px!important;padding:8px 5px!important;font-size:12px!important;
+ }
+ body.store-open .view.store-detail-active #createdStoresList .store-contact-actions .store-contact svg{
+  width:18px!important;height:18px!important;flex-basis:18px!important;
+ }
+}
+
 </style>
 </head>
 <body>
