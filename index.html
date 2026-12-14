@@ -441,12 +441,18 @@ body.store-open .app{
 }
 body.store-open main{min-height:0!important}
 
-/* CubaRed: velo de color más claro sobre la portada de la tienda */
+/* CubaRed: portada nítida y sin velo borroso */
 body.store-open .view.store-detail-active #createdStoresList .store-detail-hero:before{
-  background:linear-gradient(115deg,rgba(91,166,255,.42),rgba(64,190,225,.30) 52%,rgba(210,235,255,.22))!important;
-  backdrop-filter:blur(2px) saturate(1.12)!important;
-  -webkit-backdrop-filter:blur(2px) saturate(1.12)!important;
+  background:linear-gradient(115deg,rgba(18,59,112,.12),rgba(23,105,194,.06) 52%,rgba(210,235,255,.03))!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
 }
+body.store-open .view.store-detail-active #createdStoresList .store-detail-hero .store-detail-cover-image{
+  filter:none!important;
+  opacity:1!important;
+  image-rendering:auto;
+}
+
 
 
 /* Opiniones protagonistas e independientes para cada tienda */
