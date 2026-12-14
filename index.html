@@ -91,94 +91,41 @@ main{padding:8px 0 24px}.hero-wrap{padding:8px 12px 0}.hero{height:190px;border-
 @media(min-width:600px){.design-workspace{grid-template-columns:minmax(245px,.9fr) minmax(0,1.1fr);align-items:start}.design-preview-area{position:sticky;top:12px}}
 .public-stores-grid{display:grid;grid-template-columns:1fr;gap:10px}.store-detail-active #createdStoresList{background:var(--store-bg);border-radius:16px;padding:8px}#createdStoresList .store-detail-hero{background:var(--store-header);box-shadow:none}#createdStoresList .store-business-summary{background:var(--store-surface);border:1px solid var(--store-border);border-radius:14px;padding:12px;color:var(--store-text)}#createdStoresList .store-business-summary-main h3,#createdStoresList .store-products-title h3,#createdStoresList .store-detail-section h3{color:var(--store-text)}#createdStoresList .store-business-summary-main p,#createdStoresList .store-summary-meta,#createdStoresList .store-detail-section p{color:var(--store-text);opacity:.72}#createdStoresList .store-summary-icon{background:var(--store-bg)}#createdStoresList .store-products-divider{background:var(--store-border)}#createdStoresList .store-category-chip{background:var(--store-surface);border-color:var(--store-border);color:var(--store-primary)}#createdStoresList .store-category-chip.active{background:var(--store-primary);border-color:var(--store-primary);color:#fff}#createdStoresList .store-detail-products .product{background:var(--store-surface);border:1px solid var(--store-border);border-radius:12px;padding:7px}#createdStoresList .store-detail-products .product-name{color:var(--store-text)}#createdStoresList .store-detail-products .price{color:var(--store-primary)}#createdStoresList .store-detail-products .add{background:var(--store-button)}#createdStoresList .store-reviews-empty{background:var(--store-surface);border:1px solid var(--store-border);color:var(--store-text)}
 .store-detail-hero{position:relative;isolation:isolate;overflow:hidden;min-height:142px}.store-detail-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.store-detail-hero:has(.store-detail-cover-image)::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#071b35d9,#123b70a8 60%,#123b7050);z-index:1}.store-detail-hero-content{position:relative;z-index:2;display:flex;align-items:center;gap:14px;width:100%;min-width:0}.store-detail-logo{box-shadow:0 3px 14px #071b3540}.store-cover-photo-preview{width:112px;height:68px}.store-cover-photo-preview img{width:100%;height:100%;object-fit:cover}.store-cover-photo-box{align-items:center}.store-theme-preview .store-detail-hero{min-height:120px}.design-presets{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.design-presets button{min-height:42px;font-size:10px;padding:8px 9px;border-radius:11px}.design-presets button:active{transform:scale(.98)}.design-color-row{min-height:48px}.design-color-row input[type=color]{width:44px;height:36px}.design-save-note{font-size:9px;color:#52657a}.store-detail-hero-content .store-detail-heading{flex:1}.store-theme-preview .store-detail-hero-content{gap:12px}.store-contact-actions{display:flex;gap:10px;margin:14px 0 18px}.store-contact-actions .store-contact{flex:1;justify-content:center;margin:0;min-height:44px}.store-contact-actions .store-contact-call{background:var(--store-header,#123b70);color:#fff}.store-contact-actions .store-no-contact{width:100%;margin:0}
-/* CubaRed · diseño público de tienda basado en la referencia aprobada */
-#storesView.store-detail-active{background:#f5f7fa;color:#123b70}
-#storesView.store-detail-active .store-back{color:#123b70;font-weight:800;padding:7px 0 13px}
-#createdStoresList .store-detail-hero{height:190px;min-height:190px;padding:0;border-radius:20px 20px 0 0;background:#123b70;box-shadow:none}
-#createdStoresList .store-detail-cover-image{object-fit:cover}
-#createdStoresList .store-detail-hero:has(.store-detail-cover-image)::before{background:linear-gradient(180deg,#071b3510 35%,#071b3560 100%)}
-#createdStoresList .store-cover-fallback{width:100%;height:100%;background:linear-gradient(135deg,#123b70,#1769c2 65%,#d62839)}
-#createdStoresList .store-detail-identity{position:relative;display:flex;align-items:center;gap:13px;padding:0 14px 13px;background:var(--store-surface,#fff);border:1px solid var(--store-border,#dce4ed);border-top:0;border-radius:0 0 18px 18px;box-shadow:0 8px 22px #123b700d}
-#createdStoresList .store-detail-logo{width:94px;height:94px;margin-top:-43px;border:3px solid var(--store-surface,#fff);border-radius:20px;background:var(--store-header,#123b70);box-shadow:0 4px 14px #123b7030}
-#createdStoresList .store-detail-heading{flex:1;min-width:0;padding-top:8px}
-#createdStoresList .store-detail-label{font-size:8px;color:var(--store-primary,#1769c2)}
-#createdStoresList .store-detail-heading h2{font-size:18px;line-height:1.2;color:var(--store-text,#123b70);margin:4px 0}
-#createdStoresList .store-detail-heading p{display:flex;align-items:center;gap:5px;color:#64748b;font-size:11px}
-#createdStoresList .store-verified-mark{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:#1769c2;color:#fff;font-size:11px;vertical-align:middle}
-#createdStoresList .store-rating-line{display:block;margin-top:5px;color:#a66b00;font-size:10px;font-weight:800}
-#createdStoresList .store-contact-actions{display:flex;gap:10px;margin:12px 0 17px}
-#createdStoresList .store-contact-actions .store-contact{flex:1;min-height:44px;margin:0;border-radius:14px;font-size:12px;box-shadow:0 5px 13px #123b7018}
-#createdStoresList .store-contact-actions .store-contact-whatsapp{background:#168b58;color:#fff}
-#createdStoresList .store-contact-actions .store-contact-call{background:#d62839;color:#fff}
-#createdStoresList .store-products-divider{height:1px;background:var(--store-border,#dce4ed);margin:14px 0}
-#createdStoresList .store-products-title{margin:0 0 11px}
-#createdStoresList .store-products-title h3{font-size:19px;color:var(--store-text,#123b70);font-weight:850}
-#createdStoresList .store-products-title span{font-size:10px;color:#718096}
-#createdStoresList .store-category-tabs{gap:8px;padding-bottom:13px}
-#createdStoresList .store-category-chip{border:1px solid var(--store-border,#dce4ed);background:var(--store-surface,#fff);color:var(--store-header,#123b70);padding:9px 14px;border-radius:22px;font-size:10px;box-shadow:0 2px 7px #123b7008}
-#createdStoresList .store-category-chip.active{background:var(--store-button,#d62839);border-color:var(--store-button,#d62839);color:#fff}
-#createdStoresList .store-detail-products{gap:12px}
-#createdStoresList .store-detail-products .store-detail-product{overflow:hidden;border:1px solid var(--store-border,#dce4ed)!important;border-radius:16px!important;background:var(--store-surface,#fff)!important;padding:7px!important;box-shadow:0 5px 15px #123b7010!important}
-#createdStoresList .store-detail-product-photo{height:132px;border-radius:11px;background:#eaf0f7}
-#createdStoresList .store-detail-product-info{padding:9px 3px 2px;color:var(--store-text,#123b70)}
-#createdStoresList .store-detail-product-info strong{font-size:11px;min-height:30px;color:var(--store-text,#123b70)}
-#createdStoresList .store-detail-product-info b{font-size:14px;color:var(--store-button,#d62839)}
-#createdStoresList .store-detail-product-buy{align-items:center}
-#createdStoresList .store-detail-product-buy .store-add-labeled{width:auto;min-width:94px;height:32px;padding:0 9px;border-radius:10px;background:var(--store-primary,#1769c2);color:#fff;font-size:10px;font-weight:800;white-space:nowrap}
-#createdStoresList .store-reviews-section{padding:3px 0 18px}
-#createdStoresList .store-reviews-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-#createdStoresList .store-reviews-heading h3{margin:0;color:var(--store-text,#123b70);font-size:17px}
-#createdStoresList .store-reviews-heading span{color:var(--store-primary,#1769c2);font-size:10px;font-weight:800}
-#createdStoresList .store-review-card{padding:13px;border:1px solid var(--store-border,#dce4ed);border-radius:15px;background:var(--store-surface,#fff);box-shadow:0 4px 12px #123b700c}
-#createdStoresList .store-review-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
-#createdStoresList .store-review-top strong{font-size:11px;color:var(--store-text,#123b70)}
-#createdStoresList .store-review-stars{color:#e3a008;letter-spacing:1px}
-#createdStoresList .store-review-card p{font-size:11px;line-height:1.5;color:var(--store-text,#123b70);margin:8px 0}
-#createdStoresList .store-review-card small{font-size:9px;color:#748398}
-@media(max-width:370px){#createdStoresList .store-detail-hero{height:165px;min-height:165px}#createdStoresList .store-detail-logo{width:78px;height:78px;margin-top:-35px}#createdStoresList .store-detail-product-photo{height:105px}#createdStoresList .store-detail-product-buy .store-add-labeled{min-width:78px;padding:0 6px;font-size:9px}}
-@media(min-width:600px){#createdStoresList .store-detail-products{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-
-/* Corrección visual móvil: escaparate público con identidad CubaRed */
-.view.store-detail-active{background:#f5f7fa!important;color:#123b70!important;padding:12px 14px 104px!important;min-height:calc(100dvh - 120px)!important}
-.view.store-detail-active #createdStoresList{background:#f5f7fa!important;color:#123b70!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
-.view.store-detail-active #createdStoresList .store-back{display:inline-flex;align-items:center;min-height:38px;margin:0 0 10px;padding:8px 12px!important;background:#fff!important;border:1px solid #dce4ed!important;border-radius:12px!important;color:#123b70!important;font-size:12px!important;box-shadow:0 2px 8px #123b7010}
-.view.store-detail-active #createdStoresList .store-detail-hero{position:relative!important;display:block!important;width:100%!important;height:clamp(170px,42vw,250px)!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;border-radius:19px 19px 0 0!important;background:#123b70!important;box-shadow:none!important}
-.view.store-detail-active #createdStoresList .store-detail-hero .store-detail-cover-image{position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
-.view.store-detail-active #createdStoresList .store-detail-hero:has(.store-detail-cover-image)::before{content:""!important;position:absolute!important;inset:0!important;display:block!important;background:linear-gradient(180deg,#071b3500 48%,#071b3540 100%)!important;z-index:1!important}
-.view.store-detail-active #createdStoresList .store-detail-identity{display:flex!important;align-items:center!important;gap:13px!important;position:relative!important;margin:0!important;padding:0 15px 15px!important;min-height:104px!important;background:#fff!important;border:1px solid #dce4ed!important;border-top:0!important;border-radius:0 0 19px 19px!important;box-shadow:0 5px 18px #123b7010!important}
-.view.store-detail-active #createdStoresList .store-detail-logo{position:relative!important;z-index:2!important;flex:0 0 94px!important;width:94px!important;height:94px!important;margin:-37px 0 0!important;border:3px solid #fff!important;border-radius:20px!important;background:#123b70!important;box-shadow:0 4px 14px #123b7025!important}
-.view.store-detail-active #createdStoresList .store-detail-logo img{width:100%!important;height:100%!important;object-fit:cover!important}
-.view.store-detail-active #createdStoresList .store-detail-heading{flex:1!important;min-width:0!important;padding:10px 0 0!important}
-.view.store-detail-active #createdStoresList .store-detail-label{color:#1769c2!important;font-size:8px!important;letter-spacing:.12em!important}
-.view.store-detail-active #createdStoresList .store-detail-heading h2{margin:4px 0!important;color:#123b70!important;font-size:clamp(17px,4.5vw,22px)!important;line-height:1.2!important}
-.view.store-detail-active #createdStoresList .store-detail-heading p{margin:0!important;color:#64748b!important;font-size:12px!important}
-.view.store-detail-active #createdStoresList .store-verified-mark{background:#1769c2!important;color:#fff!important}
-.view.store-detail-active #createdStoresList .store-contact-actions{display:flex!important;gap:10px!important;margin:12px 0 18px!important}
-.view.store-detail-active #createdStoresList .store-contact-actions .store-contact{display:flex!important;align-items:center!important;justify-content:center!important;flex:1!important;min-height:48px!important;margin:0!important;padding:10px!important;border:0!important;border-radius:14px!important;color:#fff!important;font-size:13px!important;font-weight:800!important;box-shadow:0 4px 12px #123b701c!important}
-.view.store-detail-active #createdStoresList .store-contact-actions .store-contact-whatsapp{background:#168b58!important}
-.view.store-detail-active #createdStoresList .store-contact-actions .store-contact-call{background:#d62839!important}
-.view.store-detail-active #createdStoresList .store-products-divider{height:1px!important;margin:16px 0!important;background:#dce4ed!important}
-.view.store-detail-active #createdStoresList .store-products-title{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 12px!important}
-.view.store-detail-active #createdStoresList .store-products-title h3,.view.store-detail-active #createdStoresList .store-reviews-heading h3{margin:0!important;color:#123b70!important;font-size:20px!important;font-weight:850!important}
-.view.store-detail-active #createdStoresList .store-products-title span,.view.store-detail-active #createdStoresList .store-reviews-heading span{color:#718096!important;font-size:11px!important}
-.view.store-detail-active #createdStoresList .store-category-tabs{display:flex!important;gap:8px!important;overflow-x:auto!important;padding:0 0 14px!important}
-.view.store-detail-active #createdStoresList .store-category-chip{flex:none!important;padding:9px 15px!important;border:1px solid #dce4ed!important;border-radius:24px!important;background:#fff!important;color:#123b70!important;font-size:11px!important}
-.view.store-detail-active #createdStoresList .store-category-chip.active{background:#123b70!important;border-color:#123b70!important;color:#fff!important}
-.view.store-detail-active #createdStoresList .store-detail-products{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;align-items:start!important}
-.view.store-detail-active #createdStoresList .store-detail-product{display:block!important;min-width:0!important;overflow:hidden!important;padding:8px!important;border:1px solid #dce4ed!important;border-radius:16px!important;background:#fff!important;box-shadow:0 4px 14px #123b7010!important}
-.view.store-detail-active #createdStoresList .store-detail-product-photo{width:100%!important;height:clamp(112px,34vw,190px)!important;overflow:hidden!important;border-radius:11px!important;background:#edf2f8!important}
-.view.store-detail-active #createdStoresList .store-detail-product-photo img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important}
-.view.store-detail-active #createdStoresList .store-detail-product-info{padding:9px 2px 2px!important}
-.view.store-detail-active #createdStoresList .store-detail-product-info strong{display:block!important;min-height:30px!important;color:#123b70!important;font-size:12px!important;line-height:1.35!important}
-.view.store-detail-active #createdStoresList .store-detail-product-buy{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;margin-top:6px!important}
-.view.store-detail-active #createdStoresList .store-detail-product-info b{color:#d62839!important;font-size:14px!important}
-.view.store-detail-active #createdStoresList .store-detail-product-buy .store-add-labeled{min-width:0!important;width:auto!important;height:34px!important;padding:0 9px!important;border:0!important;border-radius:10px!important;background:#123b70!important;color:#fff!important;font-size:10px!important;font-weight:800!important;white-space:nowrap!important}
-.view.store-detail-active #createdStoresList .store-reviews-section{margin:0!important;padding:4px 0 20px!important}
-.view.store-detail-active #createdStoresList .store-reviews-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:0 0 10px!important}
-.view.store-detail-active #createdStoresList .store-review-card,.view.store-detail-active #createdStoresList .store-reviews-empty{padding:13px!important;border:1px solid #dce4ed!important;border-radius:15px!important;background:#fff!important;color:#123b70!important;box-shadow:0 4px 12px #123b700d!important}
-.view.store-detail-active #createdStoresList .store-review-top strong,.view.store-detail-active #createdStoresList .store-review-card p{color:#123b70!important}
-@media(max-width:380px){.view.store-detail-active{padding-left:10px!important;padding-right:10px!important}.view.store-detail-active #createdStoresList .store-detail-logo{flex-basis:78px!important;width:78px!important;height:78px!important;margin-top:-30px!important}.view.store-detail-active #createdStoresList .store-detail-product{padding:6px!important}.view.store-detail-active #createdStoresList .store-detail-product-buy .store-add-labeled{padding:0 6px!important;font-size:9px!important}}
+/* Ajuste de proporciones del escaparate: conserva intacta la paleta elegida por cada tienda */
+.view.store-detail-active{padding-top:8px;padding-bottom:105px}
+.view.store-detail-active #createdStoresList{width:100%;max-width:100%;min-width:0}
+.view.store-detail-active #createdStoresList .store-back{margin-bottom:9px}
+.view.store-detail-active #createdStoresList .store-detail-hero{height:clamp(165px,29vw,235px);min-height:0;padding:0;overflow:hidden;border-radius:18px 18px 0 0}
+.view.store-detail-active #createdStoresList .store-detail-hero .store-detail-cover-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.view.store-detail-active #createdStoresList .store-detail-identity{min-height:112px;padding:0 16px 13px;gap:14px;align-items:center}
+.view.store-detail-active #createdStoresList .store-detail-logo{width:100px;height:100px;flex:0 0 100px;margin-top:-42px;border-radius:20px}
+.view.store-detail-active #createdStoresList .store-detail-heading{min-width:0;flex:1;padding-top:9px}
+.view.store-detail-active #createdStoresList .store-detail-heading h2{font-size:clamp(18px,3.2vw,23px);line-height:1.2}
+.view.store-detail-active #createdStoresList .store-contact-actions{display:flex;gap:12px;margin:12px 0 17px}
+.view.store-detail-active #createdStoresList .store-contact-actions .store-contact{flex:1;min-width:0;min-height:48px;margin:0}
+.view.store-detail-active #createdStoresList .store-products-title{margin-bottom:12px}
+.view.store-detail-active #createdStoresList .store-category-tabs{display:flex;gap:9px;overflow-x:auto;padding-bottom:14px}
+.view.store-detail-active #createdStoresList .store-detail-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.view.store-detail-active #createdStoresList .store-detail-product{min-width:0;overflow:hidden}
+.view.store-detail-active #createdStoresList .store-detail-product-photo{width:100%;height:clamp(125px,31vw,205px);overflow:hidden}
+.view.store-detail-active #createdStoresList .store-detail-product-photo img{width:100%;height:100%;object-fit:cover}
+.view.store-detail-active #createdStoresList .store-detail-product-info{padding:9px 3px 3px}
+.view.store-detail-active #createdStoresList .store-detail-product-info strong{min-height:32px;font-size:clamp(11px,1.7vw,14px);line-height:1.3}
+.view.store-detail-active #createdStoresList .store-detail-product-buy{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.view.store-detail-active #createdStoresList .store-detail-product-buy .store-add-labeled{width:auto;min-width:0;padding:0 10px;white-space:nowrap}
+.view.store-detail-active #createdStoresList .store-reviews-section{margin-top:4px}
+@media(max-width:390px){
+ .view.store-detail-active{padding-left:12px;padding-right:12px}
+ .view.store-detail-active #createdStoresList .store-detail-hero{height:170px}
+ .view.store-detail-active #createdStoresList .store-detail-logo{width:82px;height:82px;flex-basis:82px;margin-top:-34px}
+ .view.store-detail-active #createdStoresList .store-detail-identity{min-height:96px;padding-left:12px;padding-right:12px;gap:11px}
+ .view.store-detail-active #createdStoresList .store-detail-product-photo{height:125px}
+ .view.store-detail-active #createdStoresList .store-detail-products{gap:10px}
+}
+@media(min-width:700px){
+ .view.store-detail-active #createdStoresList .store-detail-products{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 
 </style>
 </head>
@@ -241,7 +188,7 @@ let currentUser=null,authMode="login",authBusy=false,authNotice="",authNoticeErr
 let PANEL_KEY="",pendingStoreImage="",pendingStoreCoverImage="",pendingStoreImageFile=null,pendingStoreCoverFile=null,panelData={store:null,products:[],orders:[],categories:["Alimentos","Belleza","Ropa","Tecnología","Hogar","Artesanía","Otros"]},panelTab="store";
 let storeDesignSaveQueue=Promise.resolve(),storeDesignRevision=0;
 function savePanel(){if(!currentUser)return;try{localStorage.setItem(PANEL_KEY,JSON.stringify(panelData))}catch(_){toast("No se pudo guardar en este navegador")}}
-function defaultStoreDesign(){return {background:"#f5f7fa",surface:"#ffffff",header:"#123b70",primary:"#1769c2",button:"#d62839",text:"#123b70",border:"#dce4ed"}}
+function defaultStoreDesign(){return {background:"#f5f7fa",surface:"#ffffff",header:"#123b70",primary:"#1769c2",button:"#1769c2",text:"#182332",border:"#e5eaf0"}}
 function storeDesign(){return {...defaultStoreDesign(),...(panelData.design||{})}}
 function validHexColor(v){return /^#[0-9a-f]{6}$/i.test(String(v||""))?String(v):"#ffffff"}
 function applyStoreDesign(el,design){if(!el)return;const d={...defaultStoreDesign(),...(design||panelData.design||{})},glows={"neon-cyan":"#38e8ff","neon-purple":"#bd83ff","neon-green":"#53f5ae","neon-fire":"#ff72b6","neon-blue":"#4c8dff","neon-ruby":"#ff5478","neon-amber":"#ffc45c","neon-aurora":"#65f0d2","neon-turquoise":"#35f0d0","neon-ultra":"#a58bff"},vars={"--store-bg":d.background,"--store-surface":d.surface,"--store-header":d.header,"--store-primary":d.primary,"--store-button":d.button,"--store-text":d.text,"--store-border":d.border,"--store-glow":glows[d.effect]||d.primary};Object.entries(vars).forEach(([k,v])=>el.style.setProperty(k,validHexColor(v)));if(d.effect)el.dataset.storeEffect=d.effect;else delete el.dataset.storeEffect}
@@ -294,7 +241,7 @@ function renderCreatedStores(){
 const el=document.getElementById("createdStoresList");if(!el)return;const storesView=document.getElementById("storesView");if(storesView)storesView.classList.toggle("store-detail-active",storeDetailOpen);
 if(!publicStores.length){storeDetailOpen=false;activePublicStoreId="";if(storesView)storesView.classList.remove("store-detail-active");el.innerHTML=empty("🏪","Todavía no hay tiendas publicadas","Cuando los vendedores publiquen sus negocios, aparecerán aquí.");return}
 if(!storeDetailOpen){el.innerHTML='<div class="public-stores-grid">'+publicStores.map(st=>{const loc=[st.municipality,st.province].filter(Boolean).join(", ")||"Cuba";return '<button class="created-store-card" data-open-store="'+safeText(st.id)+'" style="width:100%;text-align:left"><span class="created-store-mark '+(st.image?'has-photo':'')+'">'+(st.image?'<img src="'+safeText(st.image)+'" alt="">':'🏪')+'</span><span class="created-store-copy"><strong>'+safeText(st.name)+'</strong><small>'+locationPinSvg+' '+safeText(loc)+'</small><em>'+safeText(st.description||"Conoce esta tienda y descubre sus productos.")+'</em></span><span class="created-store-arrow">›</span></button>'}).join("")+'</div>';return}
-const st=publicStores.find(x=>String(x.id)===String(activePublicStoreId))||publicStores[0];activePublicStoreId=st.id;const publicBrandDesign=defaultStoreDesign();applyStoreDesign(storesView,publicBrandDesign);applyStoreDesign(el,publicBrandDesign);
+const st=publicStores.find(x=>String(x.id)===String(activePublicStoreId))||publicStores[0];activePublicStoreId=st.id;applyStoreDesign(storesView,st.design);applyStoreDesign(el,st.design);
 const items=products.filter(p=>String(p.store_id)===String(st.id)),loc=[st.municipality,st.province].filter(Boolean).join(", ")||"Cuba",digits=String(st.whatsapp||"").replace(/[^0-9]/g,""),cats=[...new Set(items.map(p=>p.category).filter(Boolean))],shown=storeCategoryFilter==="Todas"?items:items.filter(p=>p.category===storeCategoryFilter),reviews=storeReviewData[String(st.id)]||[],avg=reviews.length?reviews.reduce((n,r)=>n+(Number(r.rating)||0),0)/reviews.length:0;
 const tabs=cats.length?'<div class="store-category-tabs"><button class="store-category-chip '+(storeCategoryFilter==="Todas"?"active":"")+'" data-store-category="Todas">▦ Todos</button>'+cats.map(cat=>'<button class="store-category-chip '+(storeCategoryFilter===cat?"active":"")+'" data-store-category="'+safeText(cat)+'">'+safeText(cat)+'</button>').join("")+'</div>':"";
 const cards=shown.length?'<div class="store-detail-products">'+shown.map(p=>'<article class="store-detail-product"><div class="store-detail-product-photo">'+(p.image?'<img src="'+safeText(p.image)+'" alt="'+safeText(p.name)+'" loading="lazy">':'<div class="store-product-placeholder">📦</div>')+'</div><div class="store-detail-product-info"><strong>'+safeText(p.name)+'</strong><div class="store-detail-product-buy"><b>'+money(Number(p.price)||0)+'</b><button class="add store-add-labeled" data-add="'+safeText(p.id)+'" aria-label="Añadir '+safeText(p.name)+' al carrito">🛒 Agregar</button></div></div></article>').join("")+'</div>':empty("📦",items.length?"No hay productos en esta categoría":"Esta tienda aún no tiene productos","Los productos que el vendedor publique aparecerán aquí.");
