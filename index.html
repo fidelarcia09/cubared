@@ -388,9 +388,14 @@ body.store-open .view.store-detail-active #createdStoresList .store-detail-produ
 
 
 /* Fondo de tienda a pantalla completa: un solo fondo, sin panel interior duplicado */
-html:has(body.store-open),body.store-open{
- background:var(--store-bg,#f5f7fa)!important;
+html:has(body.store-open){
+ background:transparent!important;
  min-height:100%!important;
+}
+body.store-open{
+ background:var(--store-bg,#f5f7fa)!important;
+ background-color:var(--store-bg,#f5f7fa)!important;
+ min-height:100dvh!important;
 }
 body.store-open .app,
 body.store-open main,
@@ -413,7 +418,7 @@ body.store-open .view.store-detail-active #createdStoresList .store-public-shell
  min-height:100dvh!important;
  margin:0!important;
 }
-body.store-open .app{min-height:100dvh!important;padding-bottom:0!important}
+body.store-open .app{width:min(100%,900px)!important;min-height:100dvh!important;padding:0 0 104px!important;margin:0 auto!important;overflow:visible!important;background:transparent!important}
 body.store-open main{min-height:100dvh!important}
 
 </style>
@@ -530,7 +535,7 @@ function renderCreatedStores(){
 const el=document.getElementById("createdStoresList");if(!el)return;const storesView=document.getElementById("storesView");document.body.classList.toggle("store-open",activeView==="stores"&&storeDetailOpen);if(storesView)storesView.classList.toggle("store-detail-active",storeDetailOpen);
 if(!publicStores.length){storeDetailOpen=false;activePublicStoreId="";document.body.classList.remove("store-open");if(storesView)storesView.classList.remove("store-detail-active");el.innerHTML=empty("🏪","Todavía no hay tiendas publicadas","Cuando los vendedores publiquen sus negocios, aparecerán aquí.");return}
 if(!storeDetailOpen){el.innerHTML='<div class="public-stores-grid">'+publicStores.map(st=>{const loc=[st.municipality,st.province].filter(Boolean).join(", ")||"Cuba";return '<button class="created-store-card" data-open-store="'+safeText(st.id)+'" style="width:100%;text-align:left"><span class="created-store-mark '+(st.image?'has-photo':'')+'">'+(st.image?'<img src="'+safeText(st.image)+'" alt="">':'🏪')+'</span><span class="created-store-copy"><strong>'+safeText(st.name)+'</strong><small>'+locationPinSvg+' '+safeText(loc)+'</small><em>'+safeText(st.description||"Conoce esta tienda y descubre sus productos.")+'</em></span><span class="created-store-arrow">›</span></button>'}).join("")+'</div>';return}
-const st=publicStores.find(x=>String(x.id)===String(activePublicStoreId))||publicStores[0];activePublicStoreId=st.id;applyStoreDesign(storesView,st.design);applyStoreDesign(el,st.design);
+const st=publicStores.find(x=>String(x.id)===String(activePublicStoreId))||publicStores[0];activePublicStoreId=st.id;applyStoreDesign(document.body,st.design);applyStoreDesign(storesView,st.design);applyStoreDesign(el,st.design);
 const items=products.filter(p=>String(p.store_id)===String(st.id)),loc=[st.municipality,st.province].filter(Boolean).join(", ")||"Cuba",digits=String(st.whatsapp||"").replace(/[^0-9]/g,""),cats=[...new Set(items.map(p=>p.category).filter(Boolean))],shown=storeCategoryFilter==="Todas"?items:items.filter(p=>p.category===storeCategoryFilter),reviews=storeReviewData[String(st.id)]||[],avg=reviews.length?reviews.reduce((n,r)=>n+(Number(r.rating)||0),0)/reviews.length:0;
 const categoryGridSvg='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',categoryTagSvg='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3.4 13.4a2 2 0 0 1-.6-1.4V5a2 2 0 0 1 2-2h7a2 2 0 0 1 1.4.6l7.4 7a2 2 0 0 1 0 2.8Z"/><circle cx="8" cy="8" r="1.2"/></svg>';const tabs=cats.length?'<div class="store-category-tabs"><button class="store-category-chip '+(storeCategoryFilter==="Todas"?"active":"")+'" data-store-category="Todas">'+categoryGridSvg+'<span>Todos</span></button>'+cats.map(cat=>'<button class="store-category-chip '+(storeCategoryFilter===cat?"active":"")+'" data-store-category="'+safeText(cat)+'">'+categoryTagSvg+'<span>'+safeText(cat)+'</span></button>').join("")+'</div>':"";
 const cards=shown.length?'<div class="store-detail-products">'+shown.map(p=>'<article class="store-detail-product"><div class="store-detail-product-photo">'+(p.image?'<img src="'+safeText(p.image)+'" alt="'+safeText(p.name)+'" loading="lazy">':'<div class="store-product-placeholder">📦</div>')+'</div><div class="store-detail-product-info"><div class="store-detail-product-buy"><strong>'+safeText(p.name)+'</strong><b>'+money(Number(p.price)||0)+'</b><button class="add store-add-labeled" data-add="'+safeText(p.id)+'" aria-label="Añadir '+safeText(p.name)+' al carrito"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h2l2.4 12.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span>Agregar</span></button></div></div></article>').join("")+'</div>':empty("📦",items.length?"No hay productos en esta categoría":"Esta tienda aún no tiene productos","Los productos que el vendedor publique aparecerán aquí.");
