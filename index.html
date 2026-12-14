@@ -386,6 +386,36 @@ body.store-open .view.store-detail-active #createdStoresList .store-detail-produ
  body.store-open .view.store-detail-active #createdStoresList .store-detail-product-buy>strong{font-size:10px!important}
 }
 
+
+/* Fondo de tienda a pantalla completa: un solo fondo, sin panel interior duplicado */
+html:has(body.store-open),body.store-open{
+ background:var(--store-bg,#f5f7fa)!important;
+ min-height:100%!important;
+}
+body.store-open .app,
+body.store-open main,
+body.store-open .view.store-detail-active,
+body.store-open .view.store-detail-active #createdStoresList,
+body.store-open .view.store-detail-active #createdStoresList .store-public-shell{
+ background:transparent!important;
+}
+body.store-open .view.store-detail-active{
+ min-height:100dvh!important;
+ padding:0 0 110px!important;
+ margin:0!important;
+}
+body.store-open .view.store-detail-active #createdStoresList{
+ min-height:100dvh!important;
+ padding:0 0 22px!important;
+ border-radius:0!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-public-shell{
+ min-height:100dvh!important;
+ margin:0!important;
+}
+body.store-open .app{min-height:100dvh!important;padding-bottom:0!important}
+body.store-open main{min-height:100dvh!important}
+
 </style>
 </head>
 <body>
