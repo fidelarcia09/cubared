@@ -586,3 +586,10 @@ renderProducts();renderStores();updateCount();renderAccount();renderPanel();load
 </script>
 </body>
 </html>
+
+/* CubaRed: velo de color más claro sobre la portada de la tienda */
+body.store-open .view.store-detail-active #createdStoresList .store-detail-hero:before{
+  background:linear-gradient(115deg,rgba(91,166,255,.42),rgba(64,190,225,.30) 52%,rgba(210,235,255,.22))!important;
+  backdrop-filter:blur(2px) saturate(1.12)!important;
+  -webkit-backdrop-filter:blur(2px) saturate(1.12)!important;
+}
