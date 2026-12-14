@@ -421,6 +421,26 @@ body.store-open .view.store-detail-active #createdStoresList .store-public-shell
 body.store-open .app{width:min(100%,900px)!important;min-height:100dvh!important;padding:0 0 104px!important;margin:0 auto!important;overflow:visible!important;background:transparent!important}
 body.store-open main{min-height:100dvh!important}
 
+
+/* Eliminar el hueco inferior duplicado en la tienda pública */
+body.store-open .view.store-detail-active{
+ min-height:0!important;
+ padding:0 0 12px!important;
+}
+body.store-open .view.store-detail-active #createdStoresList{
+ min-height:0!important;
+ padding:0 0 12px!important;
+}
+body.store-open .view.store-detail-active #createdStoresList .store-public-shell{
+ min-height:0!important;
+ margin:0!important;
+}
+body.store-open .app{
+ min-height:100dvh!important;
+ padding:0 0 88px!important;
+}
+body.store-open main{min-height:0!important}
+
 </style>
 </head>
 <body>
