@@ -747,6 +747,47 @@ body.store-open .view.store-detail-active #createdStoresList .store-review-card{
  #panelView .panel-shortcut{padding:10px 7px}
 }
 
+
+/* CubaRed · formularios y personalización al nivel visual de la ficha de tienda */
+.panel-sheet{border:1px solid #dfe8f2;border-radius:25px 25px 20px 20px;padding:0 18px 19px;background:linear-gradient(180deg,#f5f9ff 0,#fff 118px);box-shadow:0 24px 70px #102b4b50}
+.panel-sheet-head{position:sticky;top:0;z-index:4;margin:0 -18px 17px;padding:18px 18px 15px;background:linear-gradient(120deg,#123b70 0%,#1769c2 100%);color:#fff;border-radius:24px 24px 0 0;box-shadow:0 7px 18px #123b7020}
+.panel-sheet-head:after{content:"";position:absolute;width:125px;height:125px;right:35px;top:-78px;border:1px solid #ffffff28;border-radius:50%;box-shadow:0 0 0 15px #ffffff0a,0 0 0 31px #ffffff08;pointer-events:none}
+.panel-sheet-head h2{position:relative;z-index:1;font-size:18px;letter-spacing:-.4px;color:#fff}
+.panel-close{position:relative;z-index:2;width:36px;height:36px;border:1px solid #ffffff45;background:#ffffff1c;color:#fff;border-radius:12px;font-size:21px}
+.panel-form{gap:13px}
+.panel-field{gap:7px;padding:11px 12px;border:1px solid #e5edf6;border-radius:15px;background:linear-gradient(145deg,#fff,#f9fbfe);box-shadow:0 4px 13px #123b7008}
+.panel-field.full{grid-column:1/-1}
+.panel-field>label{font-size:10px;letter-spacing:.01em;color:#24496f;font-weight:850}
+.panel-field input,.panel-field select,.panel-field textarea{min-height:43px;border:1px solid #dce6f0;border-radius:11px;padding:11px 12px;background:#fff;font-size:12px;color:#182f49;box-shadow:inset 0 1px 2px #123b7008;transition:border-color .18s,box-shadow .18s}
+.panel-field input:focus,.panel-field select:focus,.panel-field textarea:focus{outline:0;border-color:#4a91d5;box-shadow:0 0 0 3px #1769c21c}
+.panel-field textarea{min-height:86px;line-height:1.5}
+.panel-field input::placeholder,.panel-field textarea::placeholder{color:#a0adbb}
+.panel-submit{min-height:48px;border-radius:13px;background:linear-gradient(110deg,#123b70,#1769c2);box-shadow:0 7px 16px #1769c233;font-size:12px;letter-spacing:.01em}
+.store-photo-box{border:1px solid #dce8f5;border-radius:16px;background:linear-gradient(125deg,#f0f6fd,#fff);padding:12px;box-shadow:0 5px 15px #123b700a}
+.store-photo-preview{border:1px solid #d8e5f2;border-radius:14px;box-shadow:0 4px 12px #123b7010}
+.store-photo-copy small{font-size:9px;line-height:1.55}
+.store-photo-copy input{max-width:100%;color:#52677d}
+#panelContent .design-controls{position:relative;overflow:hidden;padding:16px;border:1px solid #dfe9f4;border-radius:19px;background:linear-gradient(145deg,#f4f8fe 0%,#fff 58%);box-shadow:0 8px 22px #123b7010}
+#panelContent .design-controls:before{content:"";display:block;height:3px;margin:-16px -16px 15px;background:linear-gradient(90deg,#123b70,#1769c2 72%,#d62839)}
+#panelContent .design-group-title{font-size:9px;color:#31577f;letter-spacing:.13em;margin-bottom:8px}
+#panelContent .design-color-row{padding:11px 9px;margin:0 -3px;border:1px solid transparent;border-bottom-color:#e9eff6;border-radius:11px;transition:background .18s,border-color .18s}
+#panelContent .design-color-row:focus-within,#panelContent .design-color-row:hover{background:#fff;border-color:#e0eaf5}
+#panelContent .design-color-swatch{width:35px;height:35px;border-radius:11px;border:2px solid #fff;box-shadow:0 0 0 1px #d9e3ed,0 3px 8px #123b7018}
+#panelContent .design-color-copy strong{font-size:11px;color:#24496f}
+#panelContent .design-color-copy small{font-size:9px}
+#panelContent .design-color-row input[type=color]{width:43px;height:37px;border-radius:10px;border:1px solid #dce6f0;box-shadow:0 2px 7px #123b700c}
+#panelContent .design-presets-title{margin-top:18px;color:#31577f;font-size:10px}
+#panelContent .design-presets button{min-height:43px;border-radius:11px;border-color:#e0e8f1;background:#fff;box-shadow:0 3px 9px #123b7008;font-size:9px;transition:transform .16s,border-color .16s,box-shadow .16s}
+#panelContent .design-presets button:active{transform:scale(.98)}
+#panelContent .design-presets button i{width:25px;height:25px;border-radius:8px;box-shadow:inset 0 0 0 1px #00000012}
+#panelContent .design-reset{border-radius:11px;background:#f3f7fc;border-color:#dce6f0;color:#31577f;min-height:39px}
+#panelContent .design-save-note{padding:10px 11px;border-radius:11px;background:#edf5fd;color:#55718f;font-size:9px}
+#panelContent .design-preview-label{font-size:9px;letter-spacing:.12em;color:#31577f;margin:0 0 9px}
+#panelContent .store-theme-preview{border-radius:19px;box-shadow:0 9px 22px #123b7012}
+#panelContent .design-editor-head{align-items:center}
+#panelContent .design-back{border:1px solid #dce8f5;background:#eff5fc;border-radius:11px;padding:10px 12px}
+@media(max-width:390px){.panel-sheet{padding-left:14px;padding-right:14px}.panel-sheet-head{margin-left:-14px;margin-right:-14px;padding-left:15px;padding-right:15px}.panel-form{gap:10px}.panel-field{padding:10px}.panel-field input,.panel-field select,.panel-field textarea{font-size:12px}#panelContent .design-controls{padding:13px}#panelContent .design-controls:before{margin:-13px -13px 13px}}
+
 </style>
 </head>
 <body>
