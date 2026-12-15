@@ -6,8 +6,6 @@ self.addEventListener("push", event => {
   const title = String(payload.title || "CubaRed");
   const options = {
     body: String(payload.body || "Tienes una nueva notificación."),
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
     tag: String(payload.tag || "cubared-notification"),
     data: { url: String(payload.url || "./?view=notifications") },
     renotify: true
