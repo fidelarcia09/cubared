@@ -20,6 +20,6 @@ class TransferNotificationListener : NotificationListenerService() {
             ?.takeIf { it.isNotBlank() }
             ?: extras.getCharSequence("android.text")?.toString().orEmpty()
         val event = PagoMovilParser.parse("$title\n$body") ?: return
-        queue.insert(event)
+        if (queue.insert(event)) TransferSyncWorker.enqueueImmediate(applicationContext)
     }
 }
