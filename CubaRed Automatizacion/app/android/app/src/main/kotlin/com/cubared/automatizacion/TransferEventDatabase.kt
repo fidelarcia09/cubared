@@ -18,15 +18,24 @@ class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubar
             recipient_account TEXT NOT NULL,
             transaction_reference TEXT NOT NULL UNIQUE,
             raw_date TEXT NOT NULL,
-            received_at_millis INTEGER NOT NULL
+            received_at_millis INTEGER NOT NULL,
+            attempt_count INTEGER NOT NULL DEFAULT 0,
+            last_attempt_at_millis INTEGER NOT NULL DEFAULT 0
         )""")
+        db.execSQL("CREATE INDEX idx_transfer_events_retry_order ON transfer_events(last_attempt_at_millis, local_id)")
         db.execSQL("CREATE TABLE metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
         db.insert("metadata", null, ContentValues().apply {
             put("key", "device_id")
             put("value", UUID.randomUUID().toString())
         })
     }
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {\n        if (oldVersion < 2) {\n            db.execSQL("ALTER TABLE transfer_events ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 0")\n            db.execSQL("ALTER TABLE transfer_events ADD COLUMN last_attempt_at_millis INTEGER NOT NULL DEFAULT 0")\n            db.execSQL("CREATE INDEX IF NOT EXISTS idx_transfer_events_retry_order ON transfer_events(last_attempt_at_millis, local_id)")\n        }\n    }
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        if (oldVersion < 2) {
+            db.execSQL("ALTER TABLE transfer_events ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE transfer_events ADD COLUMN last_attempt_at_millis INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("CREATE INDEX IF NOT EXISTS idx_transfer_events_retry_order ON transfer_events(last_attempt_at_millis, local_id)")
+        }
+    }
 
     @Synchronized
     fun deviceId(): String {
@@ -54,7 +63,8 @@ class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubar
             put("raw_date", event.rawDate)
             put("received_at_millis", event.receivedAtMillis)
         }
-        val inserted = writableDatabase.insertWithOnConflict("transfer_events", null, values, SQLiteDatabase.CONFLICT_IGNORE)\n        return inserted != -1L
+        val inserted = writableDatabase.insertWithOnConflict("transfer_events", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+        return inserted != -1L
     }
 
     @Synchronized
@@ -74,6 +84,22 @@ class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubar
             )
         }
         return rows
+    }
+
+    @Synchronized
+    fun markForRetry(ids: List<Int>) {
+        if (ids.isEmpty()) return
+        val now = System.currentTimeMillis()
+        writableDatabase.beginTransaction()
+        try {
+            ids.forEach { id ->
+                writableDatabase.execSQL(
+                    "UPDATE transfer_events SET attempt_count=attempt_count+1, last_attempt_at_millis=? WHERE local_id=?",
+                    arrayOf(now, id)
+                )
+            }
+            writableDatabase.setTransactionSuccessful()
+        } finally { writableDatabase.endTransaction() }
     }
 
     @Synchronized
