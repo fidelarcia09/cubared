@@ -42,21 +42,23 @@ class TransferSyncWorker(context: Context, params: WorkerParameters) : Worker(co
                 return if (code in 400..499 && code != 429) Result.failure() else Result.retry()
             }
 
-            val acknowledged = try {
+            val (acknowledged, retryIds) = try {
                 val results = JSONObject(body).optJSONArray("results") ?: return Result.retry()
                 val ids = mutableListOf<Int>()
-                for (i in 0 until minOf(results.length(), events.size)) {
-                    val status = results.optJSONObject(i)?.optString("status").orEmpty()
-                    if (status != "RETRY") ids += (events[i]["localId"] as Number).toInt()
+                val retryIds = mutableListOf<Int>()
+                for (i in events.indices) {
+                    val localId = (events[i]["localId"] as Number).toInt()
+                    val status = if (i < results.length()) results.optJSONObject(i)?.optString("status").orEmpty() else "RETRY"
+                    if (status == "RETRY") retryIds += localId else ids += localId
                 }
-                ids
+                if (retryIds.isNotEmpty()) queue.markForRetry(retryIds)
+                ids to retryIds
             } catch (_: Exception) {
                 return Result.retry()
             }
 
-            if (acknowledged.isEmpty()) return Result.retry()
-            queue.acknowledge(acknowledged)
-            if (acknowledged.size != events.size) return Result.retry()
+            if (acknowledged.isNotEmpty()) queue.acknowledge(acknowledged)
+            if (retryIds.isNotEmpty() || acknowledged.size != events.size) return Result.retry()
         }
     }
 
