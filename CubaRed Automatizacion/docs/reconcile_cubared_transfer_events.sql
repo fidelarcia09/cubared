@@ -34,7 +34,7 @@ BEGIN
     FOR UPDATE OF e SKIP LOCKED
     LIMIT 500
   LOOP
-    SELECT count(*), min(r.id)
+    SELECT count(*), (array_agg(r.id))[1]
       INTO v_count, v_request_id
     FROM public.store_plan_requests r
     WHERE r.status = 'pending'
