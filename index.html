@@ -892,10 +892,12 @@ body.store-open .view.store-detail-active #createdStoresList .store-review-card{
 .shopcr-order-summary strong{max-width:100%;overflow-wrap:anywhere;color:#203a56;text-align:left;font-size:11px}
 .shopcr-order-summary .total{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;margin-top:5px;padding-top:8px;border-top:1px solid #e1e9f2;font-size:11px;font-weight:850;color:#203a56}
 .shopcr-order-summary .total strong{font-size:19px;color:#1769c2;letter-spacing:-.5px}
-.shopcr-payment-box{padding:10px 12px;border:1px solid #f0d8a3;border-radius:13px;background:#fffaf0}
-.shopcr-payment-box h3{margin:0 0 4px;font-size:12px;color:#634719}
-.shopcr-payment-box p{font-size:9px;line-height:1.4;color:#80683d;margin:0}
-.shopcr-payment-pending{margin-top:7px;padding:7px 9px;border-radius:9px;background:#fff0cf;color:#77500c;font-size:9px;font-weight:800}
+.shopcr-payment-box{padding:12px;border:1px solid #dce8f5;border-radius:14px;background:linear-gradient(145deg,#f7fbff,#edf5ff);box-shadow:inset 0 1px 0 #fff}
+.shopcr-payment-box h3{margin:0 0 9px;font-size:12px;color:#203a56}
+.shopcr-payment-details{display:grid;gap:7px}
+.shopcr-payment-details>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #dce7f3;border-radius:10px;background:#fff}
+.shopcr-payment-details span{font-size:10px;color:#708198;font-weight:750}
+.shopcr-payment-details strong{font-size:12px;color:#1769c2;letter-spacing:.25px;text-align:right}
 .shopcr-transaction-field{display:block;margin:10px 0 6px}
 .shopcr-transaction-field span{display:block;margin-bottom:5px;font-size:10px;font-weight:850;color:#263d56}
 .shopcr-transaction-field input{width:100%;height:42px;border:1px solid #dce5ef;border-radius:10px;padding:0 11px;font-size:12px;color:#18324f;background:#fff}
@@ -1079,7 +1081,7 @@ function renderShopCR(){
  document.querySelectorAll("[data-shop-category]").forEach(b=>b.classList.toggle("active",b.dataset.shopCategory===activeShopCategory));
 }
 
-const SHOPCR_PAYMENT_DESTINATION = null; // Configurar con los datos oficiales de cobro antes de habilitar confirmaciones.
+const SHOPCR_PAYMENT_DESTINATION = {instructions:"Pago mediante tarjeta"};
 const SHOPCR_PLAN_LABELS={basic:"Básico",entrepreneur:"Emprendedor",professional:"Profesional",ultra:"Ultra"};
 let activeShopOrder=null;
 function closeShopCheckout(){const modal=document.getElementById("shopcrCheckout");modal?.classList.remove("open");modal?.setAttribute("aria-hidden","true")}
@@ -1110,13 +1112,11 @@ async function openShopCheckout(planId,billingPeriod,button){
   activeShopOrder=order;
   const amount=Number(order.amount_cup||0).toLocaleString("es-ES")+" CUP";
   const destinationReady=!!(SHOPCR_PAYMENT_DESTINATION&&SHOPCR_PAYMENT_DESTINATION.instructions);
-  const paymentBlock=destinationReady
-   ?'<div class="shopcr-payment-box"><h3>¿Dónde enviar el dinero?</h3><p>'+safeText(SHOPCR_PAYMENT_DESTINATION.instructions)+'</p></div>'
-   :'<div class="shopcr-payment-box"><h3>Datos para realizar el pago</h3><p>CubaRed todavía no tiene configurado aquí el destino oficial de pago. No envíes dinero hasta que aparezcan los datos verificados de la cuenta receptora.</p><div class="shopcr-payment-pending">Pendiente de configurar los datos de cobro</div></div>';
+  const paymentBlock='<div class="shopcr-payment-box"><h3>Datos para realizar el pago</h3><div class="shopcr-payment-details"><div><span>Tarjeta</span><strong>XXXXXXXXXXXXXX</strong></div><div><span>Número a Confirmar</span><strong>+5363638032</strong></div></div></div>';
   content.innerHTML='<div class="shopcr-order-code"><div><span>NÚMERO ÚNICO DE ORDEN</span><strong>'+safeText(order.order_code)+'</strong></div><button type="button" class="shopcr-order-copy" id="shopcrCopyOrder">Copiar</button></div>'+
    '<div class="shopcr-order-summary"><div><span>Plan</span><strong>'+safeText(SHOPCR_PLAN_LABELS[planId])+'</strong></div><div><span>Modalidad</span><strong>'+(billingPeriod==="annual"?"Anual · 12 meses":"Mensual · 1 mes")+'</strong></div><div><span>Tienda</span><strong>'+safeText(panelData.store.name||"Mi tienda")+'</strong></div><div class="total"><span>Total a pagar</span><strong>'+amount+'</strong></div></div>'+
    paymentBlock+
-   '<form id="shopcrTransactionForm"><label class="shopcr-transaction-field"><span>Número de transacción</span><input id="shopcrTransactionNumber" name="transaction_number" required maxlength="100" autocomplete="off" placeholder="Escribe el número que aparece en tu comprobante" value="'+safeText(order.payment_transaction_number||"")+'" '+(order.payment_transaction_number?"readonly":"")+'></label><p class="shopcr-transaction-help">Usa el número exacto de la operación. El código de orden identifica tu compra; el número de transacción permite localizar el pago.</p><button class="shopcr-checkout-submit" type="submit" '+(!destinationReady||order.payment_transaction_number?"disabled":"")+'>'+(order.payment_transaction_number?"Transacción recibida · Pendiente de verificación":"Confirmar pago")+'</button></form>'+
+   '<form id="shopcrTransactionForm"><label class="shopcr-transaction-field"><span>Número de transacción</span><input id="shopcrTransactionNumber" name="transaction_number" required maxlength="100" autocomplete="off" placeholder="Escribe el número que aparece en tu comprobante" value="'+safeText(order.payment_transaction_number||"")+'" '+(order.payment_transaction_number?"readonly":"")+'></label><button class="shopcr-checkout-submit" type="submit" '+(!destinationReady||order.payment_transaction_number?"disabled":"")+'>'+(order.payment_transaction_number?"Transacción recibida · Pendiente de verificación":"Enviar número")+'</button></form>'+
    '<p class="shopcr-checkout-foot">Enviar el número de transacción no significa que el pago ya esté verificado ni activa automáticamente el plan. La confirmación dependerá de la comprobación del pago.</p>';
   document.getElementById("shopcrCopyOrder")?.addEventListener("click",()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(order.order_code).then(()=>toast("Número de orden copiado")).catch(()=>toast("Orden: "+order.order_code));else toast("Orden: "+order.order_code)});
   document.getElementById("shopcrTransactionForm")?.addEventListener("submit",async ev=>{
