@@ -7,7 +7,7 @@ Aplicación Flutter/Android privada para capturar únicamente transferencias PAG
 - Cada transferencia válida se guarda primero en SQLite local y dispara un trabajo inmediato de Android WorkManager.
 - WorkManager también programa un trabajo periódico cada 15 minutos y reintentos exponenciales con red disponible.
 - La cola se procesa en lotes de 50 y se vacía en varias tandas por ejecución.
-- Los datos locales solo se borran tras una respuesta del servidor que confirma recepción o duplicado.
+- Los datos locales solo se borran tras una respuesta del servidor que confirma recepción, duplicado o un estado terminal de revisión.\n- Si una fila devuelve RETRY, se marca con intento y hora local para moverla al final de la cola; un evento problemático no bloquea los siguientes.
 - El refresh token y access token se guardan con Android EncryptedSharedPreferences. Al cerrar sesión se borran.
 - WorkManager persiste sus trabajos y los reprograma después de reiniciar el dispositivo.
 
