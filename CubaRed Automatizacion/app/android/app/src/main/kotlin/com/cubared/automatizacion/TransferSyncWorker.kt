@@ -102,7 +102,7 @@ class TransferSyncWorker(context: Context, params: WorkerParameters) : Worker(co
             val request = androidx.work.OneTimeWorkRequestBuilder<TransferSyncWorker>()
                 .setConstraints(androidx.work.Constraints.Builder()
                     .setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build())
-                .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, java.time.Duration.ofSeconds(30))
+                .setBackoffCriteria(androidx.work.BackoffPolicy.EXPONENTIAL, 30L, java.util.concurrent.TimeUnit.SECONDS)
                 .build()
             androidx.work.WorkManager.getInstance(context).enqueueUniqueWork(
                 "cubared-transfer-sync-now", androidx.work.ExistingWorkPolicy.KEEP, request
