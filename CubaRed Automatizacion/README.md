@@ -25,7 +25,7 @@ Aplicación Android independiente para capturar y conciliar notificaciones de tr
 - `PagoMovilParser.kt`: parser CubaRed independiente para PAGOxMOVIL.
 - `TransferEventDatabase.kt`: SQLite local con claves únicas y cola persistente.
 - La aplicación envía lotes de hasta 50 eventos a la función ya desplegada `cubared-transfer-sync`.
-- Mientras la aplicación está abierta, reintenta la sincronización cada 30 segundos y al volver al primer plano.
+- Android WorkManager dispara sincronización inmediata tras cada notificación válida, mantiene un trabajo periódico de 15 minutos y aplica reintentos exponenciales cuando falla la red.\n- Los tokens de sesión necesarios para el trabajo en segundo plano se guardan con Android EncryptedSharedPreferences y se renuevan usando el refresh token; al cerrar sesión se borran.
 - Los eventos locales solo se borran después de una respuesta del servidor distinta de RETRY.
 
 ## Backend existente verificado
@@ -57,6 +57,6 @@ Aplicación Android independiente para capturar y conciliar notificaciones de tr
 Nunca incluir claves service_role, secretos del servidor, contraseñas ni el número completo de la cuenta receptora en el APK o Git.
 
 ## Verificaciones realizadas\n- Parser Kotlin compilado y probado con transferencia PAGOxMOVIL, importe con separadores, mensaje ETECSA y formato no reconocido.\n- Prueba transaccional de transferencia recibida antes del pedido: el evento quedó pendiente, al insertar el pedido se vinculó y el plan/solicitud pasó por la ruta de aprobación; toda la prueba terminó con ROLLBACK y se verificó que no quedaron filas de prueba.\n- Verificado que el endpoint Edge sigue activo y exige sesión de administrador.\n- No se ejecutó ninguna aprobación real ni se alteraron pedidos reales durante las pruebas.\n\n## Limitaciones de esta primera entrega
-- Fuente inicial subida; aún no se ha generado ni probado un APK.
-- La sincronización automática de esta primera versión se reintenta mientras la aplicación está abierta. La cola Android permanece guardada si se cierra la app o se pierde la conexión; se sincroniza al volver a abrirla.\n- Antes de una prueba real hay que confirmar en los secretos de la función Edge que `CUBARED_CUP_RECEIVER_ACCOUNT` está configurado correctamente. No se debe poner ese número dentro del APK ni en Git.
+- Se añadió un workflow de GitHub Actions para generar el APK de release, ejecutar análisis Flutter y publicar el APK como artefacto. La compilación aún debe completarse correctamente en GitHub Actions.
+- WorkManager funciona sin mantener abierta la pantalla, sujeto a las políticas de batería/red del fabricante. Android puede retrasar trabajos periódicos y no ejecuta trabajos mientras la aplicación esté en estado de 'forzar detención'; al abrirla de nuevo, el planificador se reactiva.\n- Antes de una prueba real hay que confirmar en los secretos de la función Edge que `CUBARED_CUP_RECEIVER_ACCOUNT` está configurado correctamente. No se debe poner ese número dentro del APK ni en Git.
 - Las notificaciones agrupadas o recortadas que no contengan el formato completo se dejan fuera y requieren revisión de compatibilidad del formato.
