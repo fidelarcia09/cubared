@@ -3,6 +3,7 @@ package com.cubared.automatizacion
 import android.content.Intent
 import android.provider.Settings
 import android.text.TextUtils
+import androidx.work.WorkManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -14,12 +15,28 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         queue = TransferEventDatabase(this)
+        TransferSyncWorker.schedulePeriodic(applicationContext)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, channelName).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getDeviceId" -> result.success(queue.deviceId())
                 "getPendingEvents" -> result.success(queue.pendingEvents())
                 "ackEvents" -> {
                     queue.acknowledge(call.argument<List<Int>>("localIds") ?: emptyList())
+                    result.success(true)
+                }
+                "saveAuthTokens" -> {
+                    val access = call.argument<String>("accessToken")
+                    val refresh = call.argument<String>("refreshToken")
+                    if (access.isNullOrBlank() || refresh.isNullOrBlank()) result.error("INVALID_SESSION", "Missing session tokens", null)
+                    else {
+                        BackgroundAuthStore.save(applicationContext, access, refresh)
+                        TransferSyncWorker.enqueueImmediate(applicationContext)
+                        result.success(true)
+                    }
+                }
+                "clearAuthTokens" -> {
+                    BackgroundAuthStore.clear(applicationContext)
+                    WorkManager.getInstance(applicationContext).cancelUniqueWork("cubared-transfer-sync-now")
                     result.success(true)
                 }
                 "isNotificationAccessEnabled" -> result.success(isNotificationAccessEnabled())
