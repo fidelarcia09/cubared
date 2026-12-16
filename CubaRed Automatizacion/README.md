@@ -18,7 +18,7 @@ Aplicación Android independiente para capturar y conciliar notificaciones de tr
 
 ## Arquitectura ya creada
 - `app/lib/main.dart`: inicio de sesión admin, panel de captura, cola y sincronización.
-- `app/pubspec.yaml`: Flutter y Supabase Flutter con versión fijada.
+- `app/pubspec.yaml`: Flutter y Supabase Flutter con versión fijada.\n- `supabase/functions/cubared-transfer-sync/index.ts`: fuente versionada de la función Edge activa.
 - `app/android/app/src/main/AndroidManifest.xml`: registro del NotificationListenerService.
 - `MainActivity.kt`: puente Flutter/Android para consultar la cola, confirmar eventos y abrir ajustes.
 - `TransferNotificationListener.kt`: escucha exclusivamente Google Messages.
@@ -56,7 +56,7 @@ Aplicación Android independiente para capturar y conciliar notificaciones de tr
 
 Nunca incluir claves service_role, secretos del servidor, contraseñas ni el número completo de la cuenta receptora en el APK o Git.
 
-## Limitaciones de esta primera entrega
+## Verificaciones realizadas\n- Parser Kotlin compilado y probado con transferencia PAGOxMOVIL, importe con separadores, mensaje ETECSA y formato no reconocido.\n- Prueba transaccional de transferencia recibida antes del pedido: el evento quedó pendiente, al insertar el pedido se vinculó y el plan/solicitud pasó por la ruta de aprobación; toda la prueba terminó con ROLLBACK y se verificó que no quedaron filas de prueba.\n- Verificado que el endpoint Edge sigue activo y exige sesión de administrador.\n- No se ejecutó ninguna aprobación real ni se alteraron pedidos reales durante las pruebas.\n\n## Limitaciones de esta primera entrega
 - Fuente inicial subida; aún no se ha generado ni probado un APK.
-- La sincronización automática de esta primera versión se reintenta mientras la aplicación está abierta. La cola Android permanece guardada si se cierra la app o se pierde la conexión; se sincroniza al volver a abrirla.
+- La sincronización automática de esta primera versión se reintenta mientras la aplicación está abierta. La cola Android permanece guardada si se cierra la app o se pierde la conexión; se sincroniza al volver a abrirla.\n- Antes de una prueba real hay que confirmar en los secretos de la función Edge que `CUBARED_CUP_RECEIVER_ACCOUNT` está configurado correctamente. No se debe poner ese número dentro del APK ni en Git.
 - Las notificaciones agrupadas o recortadas que no contengan el formato completo se dejan fuera y requieren revisión de compatibilidad del formato.
