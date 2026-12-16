@@ -11,8 +11,8 @@ import java.net.URL
 class TransferSyncWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         val queue = TransferEventDatabase(applicationContext)
-        var access = BackgroundAuthStore.accessToken(applicationContext) ?: return Result.retry()
-        var refresh = BackgroundAuthStore.refreshToken(applicationContext) ?: return Result.retry()
+        var access = BackgroundAuthStore.accessToken(applicationContext) ?: return Result.success()
+        var refresh = BackgroundAuthStore.refreshToken(applicationContext) ?: return Result.success()
 
         // Drain the durable local queue in 50-event batches. Never delete a row
         // unless the server confirms receipt or reports it as an already-seen duplicate.
