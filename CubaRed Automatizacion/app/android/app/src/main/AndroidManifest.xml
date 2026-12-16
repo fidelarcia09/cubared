@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />
-    <application android:label="CubaRed Automatización" android:icon="@mipmap/ic_launcher">
+    <application android:label="CubaRed Automatización">
         <activity
             android:name="com.cubared.automatizacion.MainActivity"
             android:exported="true"
