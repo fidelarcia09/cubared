@@ -35,7 +35,7 @@ Aplicación Android independiente para capturar y conciliar notificaciones de tr
 - Trigger de conciliación al insertar eventos y al crear/actualizar solicitudes con referencia.
 - Reconciliador con bloqueo transaccional, `FOR UPDATE SKIP LOCKED` y límite de 500 eventos por pasada.
 - Función Edge `cubared-transfer-sync` activa, exige sesión de administrador y valida el número de cuenta receptora mediante configuración secreta del servidor.
-- La función rechaza duplicados y devuelve RETRY en fallos de inserción para conservar el evento en la cola local.
+- La función rechaza duplicados y devuelve RETRY en fallos de inserción para conservar el evento en la cola local.\n- La tabla de eventos tiene RLS activo y no expone políticas a usuarios finales; el acceso se realiza desde la función autenticada de servidor con privilegios de servicio.
 - La conciliación no usa ventana de vencimiento ni compara el orden temporal de llegada y creación del pedido.
 
 ## Reglas de conciliación
