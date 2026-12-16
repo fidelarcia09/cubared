@@ -912,7 +912,7 @@ function savePanel(){if(!currentUser)return;try{localStorage.setItem(PANEL_KEY,J
 function defaultStoreDesign(){return {background:"#f5f7fa",surface:"#ffffff",header:"#123b70",primary:"#1769c2",button:"#1769c2",text:"#182332",border:"#e5eaf0"}}
 const STORE_PLAN_LIMITS={free:5,basic:10,entrepreneur:25,professional:60,ultra:150};
 const STORE_PLAN_NAMES={free:"Gratis",basic:"Básico",entrepreneur:"Emprendedor",professional:"Profesional",ultra:"Ultra"};
-function effectiveStorePlan(store=panelData.store){if(!store)return "free";if(store.plan_id&&store.plan_id!=="free"&&store.plan_expires_at&&new Date(store.plan_expires_at)<=new Date())return "free";return STORE_PLAN_LIMITS[store.plan_id]?store.plan_id:"free"}
+function effectiveStorePlan(store=panelData.store){if(!store)return "free";if(store.plan_id&&store.plan_id!=="free"&&(store.plan_status!=="active"||(store.plan_expires_at&&new Date(store.plan_expires_at)<=new Date())))return "free";return STORE_PLAN_LIMITS[store.plan_id]?store.plan_id:"free"}
 function storePlanLimit(store=panelData.store){return STORE_PLAN_LIMITS[effectiveStorePlan(store)]||5}
 function storeDesign(){return {...defaultStoreDesign(),...(panelData.design||{})}}
 function validHexColor(v){return /^#[0-9a-f]{6}$/i.test(String(v||""))?String(v):"#ffffff"}
