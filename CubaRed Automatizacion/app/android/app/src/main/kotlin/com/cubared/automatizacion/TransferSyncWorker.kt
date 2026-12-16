@@ -49,7 +49,7 @@ class TransferSyncWorker(context: Context, params: WorkerParameters) : Worker(co
                 for (i in events.indices) {
                     val localId = (events[i]["localId"] as Number).toInt()
                     val status = if (i < results.length()) results.optJSONObject(i)?.optString("status").orEmpty() else "RETRY"
-                    if (status == "RETRY") retryIds += localId else ids += localId
+                    if (status in setOf("PENDING", "MATCHED", "AMBIGUOUS", "QUEUED", "DUPLICATE", "RECIPIENT_MISMATCH", "INVALID_OR_IGNORED")) ids += localId else retryIds += localId
                 }
                 if (retryIds.isNotEmpty()) queue.markForRetry(retryIds)
                 ids to retryIds
