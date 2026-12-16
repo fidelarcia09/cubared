@@ -93,8 +93,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   bool access = false;
   int pending = 0;
   String status = 'Cola local preparada.';
+  Timer? retryTimer;
   @override
-  void initState() { super.initState(); refresh(); unawaited(syncQueue()); }
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    refresh();
+    unawaited(syncQueue());
+    retryTimer = Timer.periodic(const Duration(seconds: 30), (_) => unawaited(syncQueue()));
+  }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      refresh();
+      unawaited(syncQueue());
+    }
+  }
+  @override
+  void dispose() {
+    retryTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
   Future<void> refresh() async {
     try {
       final enabled = await channel.invokeMethod<bool>('isNotificationAccessEnabled') ?? false;
