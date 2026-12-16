@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.util.UUID
 
-class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubared_transfer_queue.db", null, 1) {
+class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubared_transfer_queue.db", null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""CREATE TABLE transfer_events (
             local_id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,7 +26,7 @@ class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubar
             put("value", UUID.randomUUID().toString())
         })
     }
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {\n        if (oldVersion < 2) {\n            db.execSQL("ALTER TABLE transfer_events ADD COLUMN attempt_count INTEGER NOT NULL DEFAULT 0")\n            db.execSQL("ALTER TABLE transfer_events ADD COLUMN last_attempt_at_millis INTEGER NOT NULL DEFAULT 0")\n            db.execSQL("CREATE INDEX IF NOT EXISTS idx_transfer_events_retry_order ON transfer_events(last_attempt_at_millis, local_id)")\n        }\n    }
 
     @Synchronized
     fun deviceId(): String {
@@ -63,7 +63,7 @@ class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubar
         readableDatabase.rawQuery(
             """SELECT local_id, local_event_key, capture_package, method, amount_minor_units,
                sender_phone, recipient_account, transaction_reference, raw_date, received_at_millis
-               FROM transfer_events ORDER BY local_id LIMIT 50""", null
+               FROM transfer_events ORDER BY last_attempt_at_millis ASC, local_id ASC LIMIT 50""", null
         ).use { c ->
             while (c.moveToNext()) rows += mapOf(
                 "localId" to c.getInt(0), "localEventKey" to c.getString(1),
