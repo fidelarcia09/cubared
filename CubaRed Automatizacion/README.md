@@ -3,35 +3,60 @@
 Aplicación Android independiente para capturar y conciliar notificaciones de transferencias destinadas a CubaRed.
 
 ## Alcance
-- Proyecto nuevo de CubaRed; no reutilizar ni copiar la aplicación Gamevora.
-- La implementación anterior de Gamevora se consulta únicamente como referencia técnica para identificar el origen de las notificaciones y el formato bancario.
-- Esta carpeta contendrá el proyecto Android de automatización, separado de la aplicación principal que ya exista en android app/.
-- Backend y autenticación conectados exclusivamente al proyecto Supabase de CubaRed: auocjrjxauoeyrbrmxhy.
+- Proyecto nuevo de CubaRed; no reutiliza ni copia la aplicación Gamevora.
+- Gamevora se consultó únicamente como referencia técnica para identificar el paquete de origen y el formato del aviso bancario.
+- Aplicación principal existente permanece separada.
+- Backend conectado exclusivamente al proyecto Supabase CubaRed: `auocjrjxauoeyrbrmxhy`.
 
-## Captura permitida
-- Origen Android esperado de Google Messages: com.google.android.apps.messaging.
-- Procesar únicamente notificaciones publicadas por ese paquete y que coincidan con el formato completo de una transferencia PAGOxMOVIL.
-- Ignorar mensajes de saldo móvil ETECSA, avisos de saldo, notificaciones incompletas y cualquier otro formato.
-- No solicitar permisos de lectura de SMS ni guardar el texto completo de las notificaciones.
-- La identificación del paquete de Google Messages es un filtro de origen, no una prueba criptográfica de que el pago sea auténtico.
+## Reglas de captura y privacidad
+- Solo notificaciones del paquete Google Messages: `com.google.android.apps.messaging`.
+- Solo formato completo de transferencia PAGOxMOVIL.
+- Se ignoran ETECSA/saldo, otros paquetes, notificaciones incompletas y formatos desconocidos.
+- No se solicita READ_SMS ni RECEIVE_SMS.
+- No se guarda el texto completo de la notificación; solo los campos estructurados necesarios.
+- El paquete origen es un filtro, no prueba criptográfica de autenticidad bancaria.
 
-## Datos de transferencia de referencia
-El formato documentado de PAGOxMOVIL contiene teléfono del titular que realiza la transferencia, cuenta receptora, importe en CUP, número de transacción y fecha informada por el mensaje.
-El parser nuevo se implementará específicamente para CubaRed y tendrá pruebas propias. No se copiarán clases, identificadores internos, configuración, credenciales ni lógica de negocio de Gamevora.
+## Arquitectura ya creada
+- `app/lib/main.dart`: inicio de sesión admin, panel de captura, cola y sincronización.
+- `app/pubspec.yaml`: Flutter y Supabase Flutter con versión fijada.
+- `app/android/app/src/main/AndroidManifest.xml`: registro del NotificationListenerService.
+- `MainActivity.kt`: puente Flutter/Android para consultar la cola, confirmar eventos y abrir ajustes.
+- `TransferNotificationListener.kt`: escucha exclusivamente Google Messages.
+- `PagoMovilParser.kt`: parser CubaRed independiente para PAGOxMOVIL.
+- `TransferEventDatabase.kt`: SQLite local con claves únicas y cola persistente.
+- La aplicación envía lotes de hasta 50 eventos a la función ya desplegada `cubared-transfer-sync`.
+- Mientras la aplicación está abierta, reintenta la sincronización cada 30 segundos y al volver al primer plano.
+- Los eventos locales solo se borran después de una respuesta del servidor distinta de RETRY.
 
-## Reglas de conciliación CubaRed
-- Guardar los tiempos como instantes UTC (timestamptz en Supabase).
-- No rechazar ni descartar una transferencia por ser anterior o posterior a la creación del pedido.
-- Admitir eventos recibidos antes de que exista una solicitud coincidente; conservarlos para conciliarlos cuando llegue el pedido.
-- Evitar duplicados por referencia bancaria y por identificador local del evento.
-- Comparar importe, cuenta receptora configurada y referencia de transferencia; cualquier ambigüedad o discrepancia queda para revisión manual.
-- Una coincidencia automática no debe aprobar por sí sola una solicitud ni activar un plan sin las validaciones y reglas del servidor.
-- Los eventos procesados y las solicitudes completadas dejarán de aparecer en la lista de pendientes del administrador; los casos dudosos permanecerán pendientes.
+## Backend existente verificado
+- Tabla `public.cubared_transfer_events` creada y con RLS habilitado.
+- Índice único por referencia bancaria y por pareja dispositivo/evento.
+- Índice parcial para eventos pendientes.
+- Trigger de conciliación al insertar eventos y al crear/actualizar solicitudes con referencia.
+- Reconciliador con bloqueo transaccional, `FOR UPDATE SKIP LOCKED` y límite de 500 eventos por pasada.
+- Función Edge `cubared-transfer-sync` activa, exige sesión de administrador y valida el número de cuenta receptora mediante configuración secreta del servidor.
+- La función rechaza duplicados y devuelve RETRY en fallos de inserción para conservar el evento en la cola local.
+- La conciliación no usa ventana de vencimiento ni compara el orden temporal de llegada y creación del pedido.
 
-## Estructura prevista
-- android/: aplicación Android nueva de automatización.
-- supabase/migrations/: esquema y funciones SQL de conciliación para CubaRed.
-- supabase/functions/: endpoint autenticado para recibir eventos de la app y conciliar.
-- docs/: especificación, privacidad, pruebas y despliegue.
+## Reglas de conciliación
+- Tiempos guardados como UTC/timestamptz.
+- La transferencia puede llegar antes o después de la solicitud.
+- Comparación por referencia e importe; la cuenta receptora debe coincidir con la configuración privada del servidor.
+- Referencias repetidas no se reutilizan.
+- Los casos ambiguos o con cuenta distinta no se marcan como coincidencia.
+- El reconciliador actual aprueba y activa el plan al encontrar una coincidencia única con cuenta receptora verificada. Esto depende de la notificación capturada y no constituye confirmación criptográfica del banco; debe probarse con operaciones controladas antes de usar en producción.
 
-No incluir claves secretas, service_role, contraseñas ni números completos de cuentas en el APK o en Git.
+## Configuración y ejecución
+1. Instalar Flutter SDK y Android SDK.
+2. Completar los archivos de plataforma generados por `flutter create --platforms android .` dentro de `app/`, conservando el manifiesto y las clases Kotlin de esta carpeta.
+3. Ejecutar `flutter pub get`.
+4. Ejecutar con `--dart-define=SUPABASE_URL=...` y `--dart-define=SUPABASE_ANON_KEY=...`.
+5. Iniciar sesión con una cuenta cuyo `app_metadata.role` sea `admin`.
+6. Habilitar manualmente el acceso a notificaciones de CubaRed Automatización en Android.
+
+Nunca incluir claves service_role, secretos del servidor, contraseñas ni el número completo de la cuenta receptora en el APK o Git.
+
+## Limitaciones de esta primera entrega
+- Fuente inicial subida; aún no se ha generado ni probado un APK.
+- La sincronización automática de esta primera versión se reintenta mientras la aplicación está abierta. La cola Android permanece guardada si se cierra la app o se pierde la conexión; se sincroniza al volver a abrirla.
+- Las notificaciones agrupadas o recortadas que no contengan el formato completo se dejan fuera y requieren revisión de compatibilidad del formato.
