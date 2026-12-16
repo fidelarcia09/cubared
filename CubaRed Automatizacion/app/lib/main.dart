@@ -202,7 +202,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       const SizedBox(height: 14),
       Text(status),
       const SizedBox(height: 12),
-      const Text('Solo se procesan notificaciones de Google Messages que coincidan con el formato PAGOxMOVIL. No se solicitan permisos de lectura de SMS.'),
+      const Text('Sincronización en segundo plano: Android WorkManager reintenta con conexión disponible, tras cada captura y periódicamente. La cola permanece guardada hasta recibir confirmación del servidor. Solo se procesan notificaciones de Google Messages con formato PAGOxMOVIL; no se solicitan permisos de lectura de SMS.'),
     ]),
   );
 }
