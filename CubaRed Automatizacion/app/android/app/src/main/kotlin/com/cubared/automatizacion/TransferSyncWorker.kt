@@ -11,34 +11,53 @@ import java.net.URL
 class TransferSyncWorker(context: Context, params: WorkerParameters) : Worker(context, params) {
     override fun doWork(): Result {
         val queue = TransferEventDatabase(applicationContext)
-        val events = queue.pendingEvents()
-        if (events.isEmpty()) return Result.success()
-
         var access = BackgroundAuthStore.accessToken(applicationContext) ?: return Result.retry()
-        val refresh = BackgroundAuthStore.refreshToken(applicationContext) ?: return Result.retry()
-        var response = postEvents(access, queue.deviceId(), events)
-        if (response.first == 401) {
-            val refreshed = refreshSession(refresh) ?: return Result.retry()
-            access = refreshed.first
-            BackgroundAuthStore.updateTokens(applicationContext, refreshed.first, refreshed.second)
-            response = postEvents(access, queue.deviceId(), events)
-        }
-        val (code, body) = response
-        if (code !in 200..299) return if (code in 400..499 && code != 429) Result.failure() else Result.retry()
+        var refresh = BackgroundAuthStore.refreshToken(applicationContext) ?: return Result.retry()
 
-        return try {
-            val results = JSONObject(body).optJSONArray("results") ?: return Result.retry()
-            val acknowledged = mutableListOf<Int>()
-            for (i in 0 until minOf(results.length(), events.size)) {
-                val status = results.optJSONObject(i)?.optString("status").orEmpty()
-                if (status != "RETRY") acknowledged += (events[i]["localId"] as Number).toInt()
+        // Drain the durable local queue in 50-event batches. Never delete a row
+        // unless the server confirms receipt or reports it as an already-seen duplicate.
+        while (true) {
+            val events = queue.pendingEvents()
+            if (events.isEmpty()) return Result.success()
+
+            var response = try {
+                postEvents(access, queue.deviceId(), events)
+            } catch (_: Exception) {
+                return Result.retry()
             }
-            if (acknowledged.isNotEmpty()) queue.acknowledge(acknowledged)
-            if (acknowledged.size == events.size) {
-                if (queue.pendingEvents().isNotEmpty()) enqueueImmediate(applicationContext)
-                Result.success()
-            } else Result.retry()
-        } catch (_: Exception) { Result.retry() }
+            if (response.first == 401) {
+                val refreshed = refreshSession(refresh) ?: return Result.retry()
+                access = refreshed.first
+                refresh = refreshed.second
+                BackgroundAuthStore.updateTokens(applicationContext, access, refresh)
+                response = try {
+                    postEvents(access, queue.deviceId(), events)
+                } catch (_: Exception) {
+                    return Result.retry()
+                }
+            }
+
+            val (code, body) = response
+            if (code !in 200..299) {
+                return if (code in 400..499 && code != 429) Result.failure() else Result.retry()
+            }
+
+            val acknowledged = try {
+                val results = JSONObject(body).optJSONArray("results") ?: return Result.retry()
+                val ids = mutableListOf<Int>()
+                for (i in 0 until minOf(results.length(), events.size)) {
+                    val status = results.optJSONObject(i)?.optString("status").orEmpty()
+                    if (status != "RETRY") ids += (events[i]["localId"] as Number).toInt()
+                }
+                ids
+            } catch (_: Exception) {
+                return Result.retry()
+            }
+
+            if (acknowledged.isEmpty()) return Result.retry()
+            queue.acknowledge(acknowledged)
+            if (acknowledged.size != events.size) return Result.retry()
+        }
     }
 
     private fun postEvents(token: String, deviceId: String, rows: List<Map<String, Any>>): Pair<Int, String> {
