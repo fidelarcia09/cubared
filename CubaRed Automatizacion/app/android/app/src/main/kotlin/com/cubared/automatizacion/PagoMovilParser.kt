@@ -22,7 +22,7 @@ object PagoMovilParser {
     )
 
     fun parse(message: String, receivedAtMillis: Long = System.currentTimeMillis()): TransferEvent? {
-        if (message.contains("ETECSA", true) || message.contains("saldo", true)) return null
+        if (!message.contains("PAGOXMOVIL", true)) return null\n        if (message.contains("ETECSA", true) || message.contains("saldo", true)) return null
         val match = pattern.find(message) ?: return null
         val amount = parseMinorUnits(match.groupValues[3]) ?: return null
         val reference = match.groupValues[4].uppercase(Locale.ROOT)
