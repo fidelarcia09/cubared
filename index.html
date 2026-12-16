@@ -901,9 +901,12 @@ body.store-open .view.store-detail-active #createdStoresList .store-review-card{
 .shopcr-payment-box{padding:12px;border:1px solid #dce8f5;border-radius:14px;background:linear-gradient(145deg,#f7fbff,#edf5ff);box-shadow:inset 0 1px 0 #fff}
 .shopcr-payment-box h3{margin:0 0 9px;font-size:12px;color:#203a56}
 .shopcr-payment-details{display:grid;gap:7px}
-.shopcr-payment-details>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 11px;border:1px solid #dce7f3;border-radius:10px;background:#fff}
+.shopcr-payment-details>div{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:10px 11px;border:1px solid #dce7f3;border-radius:10px;background:#fff}
 .shopcr-payment-details span{font-size:10px;color:#708198;font-weight:750}
-.shopcr-payment-details strong{font-size:12px;color:#1769c2;letter-spacing:.25px;text-align:right}
+.shopcr-payment-details strong{font-size:12px;color:#1769c2;letter-spacing:.25px;text-align:right;overflow-wrap:anywhere}
+.shopcr-copy-payment{flex-shrink:0;border:1px solid #c9ddf2;border-radius:8px;padding:7px 9px;background:#edf5ff;color:#1769c2;font-size:9px;font-weight:900}
+.shopcr-copy-payment:active{background:#dcecff;transform:scale(.97)}
+@media(max-width:390px){.shopcr-payment-details>div{gap:6px;padding:9px}.shopcr-payment-details span{font-size:9px}.shopcr-payment-details strong{font-size:11px}.shopcr-copy-payment{padding:7px 8px}}
 .shopcr-transaction-field{display:block;margin:10px 0 6px}
 .shopcr-transaction-field span{display:block;margin-bottom:5px;font-size:10px;font-weight:850;color:#263d56}
 .shopcr-transaction-field input{width:100%;height:42px;border:1px solid #dce5ef;border-radius:10px;padding:0 11px;font-size:12px;color:#18324f;background:#fff}
@@ -1118,12 +1121,13 @@ async function openShopCheckout(planId,billingPeriod,button){
   activeShopOrder=order;
   const amount=Number(order.amount_cup||0).toLocaleString("es-ES")+" CUP";
   const destinationReady=!!(SHOPCR_PAYMENT_DESTINATION&&SHOPCR_PAYMENT_DESTINATION.instructions);
-  const paymentBlock='<div class="shopcr-payment-box"><h3>Datos para realizar el pago</h3><div class="shopcr-payment-details"><div><span>Tarjeta</span><strong>XXXXXXXXXXXXXX</strong></div><div><span>Número a Confirmar</span><strong>+5363638032</strong></div></div></div>';
+  const paymentBlock='<div class="shopcr-payment-box"><h3>Datos para realizar el pago</h3><div class="shopcr-payment-details"><div><span>Tarjeta</span><strong>XXXXXXXXXXXXXX</strong><button type="button" class="shopcr-copy-payment" data-copy-payment="XXXXXXXXXXXXXX">Copiar</button></div><div><span>Número a Confirmar</span><strong>+5363638032</strong><button type="button" class="shopcr-copy-payment" data-copy-payment="+5363638032">Copiar</button></div></div></div>';
   content.innerHTML='<div class="shopcr-order-code"><div><span>NÚMERO ÚNICO DE ORDEN</span><strong>'+safeText(order.order_code)+'</strong></div><button type="button" class="shopcr-order-copy" id="shopcrCopyOrder">Copiar</button></div>'+
    '<div class="shopcr-order-summary"><div><span>Plan</span><strong>'+safeText(SHOPCR_PLAN_LABELS[planId])+'</strong></div><div><span>Modalidad</span><strong>'+(billingPeriod==="annual"?"Anual · 12 meses":"Mensual · 1 mes")+'</strong></div><div><span>Tienda</span><strong>'+safeText(panelData.store.name||"Mi tienda")+'</strong></div><div class="total"><span>Total a pagar</span><strong>'+amount+'</strong></div></div>'+
    paymentBlock+
    '<form id="shopcrTransactionForm"><label class="shopcr-transaction-field"><span>Número de transacción</span><input id="shopcrTransactionNumber" name="transaction_number" required maxlength="100" autocomplete="off" placeholder="Escribe el número que aparece en tu comprobante" value="'+safeText(order.payment_transaction_number||"")+'" '+(order.payment_transaction_number?"readonly":"")+'></label><button class="shopcr-checkout-submit" type="submit" '+(!destinationReady||order.payment_transaction_number?"disabled":"")+'>'+(order.payment_transaction_number?"Transacción recibida · Pendiente de verificación":"Enviar número")+'</button></form>'+
    '';
+  document.querySelectorAll(".shopcr-copy-payment").forEach(copyButton=>copyButton.addEventListener("click",async()=>{const value=copyButton.dataset.copyPayment||"";try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);toast("Dato de pago copiado")}else{const temp=document.createElement("textarea");temp.value=value;temp.style.position="fixed";temp.style.opacity="0";document.body.appendChild(temp);temp.select();const copied=document.execCommand("copy");temp.remove();toast(copied?"Dato de pago copiado":"No se pudo copiar automáticamente")}}catch(_){toast("No se pudo copiar automáticamente")}}));
   document.getElementById("shopcrCopyOrder")?.addEventListener("click",()=>{if(navigator.clipboard?.writeText)navigator.clipboard.writeText(order.order_code).then(()=>toast("Número de orden copiado")).catch(()=>toast("Orden: "+order.order_code));else toast("Orden: "+order.order_code)});
   document.getElementById("shopcrTransactionForm")?.addEventListener("submit",async ev=>{
    ev.preventDefault();if(!activeShopOrder||!destinationReady)return;
