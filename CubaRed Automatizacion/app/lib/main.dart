@@ -164,7 +164,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         final results = (payload['results'] as List? ?? []).cast<Map>();
         final ack = <int>[];
         for (var i = 0; i < results.length && i < ids.length; i++) {
-          const terminalStatuses = {'PENDING', 'MATCHED', 'AMBIGUOUS', 'QUEUED', 'DUPLICATE', 'RECIPIENT_MISMATCH', 'INVALID_OR_IGNORED'};\n          if (terminalStatuses.contains(results[i]['status'])) ack.add(ids[i]);
+          const terminalStatuses = {'PENDING', 'MATCHED', 'AMBIGUOUS', 'QUEUED', 'DUPLICATE', 'RECIPIENT_MISMATCH', 'INVALID_OR_IGNORED'};
+          if (terminalStatuses.contains(results[i]['status'])) ack.add(ids[i]);
         }
         if (ack.isNotEmpty) {
           await channel.invokeMethod<void>('ackEvents', {'localIds': ack});
