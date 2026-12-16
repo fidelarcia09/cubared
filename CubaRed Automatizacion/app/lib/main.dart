@@ -10,7 +10,18 @@ const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
-    await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);\n    Supabase.instance.client.auth.onAuthStateChange.listen((state) {\n      final session = state.session;\n      if (session != null) {\n        channel.invokeMethod<void>('saveAuthTokens', {\n          'accessToken': session.accessToken,\n          'refreshToken': session.refreshToken,\n        });\n      } else {\n        channel.invokeMethod<void>('clearAuthTokens');\n      }\n    });
+    await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+    Supabase.instance.client.auth.onAuthStateChange.listen((state) {
+      final session = state.session;
+      if (session != null) {
+        channel.invokeMethod<void>('saveAuthTokens', {
+          'accessToken': session.accessToken,
+          'refreshToken': session.refreshToken,
+        });
+      } else {
+        channel.invokeMethod<void>('clearAuthTokens');
+      }
+    });
   }
   runApp(const CubaRedApp());
 }
@@ -56,7 +67,14 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> login() async {
     setState(() { busy = true; error = null; });
     try {
-      final response = await Supabase.instance.client.auth.signInWithPassword(email: email.text.trim(), password: password.text);\n      final session = response.session;\n      if (session != null) {\n        await channel.invokeMethod<void>('saveAuthTokens', {\n          'accessToken': session.accessToken,\n          'refreshToken': session.refreshToken,\n        });\n      }
+      final response = await Supabase.instance.client.auth.signInWithPassword(email: email.text.trim(), password: password.text);
+      final session = response.session;
+      if (session != null) {
+        await channel.invokeMethod<void>('saveAuthTokens', {
+          'accessToken': session.accessToken,
+          'refreshToken': session.refreshToken,
+        });
+      }
     } on AuthException catch (e) {
       setState(() => error = e.message);
     } catch (_) {
