@@ -543,7 +543,28 @@ body.store-open .store-review-note{margin:12px 0 0;padding:12px;border-radius:11
 .shopcr-period-switch button{border:0;border-radius:9px;background:transparent;padding:8px 9px;color:#63748a;font-size:10px;font-weight:850}
 .shopcr-period-switch button.active{background:#fff;color:#123b70;box-shadow:0 2px 8px #123b701c}
 .shopcr-period-switch b{margin-left:3px;color:#16845b;font-size:8px}
-.shopcr-plan-grid{display:grid;grid-template-columns:1fr;gap:13px}
+
+.shopcr-plan-grid{display:grid;grid-template-columns:1fr;gap:15px}
+.shopcr-plan{padding:21px;border-radius:24px;transition:transform .2s ease,box-shadow .2s ease}
+.shopcr-plan-free{border-color:#cbd9e9;background:linear-gradient(145deg,#fff 0%,#f4f8fd 100%)}
+.shopcr-plan-free:before{background:linear-gradient(90deg,#9aaec4,#dce7f2)}
+.shopcr-plan-starter{border-color:#a8c9ed;background:linear-gradient(145deg,#fff 0%,#edf5ff 100%)}
+.shopcr-plan-starter:before{background:linear-gradient(90deg,#1769c2,#76b7ff)}
+.shopcr-plan-pro{background:radial-gradient(circle at 100% 0%,#e3f1ff 0,transparent 48%),linear-gradient(145deg,#fff,#f1f7ff)}
+.shopcr-plan-ultra{background:radial-gradient(circle at 100% 0%,#376da8 0,transparent 45%),linear-gradient(145deg,#0a1d35,#123b70 70%,#174f86)}
+.shopcr-plan-free .shopcr-plan-mark{background:#e9eff6;color:#617993}
+.shopcr-plan-starter .shopcr-plan-mark{background:#dcecff;color:#1769c2}
+.shopcr-plan-pro .shopcr-plan-mark{background:#d8eaff;color:#125aa6}
+.shopcr-plan-ultra .shopcr-plan-mark{background:#ffffff20;color:#e2f1ff}
+.shopcr-plan-free .shopcr-plan-cta{background:#eaf0f7;color:#34506e;border-color:#d5e0ec}
+.shopcr-plan-starter .shopcr-plan-cta{background:linear-gradient(100deg,#1769c2,#3488df);border-color:#1769c2;color:#fff}
+.shopcr-plan-pro .shopcr-plan-cta{background:linear-gradient(100deg,#12549a,#247bd0);border-color:#12549a;color:#fff}
+.shopcr-plan-ultra .shopcr-plan-cta{background:linear-gradient(100deg,#e5f2ff,#b9dcff);border-color:#d2e9ff;color:#123b70}
+.shopcr-plan .shopcr-plan-cta:disabled{opacity:.78}
+.shopcr-plan-free .shopcr-plan-price{color:#355777}
+.shopcr-plan-starter .shopcr-plan-price,.shopcr-plan-pro .shopcr-plan-price{color:#135da8}
+@media(min-width:680px){.shopcr-plan-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+
 .shopcr-plan{position:relative;overflow:hidden;padding:19px;border:1px solid #e3eaf2;border-radius:22px;background:linear-gradient(155deg,#fff 0%,#f7faff 100%);box-shadow:0 10px 28px rgba(20,48,82,.065)}
 .shopcr-plan:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:#b8c8da}
 .shopcr-plan-starter:before{background:linear-gradient(90deg,#1769c2,#63a5f5)}
@@ -989,7 +1010,7 @@ document.getElementById("panelModalForm").addEventListener("submit",async e=>{e.
 document.getElementById("helpBtn")?.addEventListener("click",()=>toast("Pronto podrás contactar con soporte desde aquí"));
 let activeShopCategory="Todos",shopPlanPeriod="monthly";const officialShopItems=[];
 const shopPlans=[
-{id:"free",name:"Gratis",eyebrow:"PARA COMENZAR",price:"Gratis",period:"Sin renovaciones",tone:"free",features:["Hasta 5 productos publicados","Tienda pública en CubaRed","Contacto directo por WhatsApp","Reseñas de clientes","Diseño estándar"],note:"Se activa una vez y permanece disponible."},
+{id:"free",name:"Básico",eyebrow:"PLAN GRATUITO · PARA COMENZAR",price:"Gratis",period:"Sin renovaciones",tone:"free",features:["Hasta 5 productos publicados","Tienda pública en CubaRed","Contacto directo por WhatsApp","Reseñas de clientes","Diseño estándar"],note:"Se activa una vez y permanece disponible."},
 {id:"starter",name:"Emprendedor",eyebrow:"DA EL SIGUIENTE PASO",price:"Precio próximamente",period:"Mensual o anual",tone:"starter",features:["Mayor capacidad de productos","Más opciones de diseño","Personalización adicional","Organización ampliada del catálogo"],note:"El plan anual tendrá descuento."},
 {id:"pro",name:"Profesional",eyebrow:"PARA NEGOCIOS EN CRECIMIENTO",price:"Precio próximamente",period:"Mensual o anual",tone:"pro",features:["Capacidad superior de productos","Diseños exclusivos","Más herramientas para destacar productos","Opciones avanzadas de presentación"],note:"El plan anual tendrá descuento.",popular:true},
 {id:"ultra",name:"Ultra",eyebrow:"EXPERIENCIA COMPLETA",price:"Precio próximamente",period:"Mensual o anual",tone:"ultra",features:["Máxima capacidad de productos","Todas las opciones de diseño disponibles","Personalización avanzada","Todas las prestaciones comerciales incluidas"],note:"El plan anual tendrá descuento."}
@@ -999,7 +1020,7 @@ function renderShopCR(){
  root.innerHTML='<div class="shopcr-heading"><span class="shopcr-kicker">CUBARED · SHOPCR</span><h1 class="view-title">Crece con <span>tu tienda.</span></h1><p class="view-sub">Elige el plan que acompaña tu negocio. Empieza gratis y desbloquea más herramientas cuando las necesites.</p></div><div class="shopcr-categories" role="tablist" aria-label="Categorías ShopCR"><button class="shopcr-category active" data-shop-category="Todos"><span>✦</span> Todo</button><button class="shopcr-category" data-shop-category="Planes"><span>♛</span> Planes</button><button class="shopcr-category" data-shop-category="Ofertas"><span>％</span> Ofertas</button><button class="shopcr-category" data-shop-category="Servicios"><span>◇</span> Servicios</button></div><section class="shopcr-listing"><div class="shopcr-section-head"><div><span class="shopcr-kicker">TU ESPACIO, A TU RITMO</span><h2 id="shopcrSectionTitle">Planes para tu tienda</h2></div><span class="shopcr-live"><i></i> CubaRed oficial</span></div><div id="shopcrProducts"></div></section>';
  const list=document.getElementById("shopcrProducts");if(!list)return;
  if(activeShopCategory==="Todos"||activeShopCategory==="Planes"){
-  list.innerHTML='<div class="shopcr-period"><div><strong>Elige tu modalidad</strong><small>El plan anual incluye descuento.</small></div><div class="shopcr-period-switch"><button type="button" data-shop-period="monthly" class="'+(shopPlanPeriod==="monthly"?"active":"")+'">Mensual</button><button type="button" data-shop-period="annual" class="'+(shopPlanPeriod==="annual"?"active":"")+'">Anual <b>Ahorra</b></button></div></div><div class="shopcr-plan-grid">'+shopPlans.map(p=>'<article class="shopcr-plan shopcr-plan-'+p.tone+'">'+(p.popular?'<span class="shopcr-plan-ribbon">RECOMENDADO</span>':'')+'<div class="shopcr-plan-top"><span class="shopcr-plan-eyebrow">'+p.eyebrow+'</span><span class="shopcr-plan-mark">'+(p.id==="free"?"✦":p.id==="starter"?"↗":p.id==="pro"?"◆":"♛")+'</span></div><h3>'+p.name+'</h3><div class="shopcr-plan-price">'+(p.id==="free"?"Gratis":(shopPlanPeriod==="annual"?"Precio anual próximamente":"Precio mensual próximamente"))+'</div><div class="shopcr-plan-period">'+(p.id==="free"?"Acceso permanente":(shopPlanPeriod==="annual"?"Pago anual · con descuento":"Pago mensual · renovación mensual"))+'</div><div class="shopcr-plan-rule"></div><ul>'+p.features.map(f=>'<li><span>✓</span>'+f+'</li>').join("")+'</ul><p class="shopcr-plan-note">'+p.note+'</p><button class="shopcr-plan-cta" type="button" disabled>'+(p.id==="free"?"Plan gratuito": "Próximamente")+'</button></article>').join("")+'</div><p class="shopcr-plan-footnote">Los precios y la contratación de los planes de pago estarán disponibles próximamente. No se realizará ningún cobro desde esta sección por ahora.</p>';
+  list.innerHTML='<div class="shopcr-period"><div><strong>Elige tu modalidad</strong><small>El plan anual incluye descuento.</small></div><div class="shopcr-period-switch"><button type="button" data-shop-period="monthly" class="'+(shopPlanPeriod==="monthly"?"active":"")+'">Mensual</button><button type="button" data-shop-period="annual" class="'+(shopPlanPeriod==="annual"?"active":"")+'">Anual <b>Ahorra</b></button></div></div><div class="shopcr-plan-grid">'+shopPlans.map(p=>'<article class="shopcr-plan shopcr-plan-'+p.tone+'">'+(p.popular?'<span class="shopcr-plan-ribbon">RECOMENDADO</span>':'')+'<div class="shopcr-plan-top"><span class="shopcr-plan-eyebrow">'+p.eyebrow+'</span><span class="shopcr-plan-mark">'+(p.id==="free"?"✦":p.id==="starter"?"↗":p.id==="pro"?"◆":"♛")+'</span></div><h3>'+p.name+'</h3><div class="shopcr-plan-price">'+(p.id==="free"?"Gratis":(shopPlanPeriod==="annual"?"Precio anual próximamente":"Precio mensual próximamente"))+'</div><div class="shopcr-plan-period">'+(p.id==="free"?"Acceso permanente":(shopPlanPeriod==="annual"?"Pago anual · con descuento":"Pago mensual · renovación mensual"))+'</div><div class="shopcr-plan-rule"></div><ul>'+p.features.map(f=>'<li><span>✓</span>'+f+'</li>').join("")+'</ul><p class="shopcr-plan-note">'+p.note+'</p><button class="shopcr-plan-cta" type="button" disabled>'+(p.id==="free"?"Plan gratuito · Permanente": "Próximamente")+'</button></article>').join("")+'</div><p class="shopcr-plan-footnote">Los precios y la contratación de los planes de pago estarán disponibles próximamente. No se realizará ningún cobro desde esta sección por ahora.</p>';
  }else{
   const titles={Ofertas:"Ofertas oficiales",Servicios:"Servicios de CubaRed"};list.innerHTML='<div class="shopcr-empty"><div class="shopcr-empty-icon">✦</div><h3>'+titles[activeShopCategory]+'</h3><p>Próximamente encontrarás aquí las novedades oficiales de '+(activeShopCategory==="Ofertas"?"ofertas":"servicios")+' de CubaRed.</p></div>';
  }
