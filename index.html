@@ -548,6 +548,10 @@ body.store-open .store-review-note{margin:12px 0 0;padding:12px;border-radius:11
 .shopcr-plan{padding:21px;border-radius:24px;transition:transform .2s ease,box-shadow .2s ease}
 .shopcr-plan-free{border-color:#cbd9e9;background:linear-gradient(145deg,#fff 0%,#f4f8fd 100%)}
 .shopcr-plan-free:before{background:linear-gradient(90deg,#9aaec4,#dce7f2)}
+.shopcr-plan-basic{border-color:#d4dfeb;background:linear-gradient(145deg,#fff 0%,#f3f7fc 100%)}
+.shopcr-plan-basic:before{background:linear-gradient(90deg,#8ca5c1,#c5d7e9)}
+.shopcr-plan-basic .shopcr-plan-mark{background:#e6eef7;color:#58718d}
+.shopcr-plan-basic .shopcr-plan-cta{background:linear-gradient(100deg,#617f9f,#7898ba);border-color:#617f9f;color:#fff}
 .shopcr-plan-starter{border-color:#a8c9ed;background:linear-gradient(145deg,#fff 0%,#edf5ff 100%)}
 .shopcr-plan-starter:before{background:linear-gradient(90deg,#1769c2,#76b7ff)}
 .shopcr-plan-pro{background:radial-gradient(circle at 100% 0%,#e3f1ff 0,transparent 48%),linear-gradient(145deg,#fff,#f1f7ff)}
@@ -1018,10 +1022,10 @@ document.getElementById("helpBtn")?.addEventListener("click",()=>toast("Pronto p
 let activeShopCategory="Todos",shopPlanPeriod="monthly";const officialShopItems=[];
 const shopPlans=[
 {id:"free",name:"Gratis",eyebrow:"PARA EMPEZAR SIN COSTO",price:"Gratis",period:"Acceso permanente",tone:"free",limit:5,features:["Hasta 5 productos publicados","Tienda pública en CubaRed","Contacto directo por WhatsApp","Reseñas de clientes","Diseño estándar CubaRed"],note:"Sin pagos ni renovaciones. Ideal para probar tu tienda."},
-{id:"basic",name:"Básico",eyebrow:"TU PRIMER PASO COMERCIAL",price:"Precio próximamente",period:"Mensual o anual",tone:"basic",limit:10,features:["Hasta 10 productos publicados","Dos estilos de tienda para elegir","Foto de perfil y portada","Categorías para organizar el catálogo","WhatsApp y reseñas de clientes"],note:"El plan anual tendrá descuento."},
-{id:"entrepreneur",name:"Emprendedor",eyebrow:"PARA NEGOCIOS EN CRECIMIENTO",price:"Precio próximamente",period:"Mensual o anual",tone:"starter",limit:25,features:["Hasta 25 productos publicados","Más combinaciones de diseño","Personalización de colores","Catálogo organizado por categorías","Portada y perfil de tienda"],note:"El plan anual tendrá descuento."},
-{id:"professional",name:"Profesional",eyebrow:"MÁS CAPACIDAD Y PERSONALIDAD",price:"Precio próximamente",period:"Mensual o anual",tone:"pro",limit:55,features:["Hasta 55 productos publicados","Todos los estilos neón excepto Neón Ultra","Paleta de colores personalizada","Diseños avanzados para destacar la identidad de tu tienda","Todas las funciones de Emprendedor"],note:"El plan anual tendrá descuento.",popular:true},
-{id:"ultra",name:"Ultra",eyebrow:"LA EXPERIENCIA COMPLETA",price:"Precio próximamente",period:"Mensual o anual",tone:"ultra",limit:100,features:["Hasta 100 productos publicados","Acceso exclusivo a Neón Ultra y todos los demás estilos","Personalización completa de los colores de la tienda","Máxima variedad de diseños y efectos visuales","Todas las herramientas y ventajas de CubaRed para tiendas"],note:"El plan anual tendrá descuento."}
+{id:"basic",name:"Básico",eyebrow:"TU PRIMER PASO COMERCIAL",price:"Precio próximamente",period:"Mensual o anual",tone:"basic",limit:10,features:["Hasta 10 productos publicados","2 estilos de tienda: CubaRed y Noche","Tienda con foto de perfil y portada","Catálogo con categorías","WhatsApp y reseñas de clientes"],note:"El plan anual tendrá descuento."},
+{id:"entrepreneur",name:"Emprendedor",eyebrow:"PARA NEGOCIOS EN CRECIMIENTO",price:"Precio próximamente",period:"Mensual o anual",tone:"starter",limit:25,features:["Hasta 25 productos publicados","11 estilos clásicos para elegir","Personalización de los 7 colores de la tienda","Herramientas para organizar el catálogo por categorías","Portada y perfil de tienda"],note:"El plan anual tendrá descuento."},
+{id:"professional",name:"Profesional",eyebrow:"MÁS CAPACIDAD Y PERSONALIDAD",price:"Precio próximamente",period:"Mensual o anual",tone:"pro",limit:55,features:["Hasta 55 productos publicados","20 estilos, incluidos efectos neón","Personalización completa de la paleta de 7 colores","Diseños avanzados para una identidad visual propia","Todas las ventajas de Emprendedor"],note:"El plan anual tendrá descuento.",popular:true},
+{id:"ultra",name:"Ultra",eyebrow:"LA EXPERIENCIA COMPLETA",price:"Precio próximamente",period:"Mensual o anual",tone:"ultra",limit:100,features:["Hasta 100 productos publicados","21 estilos: catálogo completo, incluido Neón Ultra","Personalización total de los 7 colores","Acceso a todos los diseños y efectos visuales","Todas las herramientas y ventajas de CubaRed para tiendas"],note:"El plan anual tendrá descuento."}
 ];
 function renderShopCR(){
  const root=document.getElementById("categoriesView");if(!root)return;
