@@ -1,7 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <application android:label="CubaRed Automatización">
+    <application android:label="CubaRed Automatización" android:allowBackup="false">
         <activity
             android:name="com.cubared.automatizacion.MainActivity"
             android:exported="true"
