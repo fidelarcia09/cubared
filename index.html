@@ -875,35 +875,35 @@ body.store-open .view.store-detail-active #createdStoresList .store-review-card{
 .panel-plan-current b{color:#fff}
 
 /* Checkout ShopCR dentro del mismo index */
-.shopcr-checkout{position:fixed;inset:0;z-index:1200;display:none;align-items:flex-end;justify-content:center;padding:12px;background:rgba(9,25,45,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.shopcr-checkout{position:fixed;inset:0;z-index:1200;display:none;align-items:flex-end;justify-content:center;padding:8px;background:rgba(9,25,45,.58);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .shopcr-checkout.open{display:flex}
-.shopcr-checkout-sheet{width:min(100%,540px);max-height:91vh;overflow:auto;border:1px solid #e4edf7;border-radius:25px;background:#fff;padding:20px;box-shadow:0 24px 70px #071b35a8;animation:shopCheckoutIn .22s ease-out}
+.shopcr-checkout-sheet{width:min(100%,500px);max-height:88vh;overflow:auto;border:1px solid #e4edf7;border-radius:21px;background:#fff;padding:14px;box-shadow:0 24px 70px #071b35a8;animation:shopCheckoutIn .22s ease-out}
 @keyframes shopCheckoutIn{from{transform:translateY(18px);opacity:.7}to{transform:translateY(0);opacity:1}}
-.shopcr-checkout-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}
-.shopcr-checkout-head small{display:block;color:#1769c2;font-size:9px;font-weight:900;letter-spacing:.13em}
-.shopcr-checkout-head h2{font-size:21px;letter-spacing:-.5px;margin:4px 0 0;color:#18324f}
-.shopcr-checkout-close{width:37px;height:37px;border:1px solid #e6edf5;border-radius:50%;background:#f6f9fc;color:#52677f;font-size:23px}
-.shopcr-order-code{padding:14px 15px;border-radius:16px;background:linear-gradient(115deg,#123b70,#1769c2);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.shopcr-order-code span{font-size:9px;color:#d9ebff;font-weight:800;letter-spacing:.1em}
-.shopcr-order-code strong{font-size:20px;letter-spacing:1.2px;font-weight:900}
-.shopcr-order-copy{border:1px solid #ffffff65;background:#ffffff18;color:#fff;border-radius:9px;padding:8px 10px;font-size:10px;font-weight:800}
-.shopcr-order-summary{margin:14px 0;padding:14px;border:1px solid #e8eef5;border-radius:16px;background:#f8fafd}
-.shopcr-order-summary div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:11px;color:#697b90}
-.shopcr-order-summary strong{color:#203a56;text-align:right}
-.shopcr-order-summary .total{margin-top:7px;padding-top:12px;border-top:1px solid #e1e9f2;font-size:13px;font-weight:850;color:#203a56}
-.shopcr-order-summary .total strong{font-size:21px;color:#1769c2;letter-spacing:-.5px}
-.shopcr-payment-box{padding:15px;border:1px solid #f0d8a3;border-radius:16px;background:#fffaf0}
-.shopcr-payment-box h3{margin:0 0 7px;font-size:13px;color:#634719}
-.shopcr-payment-box p{font-size:10px;line-height:1.55;color:#80683d;margin:0}
-.shopcr-payment-pending{margin-top:9px;padding:9px 10px;border-radius:10px;background:#fff0cf;color:#77500c;font-size:10px;font-weight:800}
-.shopcr-transaction-field{display:block;margin:15px 0 10px}
-.shopcr-transaction-field span{display:block;margin-bottom:7px;font-size:11px;font-weight:850;color:#263d56}
-.shopcr-transaction-field input{width:100%;height:47px;border:1px solid #dce5ef;border-radius:12px;padding:0 13px;font-size:13px;color:#18324f;background:#fff}
-.shopcr-transaction-help{font-size:9px;line-height:1.5;color:#8390a0;margin:0 0 12px}
-.shopcr-checkout-submit{width:100%;height:48px;border:0;border-radius:13px;background:linear-gradient(100deg,#1769c2,#3287df);color:#fff;font-size:12px;font-weight:900;box-shadow:0 6px 16px #1769c22e}
+.shopcr-checkout-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.shopcr-checkout-head small{display:block;color:#1769c2;font-size:8px;font-weight:900;letter-spacing:.12em}
+.shopcr-checkout-head h2{font-size:18px;letter-spacing:-.4px;margin:2px 0 0;color:#18324f}
+.shopcr-checkout-close{width:32px;height:32px;border:1px solid #e6edf5;border-radius:50%;background:#f6f9fc;color:#52677f;font-size:21px}
+.shopcr-order-code{padding:10px 12px;border-radius:13px;background:linear-gradient(115deg,#123b70,#1769c2);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shopcr-order-code span{display:block;font-size:8px;color:#d9ebff;font-weight:800;letter-spacing:.09em;margin-bottom:3px}
+.shopcr-order-code strong{font-size:17px;letter-spacing:1px;font-weight:900}
+.shopcr-order-copy{border:1px solid #ffffff65;background:#ffffff18;color:#fff;border-radius:8px;padding:7px 10px;font-size:10px;font-weight:800}
+.shopcr-order-summary{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin:9px 0;padding:9px 12px;border:1px solid #e8eef5;border-radius:13px;background:#f8fafd}
+.shopcr-order-summary div{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:5px 0;font-size:10px;color:#697b90}
+.shopcr-order-summary strong{max-width:100%;overflow-wrap:anywhere;color:#203a56;text-align:left;font-size:11px}
+.shopcr-order-summary .total{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;margin-top:5px;padding-top:8px;border-top:1px solid #e1e9f2;font-size:11px;font-weight:850;color:#203a56}
+.shopcr-order-summary .total strong{font-size:19px;color:#1769c2;letter-spacing:-.5px}
+.shopcr-payment-box{padding:10px 12px;border:1px solid #f0d8a3;border-radius:13px;background:#fffaf0}
+.shopcr-payment-box h3{margin:0 0 4px;font-size:12px;color:#634719}
+.shopcr-payment-box p{font-size:9px;line-height:1.4;color:#80683d;margin:0}
+.shopcr-payment-pending{margin-top:7px;padding:7px 9px;border-radius:9px;background:#fff0cf;color:#77500c;font-size:9px;font-weight:800}
+.shopcr-transaction-field{display:block;margin:10px 0 6px}
+.shopcr-transaction-field span{display:block;margin-bottom:5px;font-size:10px;font-weight:850;color:#263d56}
+.shopcr-transaction-field input{width:100%;height:42px;border:1px solid #dce5ef;border-radius:10px;padding:0 11px;font-size:12px;color:#18324f;background:#fff}
+.shopcr-transaction-help{font-size:8px;line-height:1.4;color:#8390a0;margin:0 0 8px}
+.shopcr-checkout-submit{width:100%;height:43px;border:0;border-radius:11px;background:linear-gradient(100deg,#1769c2,#3287df);color:#fff;font-size:11px;font-weight:900;box-shadow:0 6px 16px #1769c22e}
 .shopcr-checkout-submit:disabled{background:#aab8c8;box-shadow:none;cursor:not-allowed}
-.shopcr-checkout-foot{font-size:9px;line-height:1.5;color:#8793a2;text-align:center;margin:11px 4px 0}
-@media(min-width:600px){.shopcr-checkout{align-items:center}.shopcr-checkout-sheet{max-height:88vh}}
+.shopcr-checkout-foot{font-size:8px;line-height:1.35;color:#8793a2;text-align:center;margin:7px 3px 0}
+@media(min-width:600px){.shopcr-checkout{align-items:center}.shopcr-checkout-sheet{max-height:84vh;padding:17px}}
 
 </style>
 </head>
