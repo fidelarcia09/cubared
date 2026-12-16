@@ -10,7 +10,7 @@ const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
-    await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+    await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);\n    Supabase.instance.client.auth.onAuthStateChange.listen((state) {\n      final session = state.session;\n      if (session != null) {\n        channel.invokeMethod<void>('saveAuthTokens', {\n          'accessToken': session.accessToken,\n          'refreshToken': session.refreshToken,\n        });\n      } else {\n        channel.invokeMethod<void>('clearAuthTokens');\n      }\n    });
   }
   runApp(const CubaRedApp());
 }
@@ -56,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> login() async {
     setState(() { busy = true; error = null; });
     try {
-      await Supabase.instance.client.auth.signInWithPassword(email: email.text.trim(), password: password.text);
+      final response = await Supabase.instance.client.auth.signInWithPassword(email: email.text.trim(), password: password.text);\n      final session = response.session;\n      if (session != null) {\n        await channel.invokeMethod<void>('saveAuthTokens', {\n          'accessToken': session.accessToken,\n          'refreshToken': session.refreshToken,\n        });\n      }
     } on AuthException catch (e) {
       setState(() => error = e.message);
     } catch (_) {
@@ -169,7 +169,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('CubaRed Automatización'), actions: [
-      IconButton(onPressed: () => Supabase.instance.client.auth.signOut(), icon: const Icon(Icons.logout)),
+      IconButton(onPressed: () async { await Supabase.instance.client.auth.signOut(); await channel.invokeMethod<void>('clearAuthTokens'); }, icon: const Icon(Icons.logout)),
     ]),
     body: ListView(padding: const EdgeInsets.all(20), children: [
       Card(child: ListTile(
