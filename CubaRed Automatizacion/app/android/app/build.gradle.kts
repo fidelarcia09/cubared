@@ -1,0 +1,41 @@
+plugins {
+    id("com.android.application")
+    id("kotlin-android")
+    id("dev.flutter.flutter-gradle-plugin")
+}
+
+import java.util.Properties
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) localPropertiesFile.inputStream().use { localProperties.load(it) }
+val supabaseUrl = providers.gradleProperty("SUPABASE_URL").orElse(localProperties.getProperty("SUPABASE_URL") ?: "https://auocjrjxauoeyrbrmxhy.supabase.co").get()
+val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY").orElse(localProperties.getProperty("SUPABASE_ANON_KEY") ?: "sb_publishable_4erIFajLhkb8T0iRuNFhxw__o8h8jjQ").get()
+
+android {
+    namespace = "com.cubared.automatizacion"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = JavaVersion.VERSION_17.toString() }
+    defaultConfig {
+        applicationId = "com.cubared.automatizacion"
+        minSdk = 23
+        targetSdk = flutter.targetSdkVersion
+        versionCode = 1
+        versionName = "0.1.0"
+        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
+    }
+    buildFeatures { buildConfig = true }
+}
+
+flutter { source = "../.." }
+
+dependencies {
+    implementation("androidx.work:work-runtime-ktx:2.10.0")
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
+}
