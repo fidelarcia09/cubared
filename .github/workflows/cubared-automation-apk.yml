@@ -7,6 +7,10 @@ on:
       - "CubaRed Automatizacion/app/**"
       - ".github/workflows/cubared-automation-apk.yml"
 
+concurrency:
+  group: cubared-automation-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
