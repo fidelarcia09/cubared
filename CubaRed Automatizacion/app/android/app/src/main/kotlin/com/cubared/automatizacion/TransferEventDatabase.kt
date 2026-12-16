@@ -42,7 +42,7 @@ class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubar
     }
 
     @Synchronized
-    fun insert(event: TransferEvent) {
+    fun insert(event: TransferEvent): Boolean {
         val values = ContentValues().apply {
             put("local_event_key", event.localEventKey)
             put("capture_package", event.capturePackage)
@@ -54,7 +54,7 @@ class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubar
             put("raw_date", event.rawDate)
             put("received_at_millis", event.receivedAtMillis)
         }
-        writableDatabase.insertWithOnConflict("transfer_events", null, values, SQLiteDatabase.CONFLICT_IGNORE)
+        val inserted = writableDatabase.insertWithOnConflict("transfer_events", null, values, SQLiteDatabase.CONFLICT_IGNORE)\n        return inserted != -1L
     }
 
     @Synchronized
