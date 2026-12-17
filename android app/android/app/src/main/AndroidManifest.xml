@@ -3,7 +3,6 @@
     <application
         android:label="CubaRed"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher"
         android:allowBackup="false">
         <activity
             android:name=".MainActivity"
