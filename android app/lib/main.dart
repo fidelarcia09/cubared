@@ -96,17 +96,19 @@ class HomePage extends StatefulWidget {
 }
 class _HomePageState extends State<HomePage> {
   String query = '', category = 'Todos';
+  late Future<List<dynamic>> future;
+  @override void initState() { super.initState(); future = load(); }
   Future<List<dynamic>> load() async => Future.wait([
     db.from('products').select('id,store_id,owner_id,name,category,price,description,image_path,image_url,created_at').order('created_at', ascending: false).limit(30),
     db.from('stores').select('id,name,province,municipality,image_path').order('created_at', ascending: false).limit(20),
   ]);
   @override Widget build(BuildContext context) => FutureBuilder<List<dynamic>>(
-    future: load(),
+    future: future,
     builder: (context, snap) {
       final products = snap.data == null ? <Map<String,dynamic>>[] : (snap.data![0] as List).cast<Map<String,dynamic>>();
       final stores = snap.data == null ? <Map<String,dynamic>>[] : (snap.data![1] as List).cast<Map<String,dynamic>>();
       final visible = products.where((p) => (category == 'Todos' || p['category'] == category) && (query.isEmpty || (p['name'].toString().toLowerCase().contains(query.toLowerCase())))).toList();
-      return RefreshIndicator(onRefresh: () async => setState(() {}), child: ListView(padding: const EdgeInsets.only(bottom: 22), children: [
+      return RefreshIndicator(onRefresh: () async => setState(() { future = load(); }), child: ListView(padding: const EdgeInsets.only(bottom: 22), children: [
         Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: TextField(onChanged: (v) => setState(() => query = v), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Buscar productos y negocios'))),
         Container(height: 166, margin: const EdgeInsets.symmetric(horizontal: 12), padding: const EdgeInsets.all(20), decoration: BoxDecoration(gradient: const LinearGradient(colors: [navy, blue, Color(0xFF53A6D9)]), borderRadius: BorderRadius.circular(22), boxShadow: const [BoxShadow(color: Color(0x22123B70), blurRadius: 18, offset: Offset(0, 8))]), child: Stack(children: [
           const Align(alignment: Alignment.centerRight, child: Icon(Icons.shopping_bag_rounded, size: 102, color: Color(0x33FFFFFF))),
@@ -153,8 +155,11 @@ class StoresPage extends StatefulWidget {
 }
 class _StoresPageState extends State<StoresPage> {
   String search = '';
+  late Future<List<Map<String,dynamic>>> future;
+  @override void initState() { super.initState(); future = loadStores(); }
+  Future<List<Map<String,dynamic>>> loadStores() => db.from('stores').select('id,owner_id,name,province,municipality,description,whatsapp,image_path,cover_image_path,plan_id').order('created_at', ascending: false);
   @override Widget build(BuildContext context) => FutureBuilder<List<Map<String,dynamic>>>(
-    future: db.from('stores').select('id,owner_id,name,province,municipality,description,whatsapp,image_path,cover_image_path,plan_id').order('created_at', ascending: false),
+    future: future,
     builder: (context, snap) {
       final list = (snap.data ?? []).where((s) => (s['name'].toString() + ' ' + (s['province'] ?? '').toString() + ' ' + (s['municipality'] ?? '').toString()).toLowerCase().contains(search.toLowerCase())).toList();
       return RefreshIndicator(onRefresh: () async => setState(() {}), child: ListView(padding: const EdgeInsets.all(14), children: [
@@ -175,6 +180,12 @@ class StoreDetailPage extends StatefulWidget {
   @override State<StoreDetailPage> createState() => _StoreDetailPageState();
 }
 class _StoreDetailPageState extends State<StoreDetailPage> {
+  late Future<List<dynamic>> detailFuture;
+  @override void initState() { super.initState(); detailFuture = loadDetail(); }
+  Future<List<dynamic>> loadDetail() => Future.wait([
+    db.from('products').select('id,store_id,owner_id,name,category,price,description,image_path,image_url').eq('store_id', widget.store['id']).order('created_at', ascending: false),
+    db.from('store_reviews').select('id,rating,comment,created_at').eq('store_id', widget.store['id']).order('created_at', ascending: false),
+  ]);
   Future<void> review() async {
     final user = db.auth.currentUser;
     if (user == null) { message(context, 'Inicia sesión para publicar una reseña.'); return; }
@@ -184,11 +195,11 @@ class _StoreDetailPageState extends State<StoreDetailPage> {
       TextField(controller: note, maxLines: 3, maxLength: 500, decoration: const InputDecoration(hintText: 'Tu comentario')),
     ]), actions: [TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Publicar'))])));
     if (ok != true) return;
-    try { await db.from('store_reviews').insert({'store_id': widget.store['id'], 'reviewer_id': user.id, 'rating': rating, 'comment': note.text.trim().isEmpty ? null : note.text.trim()}); if (mounted) { message(context, 'Reseña publicada.'); setState(() {}); } }
+    try { await db.from('store_reviews').insert({'store_id': widget.store['id'], 'reviewer_id': user.id, 'rating': rating, 'comment': note.text.trim().isEmpty ? null : note.text.trim()}); if (mounted) { message(context, 'Reseña publicada.'); setState(() { detailFuture = loadDetail(); }); } }
     catch (_) { if (mounted) message(context, 'No se pudo publicar la reseña.'); }
   }
   @override Widget build(BuildContext context) => Scaffold(appBar: AppBar(title: Text(widget.store['name'].toString())), body: FutureBuilder<List<dynamic>>(
-    future: Future.wait([db.from('products').select('id,store_id,owner_id,name,category,price,description,image_path,image_url').eq('store_id', widget.store['id']).order('created_at', ascending: false), db.from('store_reviews').select('id,rating,comment,created_at').eq('store_id', widget.store['id']).order('created_at', ascending: false)]),
+    future: detailFuture,
     builder: (context, snap) {
       final products = snap.data == null ? <Map<String,dynamic>>[] : (snap.data![0] as List).cast<Map<String,dynamic>>();
       final reviews = snap.data == null ? <Map<String,dynamic>>[] : (snap.data![1] as List).cast<Map<String,dynamic>>();
