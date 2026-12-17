@@ -32,6 +32,12 @@ extensions.configure<ApplicationExtension>("android") {
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
     }
     buildFeatures { buildConfig = true }
+    buildTypes {
+        getByName("release") {
+            // Internal sideload build: sign the release APK so Android can install it.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
 }
 
 kotlin {
