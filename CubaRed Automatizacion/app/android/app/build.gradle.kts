@@ -1,4 +1,6 @@
 import java.util.Properties
+import com.android.build.api.dsl.ApplicationExtension
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -12,7 +14,7 @@ if (localPropertiesFile.exists()) localPropertiesFile.inputStream().use { localP
 val supabaseUrl = providers.gradleProperty("SUPABASE_URL").orElse(localProperties.getProperty("SUPABASE_URL") ?: "https://auocjrjxauoeyrbrmxhy.supabase.co").get()
 val supabaseAnonKey = providers.gradleProperty("SUPABASE_ANON_KEY").orElse(localProperties.getProperty("SUPABASE_ANON_KEY") ?: "sb_publishable_4erIFajLhkb8T0iRuNFhxw__o8h8jjQ").get()
 
-android {
+extensions.configure<ApplicationExtension>("android") {
     namespace = "com.cubared.automatizacion"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
@@ -20,17 +22,22 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = JavaVersion.VERSION_17.toString() }
     defaultConfig {
         applicationId = "com.cubared.automatizacion"
         minSdk = 23
         targetSdk = flutter.targetSdkVersion
         versionCode = 1
         versionName = "0.1.0"
-        buildConfigField("String", "SUPABASE_URL", "\"$supabaseUrl\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$supabaseAnonKey\"")
+        buildConfigField("String", "SUPABASE_URL", "\\"$supabaseUrl\\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\\"$supabaseAnonKey\\"")
     }
     buildFeatures { buildConfig = true }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+    }
 }
 
 flutter { source = "../.." }
