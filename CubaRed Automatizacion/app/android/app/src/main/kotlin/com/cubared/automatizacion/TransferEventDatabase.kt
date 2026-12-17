@@ -95,7 +95,7 @@ class TransferEventDatabase(context: Context) : SQLiteOpenHelper(context, "cubar
             ids.forEach { id ->
                 writableDatabase.execSQL(
                     "UPDATE transfer_events SET attempt_count=attempt_count+1, last_attempt_at_millis=? WHERE local_id=?",
-                    arrayOf(now, id)
+                    arrayOf<Any>(now, id)
                 )
             }
             writableDatabase.setTransactionSuccessful()
