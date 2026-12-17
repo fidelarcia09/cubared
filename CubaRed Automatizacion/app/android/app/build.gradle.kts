@@ -45,5 +45,7 @@ flutter { source = "../.." }
 dependencies {
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
+    implementation("com.google.errorprone:error_prone_annotations:2.36.0")
+    implementation("com.google.code.findbugs:jsr305:3.0.2")
     testImplementation("junit:junit:4.13.2")
 }
