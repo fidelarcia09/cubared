@@ -6,22 +6,26 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 const channel = MethodChannel('cubared/transfer_capture');
 const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+String? startupError;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
-    await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
-    Supabase.instance.client.auth.onAuthStateChange.listen((state) {
-      final session = state.session;
-      if (session != null) {
-        channel.invokeMethod<void>('saveAuthTokens', {
-          'accessToken': session.accessToken,
-          'refreshToken': session.refreshToken,
-        });
-      } else {
-        channel.invokeMethod<void>('clearAuthTokens');
-      }
-    });
+  try {
+    if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
+      startupError = 'Falta la configuración de conexión.';
+    } else {
+      await Supabase.initialize(url: supabaseUrl, anonKey: supabaseAnonKey);
+      Supabase.instance.client.auth.onAuthStateChange.listen((state) {
+        final session = state.session;
+        if (session != null) {
+          channel.invokeMethod<void>('saveAuthTokens', {'accessToken': session.accessToken, 'refreshToken': session.refreshToken}).catchError((_) {});
+        } else {
+          channel.invokeMethod<void>('clearAuthTokens').catchError((_) {});
+        }
+      });
+    }
+  } catch (e) {
+    startupError = 'Error al iniciar la conexión: $e';
   }
   runApp(const CubaRedApp());
 }
@@ -33,15 +37,17 @@ class CubaRedApp extends StatelessWidget {
     title: 'CubaRed Automatización',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1769C2)), useMaterial3: true),
-    home: supabaseUrl.isEmpty || supabaseAnonKey.isEmpty ? const SetupScreen() : const SessionGate(),
+    home: startupError == null ? const SessionGate() : StartupErrorScreen(message: startupError!),
   );
 }
 
-class SetupScreen extends StatelessWidget {
-  const SetupScreen({super.key});
+class StartupErrorScreen extends StatelessWidget {
+  const StartupErrorScreen({super.key, required this.message});
+  final String message;
   @override
-  Widget build(BuildContext context) => const Scaffold(
-    body: Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Configura SUPABASE_URL y SUPABASE_ANON_KEY con --dart-define. Nunca incluyas service_role en la aplicación.'))),
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('CubaRed Automatización')),
+    body: Center(child: Padding(padding: const EdgeInsets.all(24), child: SelectableText('La aplicación abrió, pero falló una inicialización.\n\n$message', textAlign: TextAlign.center))),
   );
 }
 
@@ -69,12 +75,7 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       final response = await Supabase.instance.client.auth.signInWithPassword(email: email.text.trim(), password: password.text);
       final session = response.session;
-      if (session != null) {
-        await channel.invokeMethod<void>('saveAuthTokens', {
-          'accessToken': session.accessToken,
-          'refreshToken': session.refreshToken,
-        });
-      }
+      if (session != null) await channel.invokeMethod<void>('saveAuthTokens', {'accessToken': session.accessToken, 'refreshToken': session.refreshToken});
     } on AuthException catch (e) {
       setState(() => error = e.message);
     } catch (_) {
@@ -122,17 +123,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      refresh();
-      unawaited(syncQueue());
-    }
+    if (state == AppLifecycleState.resumed) { refresh(); unawaited(syncQueue()); }
   }
   @override
-  void dispose() {
-    retryTimer?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
-    super.dispose();
-  }
+  void dispose() { retryTimer?.cancel(); WidgetsBinding.instance.removeObserver(this); super.dispose(); }
   Future<void> refresh() async {
     try {
       final enabled = await channel.invokeMethod<bool>('isNotificationAccessEnabled') ?? false;
@@ -153,10 +147,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         if (batch.isEmpty) break;
         final ids = <int>[];
         final events = <Map<String, dynamic>>[];
-        for (final row in batch) {
-          final id = row.remove('localId');
-          if (id is int) { ids.add(id); events.add(row); }
-        }
+        for (final row in batch) { final id = row.remove('localId'); if (id is int) { ids.add(id); events.add(row); } }
         if (events.isEmpty) break;
         final response = await Supabase.instance.client.functions.invoke('cubared-transfer-sync', body: {'deviceId': deviceId, 'events': events});
         if (response.status < 200 || response.status >= 300) throw StateError('HTTP ${response.status}');
@@ -167,10 +158,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           const terminalStatuses = {'PENDING', 'MATCHED', 'AMBIGUOUS', 'QUEUED', 'DUPLICATE', 'RECIPIENT_MISMATCH', 'INVALID_OR_IGNORED'};
           if (terminalStatuses.contains(results[i]['status'])) ack.add(ids[i]);
         }
-        if (ack.isNotEmpty) {
-          await channel.invokeMethod<void>('ackEvents', {'localIds': ack});
-          acknowledgedCount += ack.length;
-        }
+        if (ack.isNotEmpty) { await channel.invokeMethod<void>('ackEvents', {'localIds': ack}); acknowledgedCount += ack.length; }
         if (ack.length != events.length) break;
       }
       if (mounted) setState(() => status = 'Sincronización terminada. Eventos enviados o ya registrados: $acknowledgedCount.');
@@ -181,10 +169,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       await refresh();
     }
   }
-  Future<void> openSettings() async {
-    await channel.invokeMethod<void>('openNotificationAccessSettings');
-    await refresh();
-  }
+  Future<void> openSettings() async { await channel.invokeMethod<void>('openNotificationAccessSettings'); await refresh(); }
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('CubaRed Automatización'), actions: [
@@ -193,16 +178,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     body: ListView(padding: const EdgeInsets.all(20), children: [
       Card(child: ListTile(
         leading: Icon(access ? Icons.notifications_active : Icons.notifications_off, color: access ? Colors.green : Colors.orange),
-        title: const Text('Google Messages'),
-        subtitle: Text(access ? 'Acceso habilitado' : 'Falta habilitar acceso a notificaciones'),
+        title: const Text('Google Messages'), subtitle: Text(access ? 'Acceso habilitado' : 'Falta habilitar acceso a notificaciones'),
         trailing: access ? const Icon(Icons.check_circle, color: Colors.green) : TextButton(onPressed: openSettings, child: const Text('Configurar')),
       )),
       Card(child: ListTile(leading: const Icon(Icons.storage), title: const Text('Cola local persistente'), subtitle: Text('Eventos pendientes: $pending'))),
       const SizedBox(height: 18),
       FilledButton.icon(onPressed: busy ? null : syncQueue, icon: const Icon(Icons.sync), label: Text(busy ? 'Sincronizando…' : 'Sincronizar ahora')),
-      const SizedBox(height: 14),
-      Text(status),
-      const SizedBox(height: 12),
+      const SizedBox(height: 14), Text(status), const SizedBox(height: 12),
       const Text('Sincronización en segundo plano: Android WorkManager reintenta con conexión disponible, tras cada captura y periódicamente. La cola permanece guardada hasta recibir confirmación del servidor. Solo se procesan notificaciones de Google Messages con formato PAGOxMOVIL; no se solicitan permisos de lectura de SMS.'),
     ]),
   );
