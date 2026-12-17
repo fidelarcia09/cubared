@@ -64,7 +64,7 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int index = 0;
   final cart = <String, Map<String, dynamic>>{};
-  void add(Map<String, dynamic> p) { setState(() { final id = p['id'].toString(); final old = cart[id]; cart[id] = {...p, 'qty': (old?['qty'] ?? 0) as int + 1}; }); message(context, 'Producto añadido al carrito.'); }
+  void add(Map<String, dynamic> p) { setState(() { final id = p['id'].toString(); final old = cart[id]; cart[id] = {...p, 'qty': ((old?['qty'] ?? 0) as int) + 1}; }); message(context, 'Producto añadido al carrito.'); }
   void openCart() => Navigator.push(context, MaterialPageRoute(builder: (_) => CartPage(items: cart, changed: (v) => setState(() { cart..clear()..addAll(v); }))));
   @override Widget build(BuildContext context) {
     final admin = db.auth.currentUser?.appMetadata['role'] == 'admin';
