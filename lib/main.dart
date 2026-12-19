@@ -597,21 +597,30 @@ class _BusinessPageState extends State<BusinessPage> {
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo eliminar: $e')));}
   }
   Future<void> add() async {
-    final n = await textDialog(context, 'Producto del negocio', 'Nombre del producto');
-    if (n == null || n.isEmpty || !mounted) return;
-    final p = await textDialog(context, 'Precio', 'Precio en CUP');
-    if (!mounted) return;
-    final description = await textDialog(context, 'Descripción', 'Detalles del producto');
-    if (!mounted) return;
-    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
-    if (!mounted) return;
-    final imageUrl = picked == null ? null : await uploadWebpImage(File(picked.path), 'business-products');
-    await db.from('cr_business_products').insert({
-      'business_id': widget.business['id'], 'owner_id': db.auth.currentUser!.id,
-      'name': n, 'description': description ?? '',
-      'price': double.tryParse(p ?? '0') ?? 0, 'image_url': imageUrl,
-    });
-    if (mounted) setState(() => future = load());
+    final n = TextEditingController(), p = TextEditingController(), description = TextEditingController();
+    String? local;
+    final ok = await showDialog<bool>(context: context, builder: (d) => StatefulBuilder(builder: (d, setLocal) => AlertDialog(
+      title: const Text('Añadir producto'),
+      content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        TextField(controller: n, decoration: const InputDecoration(labelText: 'Nombre del producto', prefixIcon: Icon(Icons.inventory_2_outlined))),
+        const SizedBox(height: 10),
+        TextField(controller: p, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Precio en CUP', prefixIcon: Icon(Icons.payments_outlined))),
+        const SizedBox(height: 10),
+        TextField(controller: description, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Descripción', alignLabelWithHint: true)),
+        const SizedBox(height: 10),
+        if (local != null) ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(local!), height: 130, fit: BoxFit.contain)),
+        OutlinedButton.icon(onPressed: () async { final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90); if (x != null) setLocal(() => local = x.path); }, icon: const Icon(Icons.photo_outlined), label: Text(local == null ? 'Añadir foto' : 'Cambiar foto')),
+      ])),
+      actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Guardar producto'))],
+    )));
+    if (ok == true && n.text.trim().isNotEmpty) {
+      try {
+        final imageUrl = local == null ? null : await uploadWebpImage(File(local!), 'business-products');
+        await db.from('cr_business_products').insert({'business_id': widget.business['id'], 'owner_id': db.auth.currentUser!.id, 'name': n.text.trim(), 'description': description.text.trim(), 'price': double.tryParse(p.text.trim().replaceAll(',', '.')) ?? 0, 'image_url': imageUrl});
+        if (mounted) setState(() => future = load());
+      } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudo guardar el producto: $e'))); }
+    }
+    n.dispose(); p.dispose(); description.dispose();
   }
   @override Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.business['name'].toString())),
