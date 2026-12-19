@@ -6,6 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:open_filex/open_filex.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 const blue = Color(0xFF1769E0), navy = Color(0xFF102D55), pale = Color(0xFFEAF2FF), bg = Color(0xFFF4F7FC), muted = Color(0xFF718096);
 const supabaseUrl = 'https://auocjrjxauoeyrbrmxhy.supabase.co';
@@ -189,6 +191,20 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       ],
     ),
   );
+}
+
+
+Future<String> uploadWebpImage(File source, String folder) async {
+  final bytes = await FlutterImageCompress.compressWithFile(
+    source.path, format: CompressFormat.webp, quality: 78,
+    minWidth: 1280, minHeight: 1280, keepExif: false);
+  if (bytes == null || bytes.isEmpty) throw Exception('No se pudo convertir la imagen a WebP.');
+  final uid = db.auth.currentUser!.id;
+  final path = '$uid/$folder/${DateTime.now().microsecondsSinceEpoch}.webp';
+  await db.storage.from('cubared-images').uploadBinary(
+    path, bytes, fileOptions: const FileOptions(
+      contentType: 'image/webp', cacheControl: '31536000', upsert: false));
+  return db.storage.from('cubared-images').getPublicUrl(path);
 }
 
 class AuthGate extends StatelessWidget {
@@ -403,24 +419,41 @@ class FeedPage extends StatefulWidget { const FeedPage({super.key}); @override S
 class _FeedPageState extends State<FeedPage>{
  late Future<List<Map<String,dynamic>>> future; @override void initState(){super.initState();future=load();}
  Future<List<Map<String,dynamic>>> load() async {
-    final posts = List<Map<String,dynamic>>.from(
-      await db.from('cr_posts').select().order('created_at',ascending:false).limit(60));
+    final posts = List<Map<String,dynamic>>.from(await db.from('cr_posts').select().order('created_at',ascending:false).limit(60));
     if (posts.isEmpty) return posts;
     final ids = posts.map((p) => p['author_id']).whereType<String>().toSet().toList();
-    if (ids.isEmpty) return posts;
-    final profiles = List<Map<String,dynamic>>.from(
-      await db.from('cr_profiles').select('user_id,full_name,province,avatar_url').inFilter('user_id', ids));
-    final byId = {for (final profile in profiles) profile['user_id']: profile};
-    for (final post in posts) {
-      post['profile'] = byId[post['author_id']] ?? <String,dynamic>{};
+    if (ids.isNotEmpty) {
+      final profiles = List<Map<String,dynamic>>.from(await db.from('cr_profiles').select('user_id,full_name,province,avatar_url').inFilter('user_id', ids));
+      final byId = {for (final profile in profiles) profile['user_id']: profile};
+      for (final post in posts) { post['profile'] = byId[post['author_id']] ?? <String,dynamic>{}; }
     }
     return posts;
-  }
- Future<void> add() async {final body=await textDialog(context,'Nueva publicación','¿Qué quieres compartir?');if(body==null||body.isEmpty)return;await db.from('cr_posts').insert({'author_id':db.auth.currentUser!.id,'body':body});setState(()=>future=load());}
+ }
+ Future<void> add() async {
+   final body = TextEditingController(); String? localImage;
+   final ok = await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(d,setLocal)=>AlertDialog(
+     title:const Text('Nueva publicación'),
+     content:Column(mainAxisSize:MainAxisSize.min,children:[
+       TextField(controller:body,minLines:2,maxLines:5,decoration:const InputDecoration(labelText:'¿Qué quieres compartir?')),
+       const SizedBox(height:10),
+       if(localImage!=null) ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.file(File(localImage!),height:130,fit:BoxFit.cover)),
+       OutlinedButton.icon(onPressed:()async{final picked=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:90);if(picked!=null)setLocal(()=>localImage=picked.path);},icon:const Icon(Icons.photo_library_outlined),label:const Text('Añadir foto')),
+     ]),
+     actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Publicar'))],
+   )));
+   if(ok!=true)return;
+   final text=body.text.trim();
+   if(text.isEmpty&&localImage==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Escribe algo o añade una foto.')));return;}
+   try{
+     final imageUrl=localImage==null?null:await uploadWebpImage(File(localImage!), 'posts');
+     await db.from('cr_posts').insert({'author_id':db.auth.currentUser!.id,'body':text,'image_url':imageUrl});
+     if(mounted)setState(()=>future=load());
+   }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo publicar: $e')));}
+ }
  @override Widget build(BuildContext c)=>CustomScrollView(slivers:[
  const SliverToBoxAdapter(child:Header('Inicio','Lo que comparte la comunidad cubana')),
  SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,13),child:InkWell(onTap:add,child:card(const Row(children:[Icon(Icons.edit_outlined,color:blue),SizedBox(width:10),Text('Comparte algo con la comunidad...',style:TextStyle(color:muted,fontSize:13))]))))),
- SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Column(children:[empty('No se pudo cargar','Comprueba tu conexión.'),TextButton(onPressed:()=>setState(()=>future=load()),child:const Text('Reintentar'))]);final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p){final profile=(p['profile'] as Map<String,dynamic>?) ?? {};return Padding(padding:const EdgeInsets.only(bottom:11),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[InkWell(onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PublicProfilePage(userId: p['author_id'].toString()))), child: Text(profile['full_name']?.toString()??'Usuario CubaRed',style:const TextStyle(color:navy,fontWeight:FontWeight.w900))),Text(profile['province']?.toString()??'Cuba',style:const TextStyle(color:muted,fontSize:10)),const SizedBox(height:10),Text(p['body']?.toString()??'',style:const TextStyle(color:navy,height:1.4)),Text(_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))])));}).toList()));}))
+ SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Column(children:[empty('No se pudo cargar','Comprueba tu conexión.'),TextButton(onPressed:()=>setState(()=>future=load()),child:const Text('Reintentar'))]);final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p){final profile=(p['profile'] as Map<String,dynamic>?) ?? {};final imageUrl=p['image_url']?.toString();return Padding(padding:const EdgeInsets.only(bottom:11),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[InkWell(onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PublicProfilePage(userId: p['author_id'].toString()))), child: Text(profile['full_name']?.toString()??'Usuario CubaRed',style:const TextStyle(color:navy,fontWeight:FontWeight.w900))),Text(profile['province']?.toString()??'Cuba',style:const TextStyle(color:muted,fontSize:10)),if((p['body']?.toString()??'').isNotEmpty)...[const SizedBox(height:10),Text(p['body'].toString(),style:const TextStyle(color:navy,height:1.4))],if(imageUrl!=null&&imageUrl.isNotEmpty)...[const SizedBox(height:10),ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.network(imageUrl,width:double.infinity,height:240,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox(height:80,child:Center(child:Icon(Icons.broken_image_outlined,color:muted)))))],const SizedBox(height:8),Text(_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))])));}).toList()));}))
  ]);}
 String _ago(dynamic v){final d=DateTime.tryParse(v?.toString()??'')?.toLocal();if(d==null)return '';final n=DateTime.now().difference(d);if(n.inMinutes<1)return 'Ahora';if(n.inHours<1)return 'Hace '+n.inMinutes.toString()+' min';if(n.inDays<1)return 'Hace '+n.inHours.toString()+' h';return 'Hace '+n.inDays.toString()+' días';}
 
