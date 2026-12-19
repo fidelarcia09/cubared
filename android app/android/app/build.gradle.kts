@@ -22,6 +22,13 @@ extensions.configure<ApplicationExtension>("android") {
         versionCode = 1
         versionName = "1.0.0"
     }
+    buildTypes {
+        getByName("release") {
+            // Firma temporal para pruebas internas por instalación directa.
+            // La publicación en Play Store requiere una clave de firma propia.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
 }
 
 kotlin {
