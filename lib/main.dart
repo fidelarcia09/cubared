@@ -259,12 +259,25 @@ Future<String?> textDialog(BuildContext c,String title,String label,{String init
 class FeedPage extends StatefulWidget { const FeedPage({super.key}); @override State<FeedPage> createState()=>_FeedPageState(); }
 class _FeedPageState extends State<FeedPage>{
  late Future<List<Map<String,dynamic>>> future; @override void initState(){super.initState();future=load();}
- Future<List<Map<String,dynamic>>> load() async=>List<Map<String,dynamic>>.from(await db.from('cr_posts').select('*,cr_profiles(full_name,province)').order('created_at',ascending:false).limit(60));
+ Future<List<Map<String,dynamic>>> load() async {
+    final posts = List<Map<String,dynamic>>.from(
+      await db.from('cr_posts').select().order('created_at',ascending:false).limit(60));
+    if (posts.isEmpty) return posts;
+    final ids = posts.map((p) => p['author_id']).whereType<String>().toSet().toList();
+    if (ids.isEmpty) return posts;
+    final profiles = List<Map<String,dynamic>>.from(
+      await db.from('cr_profiles').select('user_id,full_name,province,avatar_url').inFilter('user_id', ids));
+    final byId = {for (final profile in profiles) profile['user_id']: profile};
+    for (final post in posts) {
+      post['profile'] = byId[post['author_id']] ?? <String,dynamic>{};
+    }
+    return posts;
+  }
  Future<void> add() async {final body=await textDialog(context,'Nueva publicación','¿Qué quieres compartir?');if(body==null||body.isEmpty)return;await db.from('cr_posts').insert({'author_id':db.auth.currentUser!.id,'body':body});setState(()=>future=load());}
  @override Widget build(BuildContext c)=>CustomScrollView(slivers:[
  const SliverToBoxAdapter(child:Header('Inicio','Lo que comparte la comunidad cubana')),
  SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,13),child:InkWell(onTap:add,child:card(const Row(children:[Icon(Icons.edit_outlined,color:blue),SizedBox(width:10),Text('Comparte algo con la comunidad...',style:TextStyle(color:muted,fontSize:13))]))))),
- SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return empty('No se pudo cargar','Comprueba tu conexión.');final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p){final profile=(p['cr_profiles'] as Map<String,dynamic>?) ?? {};return Padding(padding:const EdgeInsets.only(bottom:11),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(profile['full_name']?.toString()??'Usuario CubaRed',style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(profile['province']?.toString()??'Cuba',style:const TextStyle(color:muted,fontSize:10)),const SizedBox(height:10),Text(p['body']?.toString()??'',style:const TextStyle(color:navy,height:1.4)),Text(_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))])));}).toList()));}))
+ SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return empty('No se pudo cargar','Comprueba tu conexión.');final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p){final profile=(p['profile'] as Map<String,dynamic>?) ?? {};return Padding(padding:const EdgeInsets.only(bottom:11),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[InkWell(onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PublicProfilePage(userId: p['author_id'].toString()))), child: Text(profile['full_name']?.toString()??'Usuario CubaRed',style:const TextStyle(color:navy,fontWeight:FontWeight.w900))),Text(profile['province']?.toString()??'Cuba',style:const TextStyle(color:muted,fontSize:10)),const SizedBox(height:10),Text(p['body']?.toString()??'',style:const TextStyle(color:navy,height:1.4)),Text(_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))])));}).toList()));}))
  ]);}
 String _ago(dynamic v){final d=DateTime.tryParse(v?.toString()??'')?.toLocal();if(d==null)return '';final n=DateTime.now().difference(d);if(n.inMinutes<1)return 'Ahora';if(n.inHours<1)return 'Hace '+n.inMinutes.toString()+' min';if(n.inDays<1)return 'Hace '+n.inHours.toString()+' h';return 'Hace '+n.inDays.toString()+' días';}
 
@@ -274,7 +287,7 @@ class _BusinessesPageState extends State<BusinessesPage> {
   @override
   void initState() { super.initState(); future = load(); }
   Future<List<Map<String, dynamic>>> load() async =>
-      List<Map<String, dynamic>>.from(await db.from('cr_businesses').select().eq('status', 'active').order('created_at', ascending: false));
+      List<Map<String, dynamic>>.from(await db.from('cr_businesses').select().eq('status', 'active').order('name', ascending: true));
 
   Future<void> create() async {
     final name = TextEditingController(), desc = TextEditingController(), cat = TextEditingController();
@@ -385,14 +398,29 @@ class _BusinessPageState extends State<BusinessPage> {
       if (snapshot.hasError) return empty('No se pudieron cargar los productos', 'Inténtalo de nuevo.');
       final rows = snapshot.data ?? [];
       if (rows.isEmpty) return empty('Este negocio no tiene productos', 'Aquí solo aparecerán productos de este negocio.');
-      return ListView(padding: const EdgeInsets.all(16), children: rows.map((product) => Padding(
-        padding: const EdgeInsets.only(bottom: 9),
-        child: card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(product['name'].toString(), style: const TextStyle(color: navy, fontWeight: FontWeight.w900)),
-          Text(product['price'].toString() + ' CUP', style: const TextStyle(color: blue, fontWeight: FontWeight.w800)),
-          Text(product['description']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 11)),
-        ])),
-      )).toList());
+      return GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
+          childAspectRatio: .82),
+        itemCount: rows.length,
+        itemBuilder: (context, index) {
+          final product = rows[index];
+          return card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Container(width: double.infinity,
+              decoration: BoxDecoration(color: pale, borderRadius: BorderRadius.circular(14)),
+              child: const Icon(Icons.inventory_2_outlined, color: blue, size: 34))),
+            const SizedBox(height: 9),
+            Text(product['name'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
+            const SizedBox(height: 4),
+            Text(product['price'].toString() + ' CUP',
+              style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
+            Text(product['description']?.toString() ?? '', maxLines: 2,
+              overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10)),
+          ]));
+        },
+      );
     }),
   );
 }
@@ -405,8 +433,18 @@ class _MarketPageState extends State<MarketPage> {
   Future<List<Map<String, dynamic>>> load() async {
     final uid = db.auth.currentUser!.id;
     final rows = List<Map<String, dynamic>>.from(await db.from('cr_marketplace_products')
-      .select('*,cr_profiles(full_name)').eq('status', 'active').order('created_at', ascending: false));
-    count = await db.from('cr_marketplace_products').count(CountOption.exact).eq('owner_id', uid);
+      .select().eq('status', 'active').order('created_at', ascending: false));
+    count = await db.from('cr_marketplace_products').count(CountOption.exact)
+      .eq('owner_id', uid).isFilter('business_id', null);
+    if (rows.isNotEmpty) {
+      final ids = rows.map((p) => p['owner_id']).whereType<String>().toSet().toList();
+      final profiles = List<Map<String,dynamic>>.from(
+        await db.from('cr_profiles').select('user_id,full_name').inFilter('user_id', ids));
+      final byId = {for (final p in profiles) p['user_id']: p};
+      for (final product in rows) {
+        product['profile'] = byId[product['owner_id']] ?? <String,dynamic>{};
+      }
+    }
     return rows;
   }
   Future<void> add() async {
@@ -432,18 +470,30 @@ class _MarketPageState extends State<MarketPage> {
       if (snapshot.hasError) return empty('No se pudo cargar Revolico', 'Vuelve a intentarlo.');
       final rows = snapshot.data ?? [];
       if (rows.isEmpty) return empty('Sin productos por ahora', 'Publica el primero.');
-      return Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(children: rows.map((product) {
-        final profile = (product['cr_profiles'] as Map<String, dynamic>?) ?? {};
-        return Padding(padding: const EdgeInsets.only(bottom: 9), child: card(Row(children: [
-          const CircleAvatar(backgroundColor: pale, child: Icon(Icons.inventory_2_outlined, color: blue)),
-          const SizedBox(width: 10),
-          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(product['name'].toString(), style: const TextStyle(color: navy, fontWeight: FontWeight.w900)),
-            Text(product['price'].toString() + ' CUP', style: const TextStyle(color: blue, fontWeight: FontWeight.w800)),
-            Text(profile['full_name']?.toString() ?? 'Usuario', style: const TextStyle(color: muted, fontSize: 10)),
-          ])),
-        ])));
-      }).toList()));
+      return Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: GridView.builder(
+        shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
+        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
+          childAspectRatio: .82),
+        itemCount: rows.length,
+        itemBuilder: (context, index) {
+          final product = rows[index];
+          final profile = (product['profile'] as Map<String, dynamic>?) ?? {};
+          return card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: Container(width: double.infinity,
+              decoration: BoxDecoration(color: pale, borderRadius: BorderRadius.circular(14)),
+              child: const Icon(Icons.inventory_2_outlined, color: blue, size: 34))),
+            const SizedBox(height: 9),
+            Text(product['name'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
+            const SizedBox(height: 4),
+            Text(product['price'].toString() + ' CUP',
+              style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
+            Text(profile['full_name']?.toString() ?? 'Usuario', maxLines: 1,
+              overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10)),
+          ]));
+        },
+      ));
     })),
   ]);
 }
@@ -472,7 +522,7 @@ class SecurityPage extends StatefulWidget{const SecurityPage({super.key});@overr
 class _SecurityPageState extends State<SecurityPage>{final p=TextEditingController(),r=TextEditingController();@override void dispose(){p.dispose();r.dispose();super.dispose();}@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Seguridad')),body:ListView(padding:const EdgeInsets.all(17),children:[TextField(controller:p,obscureText:true,decoration:const InputDecoration(labelText:'Nueva contraseña')),TextField(controller:r,obscureText:true,decoration:const InputDecoration(labelText:'Repetir contraseña')),const SizedBox(height:15),FilledButton(onPressed:()async{if(p.text.length<8||p.text!=r.text){ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content:Text('Las contraseñas deben coincidir y tener 8 caracteres.')));return;}await db.auth.updateUser(UserAttributes(password:p.text));if(c.mounted)ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content:Text('Contraseña actualizada.')));},child:const Text('Actualizar contraseña'))]));}
 
 class AdminPage extends StatefulWidget{const AdminPage({super.key});@override State<AdminPage> createState()=>_AdminPageState();}
-class _AdminPageState extends State<AdminPage>{late Future<List<Map<String,dynamic>>> future;@override void initState(){super.initState();future=load();}Future<List<Map<String,dynamic>>> load()async{final r=await db.functions.invoke('cubared-admin-users');final data=Map<String,dynamic>.from(r.data as Map);return List<Map<String,dynamic>>.from(data['users']??[]);}
+class _AdminPageState extends State<AdminPage>{late Future<List<Map<String,dynamic>>> future;@override void initState(){super.initState();future=load();}Future<List<Map<String,dynamic>>> load()async{final r=await db.functions.invoke('cubared-admin-users', method: HttpMethod.get);final data=Map<String,dynamic>.from(r.data as Map);return List<Map<String,dynamic>>.from(data['users']??[]);}
  Future<void> action(Map<String,dynamic> u,String action,{String? status,bool? suspended})async{await db.functions.invoke('cubared-admin-users',body:{'action':action,'user_id':u['id'],if(status!=null)'status':status,if(suspended!=null)'suspended':suspended});setState(()=>future=load());}
  @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Usuarios CubaRed')),body:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Center(child:Text('No se pudieron cargar los usuarios: '+s.error.toString()));final rows=s.data??[];return ListView(padding:const EdgeInsets.all(13),children:rows.map((u){final admin=u['role']=='admin',status=u['eligibility_status']??'pending',suspended=u['is_suspended']==true;return Padding(padding:const EdgeInsets.only(bottom:10),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(u['full_name']?.toString().isNotEmpty==true?u['full_name'].toString():'Sin nombre',style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(u['email']?.toString()??'',style:const TextStyle(color:muted,fontSize:11)),Text('Acceso: '+status.toString()+(suspended?' · Suspendido':''),style:const TextStyle(color:blue,fontSize:11,fontWeight:FontWeight.w800)),if(!admin)Wrap(spacing:4,children:[
  TextButton(onPressed:()=>action(u,'set_eligibility',status:'approved'),child:const Text('Aprobar')),
