@@ -429,6 +429,19 @@ class _FeedPageState extends State<FeedPage>{
     }
     return posts;
  }
+ Future<void> _deletePost(Map<String,dynamic> post) async {
+   final yes=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Eliminar publicación'),content:const Text('Esta publicación se eliminará permanentemente.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Eliminar'))]));
+   if(yes!=true)return;
+   try{
+     final url=post['image_url']?.toString()??'';
+     await db.from('cr_posts').delete().eq('id',post['id']).eq('author_id',db.auth.currentUser!.id);
+     if(url.contains('/storage/v1/object/public/cubared-images/')){
+       final path=Uri.decodeComponent(url.split('/storage/v1/object/public/cubared-images/').last);
+       await db.storage.from('cubared-images').remove([path]);
+     }
+     if(mounted)setState(()=>future=load());
+   }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo eliminar: $e')));}
+ }
  Future<void> add() async {
    final body = TextEditingController(); String? localImage;
    final ok = await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(d,setLocal)=>AlertDialog(
@@ -453,7 +466,7 @@ class _FeedPageState extends State<FeedPage>{
  @override Widget build(BuildContext c)=>CustomScrollView(slivers:[
  const SliverToBoxAdapter(child:Header('Inicio','Lo que comparte la comunidad cubana')),
  SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,13),child:InkWell(onTap:add,child:card(const Row(children:[Icon(Icons.edit_outlined,color:blue),SizedBox(width:10),Text('Comparte algo con la comunidad...',style:TextStyle(color:muted,fontSize:13))]))))),
- SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Column(children:[empty('No se pudo cargar','Comprueba tu conexión.'),TextButton(onPressed:()=>setState(()=>future=load()),child:const Text('Reintentar'))]);final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p){final profile=(p['profile'] as Map<String,dynamic>?) ?? {};final imageUrl=p['image_url']?.toString();return Padding(padding:const EdgeInsets.only(bottom:11),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[InkWell(onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PublicProfilePage(userId: p['author_id'].toString()))), child: Text(profile['full_name']?.toString()??'Usuario CubaRed',style:const TextStyle(color:navy,fontWeight:FontWeight.w900))),Text(profile['province']?.toString()??'Cuba',style:const TextStyle(color:muted,fontSize:10)),if((p['body']?.toString()??'').isNotEmpty)...[const SizedBox(height:10),Text(p['body'].toString(),style:const TextStyle(color:navy,height:1.4))],if(imageUrl!=null&&imageUrl.isNotEmpty)...[const SizedBox(height:10),ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.network(imageUrl,width:double.infinity,height:240,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox(height:80,child:Center(child:Icon(Icons.broken_image_outlined,color:muted)))))],const SizedBox(height:8),Text(_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))])));}).toList()));}))
+ SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Column(children:[empty('No se pudo cargar','Comprueba tu conexión.'),TextButton(onPressed:()=>setState(()=>future=load()),child:const Text('Reintentar'))]);final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p){final profile=(p['profile'] as Map<String,dynamic>?) ?? {};final imageUrl=p['image_url']?.toString();return Padding(padding:const EdgeInsets.only(bottom:16),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Expanded(child:InkWell(onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PublicProfilePage(userId: p['author_id'].toString()))), child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(profile['full_name']?.toString()??'Usuario CubaRed',style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(profile['province']?.toString()??'Cuba',style:const TextStyle(color:muted,fontSize:10))]))),if(p['author_id']==db.auth.currentUser!.id)IconButton(tooltip:'Eliminar publicación',onPressed:()=>_deletePost(p),icon:const Icon(Icons.delete_outline,color:muted))]),if((p['body']?.toString()??'').isNotEmpty)...[const SizedBox(height:10),Text(p['body'].toString(),style:const TextStyle(color:navy,height:1.45))],if(imageUrl!=null&&imageUrl.isNotEmpty)...[const SizedBox(height:12),ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.network(imageUrl,width:double.infinity,height:260,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox(height:80,child:Center(child:Icon(Icons.broken_image_outlined,color:muted)))))],const SizedBox(height:10),Text(_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))])));}).toList()));}))
  ]);}
 String _ago(dynamic v){final d=DateTime.tryParse(v?.toString()??'')?.toLocal();if(d==null)return '';final n=DateTime.now().difference(d);if(n.inMinutes<1)return 'Ahora';if(n.inHours<1)return 'Hace '+n.inMinutes.toString()+' min';if(n.inDays<1)return 'Hace '+n.inHours.toString()+' h';return 'Hace '+n.inDays.toString()+' días';}
 
@@ -635,6 +648,19 @@ class _MarketPageState extends State<MarketPage> {
     }
     return rows;
   }
+  Future<void> deleteProduct(Map<String,dynamic> product) async {
+    final yes=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Eliminar publicación de venta'),content:const Text('Se eliminará permanentemente de Revolico.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Eliminar'))]));
+    if(yes!=true)return;
+    try{
+      final url=product['image_url']?.toString()??'';
+      await db.from('cr_marketplace_products').delete().eq('id',product['id']).eq('owner_id',db.auth.currentUser!.id);
+      if(url.contains('/storage/v1/object/public/cubared-images/')){
+        final path=Uri.decodeComponent(url.split('/storage/v1/object/public/cubared-images/').last);
+        await db.storage.from('cubared-images').remove([path]);
+      }
+      if(mounted)setState(()=>future=load());
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo eliminar: $e')));}
+  }
   Future<void> add() async {
     final n = await textDialog(context, 'Publicar en Revolico', 'Nombre del producto');
     if (n == null || n.isEmpty || !mounted) return;
@@ -659,7 +685,7 @@ class _MarketPageState extends State<MarketPage> {
   @override Widget build(BuildContext context) => CustomScrollView(slivers: [
     const SliverToBoxAdapter(child: Header('Revolico', 'Todos los productos de la comunidad')),
     SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Row(children: [
-      Expanded(child: Text('Tus publicaciones personales: ' + count.toString() + '/3', style: const TextStyle(color: muted, fontSize: 11))),
+      Expanded(child: Text('Publicaciones de Ventas: ' + count.toString() + '/3', style: const TextStyle(color: muted, fontSize: 11))),
       FilledButton.icon(onPressed: add, icon: const Icon(Icons.add), label: const Text('Publicar')),
     ]))),
     SliverToBoxAdapter(child: FutureBuilder<List<Map<String, dynamic>>>(future: future, builder: (context, snapshot) {
@@ -690,6 +716,7 @@ class _MarketPageState extends State<MarketPage> {
               style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
             Text(profile['full_name']?.toString() ?? 'Usuario', maxLines: 1,
               overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10)),
+            if(product['owner_id']==db.auth.currentUser!.id)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>deleteProduct(product),icon:const Icon(Icons.delete_outline,size:16),label:const Text('Eliminar',style:TextStyle(fontSize:10)))),
             const SizedBox(height:5),
             SizedBox(width:double.infinity,height:34,child:FilledButton(
               onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), profile['full_name']?.toString() ?? 'Vendedor'),
@@ -837,11 +864,23 @@ class SecurityPage extends StatefulWidget{const SecurityPage({super.key});@overr
 class _SecurityPageState extends State<SecurityPage>{final p=TextEditingController(),r=TextEditingController();@override void dispose(){p.dispose();r.dispose();super.dispose();}@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Seguridad')),body:ListView(padding:const EdgeInsets.all(17),children:[TextField(controller:p,obscureText:true,decoration:const InputDecoration(labelText:'Nueva contraseña')),TextField(controller:r,obscureText:true,decoration:const InputDecoration(labelText:'Repetir contraseña')),const SizedBox(height:15),FilledButton(onPressed:()async{if(p.text.length<8||p.text!=r.text){ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content:Text('Las contraseñas deben coincidir y tener 8 caracteres.')));return;}await db.auth.updateUser(UserAttributes(password:p.text));if(c.mounted)ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content:Text('Contraseña actualizada.')));},child:const Text('Actualizar contraseña'))]));}
 
 class AdminPage extends StatefulWidget{const AdminPage({super.key});@override State<AdminPage> createState()=>_AdminPageState();}
-class _AdminPageState extends State<AdminPage>{late Future<List<Map<String,dynamic>>> future;@override void initState(){super.initState();future=load();}Future<List<Map<String,dynamic>>> load()async{final r=await db.functions.invoke('cubared-admin-users', method: HttpMethod.get);final data=Map<String,dynamic>.from(r.data as Map);return List<Map<String,dynamic>>.from(data['users']??[]);}
- Future<void> action(Map<String,dynamic> u,String action,{String? status,bool? suspended})async{await db.functions.invoke('cubared-admin-users',body:{'action':action,'user_id':u['id'],if(status!=null)'status':status,if(suspended!=null)'suspended':suspended});setState(()=>future=load());}
- @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Usuarios CubaRed')),body:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Center(child:Text('No se pudieron cargar los usuarios: '+s.error.toString()));final rows=s.data??[];return ListView(padding:const EdgeInsets.all(13),children:rows.map((u){final admin=u['role']=='admin',status=u['eligibility_status']??'pending',suspended=u['is_suspended']==true;return Padding(padding:const EdgeInsets.only(bottom:10),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(u['full_name']?.toString().isNotEmpty==true?u['full_name'].toString():'Sin nombre',style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(u['email']?.toString()??'',style:const TextStyle(color:muted,fontSize:11)),Text('Acceso: '+status.toString()+(suspended?' · Suspendido':''),style:const TextStyle(color:blue,fontSize:11,fontWeight:FontWeight.w800)),if(!admin)Wrap(spacing:4,children:[
- TextButton(onPressed:()=>action(u,'set_eligibility',status:'approved'),child:const Text('Aprobar')),
- TextButton(onPressed:()=>action(u,'set_eligibility',status:'rejected'),child:const Text('Rechazar')),
- TextButton(onPressed:()=>action(u,'set_eligibility',status:'pending'),child:const Text('Pendiente')),
- TextButton(onPressed:()=>action(u,'set_suspended',suspended:!suspended),child:Text(suspended?'Reactivar':'Suspender')),
- ])])));}).toList());}));}
+class _AdminPageState extends State<AdminPage>{
+ late Future<List<Map<String,dynamic>>> future;
+ @override void initState(){super.initState();future=load();}
+ Future<List<Map<String,dynamic>>> load()async{
+   final r=await db.functions.invoke('cubared-admin-users',method:HttpMethod.get);
+   if(r.status<200||r.status>=300)throw Exception('HTTP ${r.status}: ${r.data}');
+   if(r.data is! Map)throw Exception('Respuesta inesperada del servidor: ${r.data}');
+   final data=Map<String,dynamic>.from(r.data as Map);
+   if(data['error']!=null)throw Exception(data['error'].toString());
+   return List<Map<String,dynamic>>.from(data['users']??[]);
+ }
+ Future<void> action(Map<String,dynamic> u,String action,{String? status,bool? suspended})async{
+   try{
+     final r=await db.functions.invoke('cubared-admin-users',body:{'action':action,'user_id':u['id'],if(status!=null)'status':status,if(suspended!=null)'suspended':suspended});
+     if(r.status<200||r.status>=300)throw Exception('HTTP ${r.status}: ${r.data}');
+     if(mounted)setState(()=>future=load());
+   }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo actualizar: $e')));}
+ }
+ @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Usuarios CubaRed'),actions:[IconButton(tooltip:'Actualizar',onPressed:()=>setState(()=>future=load()),icon:const Icon(Icons.refresh))]),body:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Center(child:Padding(padding:const EdgeInsets.all(20),child:Column(mainAxisSize:MainAxisSize.min,children:[const Icon(Icons.error_outline,color:Colors.red,size:36),const SizedBox(height:10),Text('No se pudieron cargar los usuarios: ${s.error}',textAlign:TextAlign.center),const SizedBox(height:12),FilledButton.icon(onPressed:()=>setState(()=>future=load()),icon:const Icon(Icons.refresh),label:const Text('Reintentar'))])));final rows=s.data??[];return ListView(padding:const EdgeInsets.all(13),children:rows.map((u){final admin=u['role']=='admin',status=u['eligibility_status']??'pending',suspended=u['is_suspended']==true;return Padding(padding:const EdgeInsets.only(bottom:10),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(u['full_name']?.toString().isNotEmpty==true?u['full_name'].toString():'Sin nombre',style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(u['email']?.toString()??'',style:const TextStyle(color:muted,fontSize:11)),Text('Acceso: '+status.toString()+(suspended?' · Suspendido':''),style:const TextStyle(color:blue,fontSize:11,fontWeight:FontWeight.w800)),if(!admin)Wrap(spacing:4,children:[TextButton(onPressed:()=>action(u,'set_eligibility',status:'approved'),child:const Text('Aprobar')),TextButton(onPressed:()=>action(u,'set_eligibility',status:'rejected'),child:const Text('Rechazar')),TextButton(onPressed:()=>action(u,'set_eligibility',status:'pending'),child:const Text('Pendiente')),TextButton(onPressed:()=>action(u,'set_suspended',suspended:!suspended),child:Text(suspended?'Reactivar':'Suspender'))])])));}).toList());}));
+}
