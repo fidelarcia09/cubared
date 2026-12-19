@@ -65,7 +65,7 @@ class _LoginPageState extends State<LoginPage> {
   bool signup=false, cuban=false, busy=false, hide=true; String? error, info;
   @override void dispose(){email.dispose();pass.dispose();name.dispose();province.dispose();municipality.dispose();super.dispose();}
   Future<void> go() async {
-    setState(()=>{busy=true,error=null,info=null});
+    setState(() { busy = true; error = null; info = null; });
     try {
       if(signup){
         if(!cuban) throw Exception('CubaRed es exclusiva para personas cubanas.');
@@ -92,7 +92,7 @@ class _LoginPageState extends State<LoginPage> {
     if(error!=null) Text(error!,style:const TextStyle(color:Colors.red,fontSize:12)),
     if(info!=null) Text(info!,style:const TextStyle(color:blue,fontSize:12)),
     const SizedBox(height:14),FilledButton(onPressed:busy?null:go,style:FilledButton.styleFrom(backgroundColor:blue,minimumSize:const Size.fromHeight(50)),child:busy?const CircularProgressIndicator(color:Colors.white):Text(signup?'Crear cuenta':'Entrar')),
-    TextButton(onPressed:()=>setState(()=>{signup=!signup,error=null,info=null}),child:Text(signup?'Ya tengo cuenta':'Crear una cuenta')),
+    TextButton(onPressed:()=>setState(() { signup = !signup; error = null; info = null; }),child:Text(signup?'Ya tengo cuenta':'Crear una cuenta')),
   ]))))));
 }
 class Brand extends StatelessWidget {
@@ -122,7 +122,7 @@ class _FeedPageState extends State<FeedPage>{
  @override Widget build(BuildContext c)=>CustomScrollView(slivers:[
  const SliverToBoxAdapter(child:Header('Inicio','Lo que comparte la comunidad cubana')),
  SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,13),child:InkWell(onTap:add,child:card(const Row(children:[Icon(Icons.edit_outlined,color:blue),SizedBox(width:10),Text('Comparte algo con la comunidad...',style:TextStyle(color:muted,fontSize:13))]))))),
- SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return empty('No se pudo cargar','Comprueba tu conexión.');final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p){final profile=p['cr_profiles'] as Map<String,dynamic>???{};return Padding(padding:const EdgeInsets.only(bottom:11),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(profile['full_name']?.toString()??'Usuario CubaRed',style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(profile['province']?.toString()??'Cuba',style:const TextStyle(color:muted,fontSize:10)),const SizedBox(height:10),Text(p['body']?.toString()??'',style:const TextStyle(color:navy,height:1.4)),Text(_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))])));}).toList()));}))
+ SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return empty('No se pudo cargar','Comprueba tu conexión.');final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p){final profile=(p['cr_profiles'] as Map<String,dynamic>?) ?? {};return Padding(padding:const EdgeInsets.only(bottom:11),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(profile['full_name']?.toString()??'Usuario CubaRed',style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(profile['province']?.toString()??'Cuba',style:const TextStyle(color:muted,fontSize:10)),const SizedBox(height:10),Text(p['body']?.toString()??'',style:const TextStyle(color:navy,height:1.4)),Text(_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))])));}).toList()));}))
  ]);}
 String _ago(dynamic v){final d=DateTime.tryParse(v?.toString()??'')?.toLocal();if(d==null)return '';final n=DateTime.now().difference(d);if(n.inMinutes<1)return 'Ahora';if(n.inHours<1)return 'Hace '+n.inMinutes.toString()+' min';if(n.inDays<1)return 'Hace '+n.inHours.toString()+' h';return 'Hace '+n.inDays.toString()+' días';}
 
