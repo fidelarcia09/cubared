@@ -616,7 +616,7 @@ class _AccountPageState extends State<AccountPage> {
               OutlinedButton(onPressed:()=>togglePresence(!online),
                 child:Text(online?'Pasar a Offline':'Ponerte En línea')),
             ]),
-          ]);
+          ]));
         }))),
       SliverPadding(padding:const EdgeInsets.symmetric(horizontal:16),sliver:SliverList(delegate:SliverChildListDelegate([
         ListTile(leading:const Icon(Icons.badge_outlined,color:blue),title:const Text('Datos personales'),subtitle:const Text('Nombre y ubicación'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const EditProfilePage())).then((_){if(mounted)setState(()=>profile=load());})),
