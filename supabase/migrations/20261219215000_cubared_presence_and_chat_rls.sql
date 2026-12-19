@@ -45,10 +45,7 @@ for select to authenticated using (
 
 drop policy if exists cr_members_insert on public.cr_conversation_members;
 create policy cr_members_insert on public.cr_conversation_members
-for insert to authenticated with check (
-  user_id = (select auth.uid())
-  or private.cr_is_conversation_creator(conversation_id)
-);
+for insert to authenticated with check (private.cr_is_conversation_creator(conversation_id));
 
 drop policy if exists cr_messages_read on public.cr_messages;
 create policy cr_messages_read on public.cr_messages
