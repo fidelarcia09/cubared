@@ -74,12 +74,15 @@ class _UpdateGateState extends State<UpdateGate> {
       if (response.statusCode != 200 || !mounted) return;
       final release = jsonDecode(response.body) as Map<String, dynamic>;
       final body = release['body']?.toString() ?? '';
-      final match = RegExp(r'buildNumber:\\s*(\\d+)').firstMatch(body);
+      final match = RegExp(r'buildNumber:\s*(\d+)').firstMatch(body);
       final latestBuild = int.tryParse(match?.group(1) ?? '') ?? 0;
       final currentBuild = int.tryParse(info.buildNumber) ?? 0;
       final assets = (release['assets'] as List<dynamic>? ?? const []);
-      final apk = assets.cast<Map<String, dynamic>>().where(
-        (a) => a['name'] == 'app-release.apk').firstOrNull;
+      Map<String, dynamic>? apk;
+      for (final asset in assets) {
+        final item = asset as Map<String, dynamic>;
+        if (item['name'] == 'app-release.apk') { apk = item; break; }
+      }
       final url = apk?['browser_download_url']?.toString();
       final size = (apk?['size'] as num?)?.toInt() ?? 0;
       if (latestBuild <= currentBuild || url == null || url.isEmpty || !mounted) return;
