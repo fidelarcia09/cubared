@@ -127,43 +127,184 @@ class _FeedPageState extends State<FeedPage>{
 String _ago(dynamic v){final d=DateTime.tryParse(v?.toString()??'')?.toLocal();if(d==null)return '';final n=DateTime.now().difference(d);if(n.inMinutes<1)return 'Ahora';if(n.inHours<1)return 'Hace '+n.inMinutes.toString()+' min';if(n.inDays<1)return 'Hace '+n.inHours.toString()+' h';return 'Hace '+n.inDays.toString()+' días';}
 
 class BusinessesPage extends StatefulWidget {const BusinessesPage({super.key});@override State<BusinessesPage> createState()=>_BusinessesPageState();}
-class _BusinessesPageState extends State<BusinessesPage>{
- late Future<List<Map<String,dynamic>>> future;@override void initState(){super.initState();future=load();}
- Future<List<Map<String,dynamic>>> load()async=>List<Map<String,dynamic>>.from(await db.from('cr_businesses').select().eq('status','active').order('created_at',ascending:false));
- Future<void> create()async{
- final name=TextEditingController(),desc=TextEditingController(),cat=TextEditingController();String plan='basic';
- final ok=await showDialog<bool>(context:context,builder:(x)=>StatefulBuilder(builder:(x,setLocal)=>AlertDialog(title:const Text('Crear negocio'),content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
- TextField(controller:name,decoration:const InputDecoration(labelText:'Nombre')),TextField(controller:cat,decoration:const InputDecoration(labelText:'Categoría')),TextField(controller:desc,decoration:const InputDecoration(labelText:'Descripción')),
- RadioListTile(value:'basic',groupValue:plan,onChanged:(v)=>setLocal(()=>plan=v!),title:const Text('Básico · mensual')),
- RadioListTile(value:'premium',groupValue:plan,onChanged:(v)=>setLocal(()=>plan=v!),title:const Text('Premium · mensual')),
- const Text('El plan se registra; el cobro automático aún no está conectado.',style:TextStyle(color:muted,fontSize:11))
- ])),actions:[TextButton(onPressed:()=>Navigator.pop(x,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(x,true),child:const Text('Crear'))])));
- if(ok==true&&name.text.trim().isNotEmpty){await db.from('cr_businesses').insert({'owner_id':db.auth.currentUser!.id,'name':name.text.trim(),'category':cat.text.trim(),'description':desc.text.trim(),'plan_id':plan});setState(()=>future=load());}
- name.dispose();desc.dispose();cat.dispose();
- }
- @override Widget build(BuildContext c)=>CustomScrollView(slivers:[const SliverToBoxAdapter(child:Header('Negocios','Escaparates de emprendedores cubanos')),
- SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,13),child:Container(padding:const EdgeInsets.all(17),decoration:BoxDecoration(color:navy,borderRadius:BorderRadius.circular(18)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Tu negocio merece su propio espacio.',style:TextStyle(color:Colors.white,fontSize:18,fontWeight:FontWeight.w900)),const Text('Elige Básico o Premium y muestra tus productos.',style:TextStyle(color:Color(0xFFD9E7FC),fontSize:12)),const SizedBox(height:10),FilledButton(onPressed:create,style:FilledButton.styleFrom(backgroundColor:Colors.white,foregroundColor:blue),child:const Text('Crear negocio'))]))),
- SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return empty('Error al cargar negocios','Inténtalo de nuevo.');final rows=s.data??[];if(rows.isEmpty)return empty('Aún no hay negocios','Los escaparates aparecerán aquí.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((b)=>Padding(padding:const EdgeInsets.only(bottom:10),child:InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>BusinessPage(business:b))),child:card(Row(children:[const CircleAvatar(backgroundColor:pale,child:Icon(Icons.storefront,color:blue)),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(b['name'].toString(),style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(b['category']?.toString()??'',style:const TextStyle(color:muted,fontSize:11)),Text(b['plan_id']=='premium'?'Premium':'Básico',style:const TextStyle(color:blue,fontSize:10,fontWeight:FontWeight.w800))])),const Icon(Icons.chevron_right,color:muted)]))))).toList()));}))
- ]);}
-class BusinessPage extends StatefulWidget{final Map<String,dynamic> business;const BusinessPage({super.key,required this.business});@override State<BusinessPage> createState()=>_BusinessPageState();}
-class _BusinessPageState extends State<BusinessPage>{
- late Future<List<Map<String,dynamic>>> future;@override void initState(){super.initState();future=load();}
- Future<List<Map<String,dynamic>>> load()async=>List<Map<String,dynamic>>.from(await db.from('cr_business_products').select().eq('business_id',widget.business['id']).order('created_at',ascending:false));
- Future<void> add()async{final n=await textDialog(context,'Producto del negocio','Nombre del producto');if(n==null||n.isEmpty)return;final p=await textDialog(context,'Precio','Precio en CUP');await db.from('cr_business_products').insert({'business_id':widget.business['id'],'owner_id':db.auth.currentUser!.id,'name':n,'price':double.tryParse(p??'0')??0});setState(()=>future=load());}
- @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:Text(widget.business['name'].toString())),floatingActionButton:widget.business['owner_id']==db.auth.currentUser!.id?FloatingActionButton(onPressed:add,backgroundColor:blue,child:const Icon(Icons.add,color:Colors.white)):null,body:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());final rows=s.data??[];if(rows.isEmpty)return empty('Este negocio no tiene productos','Aquí solo aparecerán productos de este negocio.');return ListView(padding:const EdgeInsets.all(16),children:rows.map((p)=>Padding(padding:const EdgeInsets.only(bottom:9),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(p['name'].toString(),style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(p['price'].toString()+' CUP',style:const TextStyle(color:blue,fontWeight:FontWeight.w800)),Text(p['description']?.toString()??'',style:const TextStyle(color:muted,fontSize:11))])))).toList());}));
+class _BusinessesPageState extends State<BusinessesPage> {
+  late Future<List<Map<String, dynamic>>> future;
+  @override
+  void initState() { super.initState(); future = load(); }
+  Future<List<Map<String, dynamic>>> load() async =>
+      List<Map<String, dynamic>>.from(await db.from('cr_businesses').select().eq('status', 'active').order('created_at', ascending: false));
+
+  Future<void> create() async {
+    final name = TextEditingController(), desc = TextEditingController(), cat = TextEditingController();
+    String plan = 'basic';
+    final ok = await showDialog<bool>(context: context, builder: (dialogContext) =>
+      StatefulBuilder(builder: (dialogContext, setLocal) => AlertDialog(
+        title: const Text('Crear negocio'),
+        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
+          TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre')),
+          TextField(controller: cat, decoration: const InputDecoration(labelText: 'Categoría')),
+          TextField(controller: desc, decoration: const InputDecoration(labelText: 'Descripción')),
+          RadioListTile<String>(value: 'basic', groupValue: plan, onChanged: (v) => setLocal(() => plan = v!), title: const Text('Básico · mensual')),
+          RadioListTile<String>(value: 'premium', groupValue: plan, onChanged: (v) => setLocal(() => plan = v!), title: const Text('Premium · mensual')),
+          const Text('El plan se registra; el cobro automático aún no está conectado.', style: TextStyle(color: muted, fontSize: 11)),
+        ])),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Crear')),
+        ],
+      )));
+    if (ok == true && name.text.trim().isNotEmpty) {
+      await db.from('cr_businesses').insert({
+        'owner_id': db.auth.currentUser!.id, 'name': name.text.trim(),
+        'category': cat.text.trim(), 'description': desc.text.trim(), 'plan_id': plan,
+      });
+      if (mounted) setState(() => future = load());
+    }
+    name.dispose(); desc.dispose(); cat.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomScrollView(slivers: [
+      const SliverToBoxAdapter(child: Header('Negocios', 'Escaparates de emprendedores cubanos')),
+      SliverToBoxAdapter(child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 13),
+        child: Container(
+          padding: const EdgeInsets.all(17),
+          decoration: BoxDecoration(color: navy, borderRadius: BorderRadius.circular(18)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('Tu negocio merece su propio espacio.', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+            const Text('Elige Básico o Premium y muestra tus productos.', style: TextStyle(color: Color(0xFFD9E7FC), fontSize: 12)),
+            const SizedBox(height: 10),
+            FilledButton(onPressed: create, style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: blue), child: const Text('Crear negocio')),
+          ]),
+        ),
+      )),
+      SliverToBoxAdapter(child: FutureBuilder<List<Map<String, dynamic>>>(
+        future: future,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+          if (snapshot.hasError) return empty('Error al cargar negocios', 'Inténtalo de nuevo.');
+          final rows = snapshot.data ?? [];
+          if (rows.isEmpty) return empty('Aún no hay negocios', 'Los escaparates aparecerán aquí.');
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(children: rows.map((business) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: InkWell(
+                  onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => BusinessPage(business: business))),
+                  child: card(Row(children: [
+                    const CircleAvatar(backgroundColor: pale, child: Icon(Icons.storefront, color: blue)),
+                    const SizedBox(width: 10),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(business['name'].toString(), style: const TextStyle(color: navy, fontWeight: FontWeight.w900)),
+                      Text(business['category']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 11)),
+                      Text(business['plan_id'] == 'premium' ? 'Premium' : 'Básico', style: const TextStyle(color: blue, fontSize: 10, fontWeight: FontWeight.w800)),
+                    ])),
+                    const Icon(Icons.chevron_right, color: muted),
+                  ])),
+                ),
+              );
+            }).toList()),
+          );
+        },
+      )),
+    ]);
+  }
+}
+class BusinessPage extends StatefulWidget {
+  final Map<String, dynamic> business;
+  const BusinessPage({super.key, required this.business});
+  @override State<BusinessPage> createState() => _BusinessPageState();
+}
+class _BusinessPageState extends State<BusinessPage> {
+  late Future<List<Map<String, dynamic>>> future;
+  @override void initState() { super.initState(); future = load(); }
+  Future<List<Map<String, dynamic>>> load() async => List<Map<String, dynamic>>.from(
+    await db.from('cr_business_products').select().eq('business_id', widget.business['id']).order('created_at', ascending: false));
+  Future<void> add() async {
+    final n = await textDialog(context, 'Producto del negocio', 'Nombre del producto');
+    if (n == null || n.isEmpty || !mounted) return;
+    final p = await textDialog(context, 'Precio', 'Precio en CUP');
+    if (!mounted) return;
+    await db.from('cr_business_products').insert({
+      'business_id': widget.business['id'], 'owner_id': db.auth.currentUser!.id,
+      'name': n, 'price': double.tryParse(p ?? '0') ?? 0,
+    });
+    if (mounted) setState(() => future = load());
+  }
+  @override Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(widget.business['name'].toString())),
+    floatingActionButton: widget.business['owner_id'] == db.auth.currentUser!.id
+      ? FloatingActionButton(onPressed: add, backgroundColor: blue, child: const Icon(Icons.add, color: Colors.white)) : null,
+    body: FutureBuilder<List<Map<String, dynamic>>>(future: future, builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+      if (snapshot.hasError) return empty('No se pudieron cargar los productos', 'Inténtalo de nuevo.');
+      final rows = snapshot.data ?? [];
+      if (rows.isEmpty) return empty('Este negocio no tiene productos', 'Aquí solo aparecerán productos de este negocio.');
+      return ListView(padding: const EdgeInsets.all(16), children: rows.map((product) => Padding(
+        padding: const EdgeInsets.only(bottom: 9),
+        child: card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(product['name'].toString(), style: const TextStyle(color: navy, fontWeight: FontWeight.w900)),
+          Text(product['price'].toString() + ' CUP', style: const TextStyle(color: blue, fontWeight: FontWeight.w800)),
+          Text(product['description']?.toString() ?? '', style: const TextStyle(color: muted, fontSize: 11)),
+        ])),
+      )).toList());
+    }),
+  );
 }
 
-class MarketPage extends StatefulWidget{const MarketPage({super.key});@override State<MarketPage> createState()=>_MarketPageState();}
-class _MarketPageState extends State<MarketPage>{
- late Future<List<Map<String,dynamic>>> future;int count=0;@override void initState(){super.initState();future=load();}
- Future<List<Map<String,dynamic>>> load()async{final uid=db.auth.currentUser!.id;final rows=List<Map<String,dynamic>>.from(await db.from('cr_marketplace_products').select('*,cr_profiles(full_name)').eq('status','active').order('created_at',ascending:false));count=await db.from('cr_marketplace_products').count(CountOption.exact).eq('owner_id',uid).isFilter('business_id',null);return rows;}
- Future<void> add()async{final n=await textDialog(context,'Publicar en Revolico','Nombre del producto');if(n==null||n.isEmpty)return;final p=await textDialog(context,'Precio','Precio en CUP');try{await db.from('cr_marketplace_products').insert({'owner_id':db.auth.currentUser!.id,'name':n,'price':double.tryParse(p??'0')??0});setState(()=>future=load());}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Las cuentas personales pueden publicar hasta 3 productos.')));}}
- @override Widget build(BuildContext c)=>CustomScrollView(slivers:[const SliverToBoxAdapter(child:Header('Revolico','Todos los productos de la comunidad')),
- SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,12),child:Row(children:[Expanded(child:Text('Tus publicaciones personales: '+count.toString()+'/3',style:const TextStyle(color:muted,fontSize:11))),FilledButton.icon(onPressed:add,icon:const Icon(Icons.add),label:const Text('Publicar'))]))),
- SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return empty('No se pudo cargar Revolico','Vuelve a intentarlo.');final rows=s.data??[];if(rows.isEmpty)return empty('Sin productos por ahora','Publica el primero.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p)=>Padding(padding:const EdgeInsets.only(bottom:9),child:card(Row(children:[const CircleAvatar(backgroundColor:pale,child:Icon(Icons.inventory_2_outlined,color:blue)),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(p['name'].toString(),style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(p['price'].toString()+' CUP',style:const TextStyle(color:blue,fontWeight:FontWeight.w800)),Text((p['cr_profiles'] as Map<String,dynamic>?)?['full_name']?.toString()??'Usuario',style:const TextStyle(color:muted,fontSize:10))]))])))).toList()));}))
- ]);}
+class MarketPage extends StatefulWidget { const MarketPage({super.key}); @override State<MarketPage> createState() => _MarketPageState(); }
+class _MarketPageState extends State<MarketPage> {
+  late Future<List<Map<String, dynamic>>> future;
+  int count = 0;
+  @override void initState() { super.initState(); future = load(); }
+  Future<List<Map<String, dynamic>>> load() async {
+    final uid = db.auth.currentUser!.id;
+    final rows = List<Map<String, dynamic>>.from(await db.from('cr_marketplace_products')
+      .select('*,cr_profiles(full_name)').eq('status', 'active').order('created_at', ascending: false));
+    count = await db.from('cr_marketplace_products').count(CountOption.exact).eq('owner_id', uid);
+    return rows;
+  }
+  Future<void> add() async {
+    final n = await textDialog(context, 'Publicar en Revolico', 'Nombre del producto');
+    if (n == null || n.isEmpty || !mounted) return;
+    final p = await textDialog(context, 'Precio', 'Precio en CUP');
+    if (!mounted) return;
+    try {
+      await db.from('cr_marketplace_products').insert({'owner_id': db.auth.currentUser!.id, 'name': n, 'price': double.tryParse(p ?? '0') ?? 0});
+      if (mounted) setState(() => future = load());
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Las cuentas personales pueden publicar hasta 3 productos.')));
+    }
+  }
+  @override Widget build(BuildContext context) => CustomScrollView(slivers: [
+    const SliverToBoxAdapter(child: Header('Revolico', 'Todos los productos de la comunidad')),
+    SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Row(children: [
+      Expanded(child: Text('Tus publicaciones personales: ' + count.toString() + '/3', style: const TextStyle(color: muted, fontSize: 11))),
+      FilledButton.icon(onPressed: add, icon: const Icon(Icons.add), label: const Text('Publicar')),
+    ]))),
+    SliverToBoxAdapter(child: FutureBuilder<List<Map<String, dynamic>>>(future: future, builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
+      if (snapshot.hasError) return empty('No se pudo cargar Revolico', 'Vuelve a intentarlo.');
+      final rows = snapshot.data ?? [];
+      if (rows.isEmpty) return empty('Sin productos por ahora', 'Publica el primero.');
+      return Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Column(children: rows.map((product) {
+        final profile = (product['cr_profiles'] as Map<String, dynamic>?) ?? {};
+        return Padding(padding: const EdgeInsets.only(bottom: 9), child: card(Row(children: [
+          const CircleAvatar(backgroundColor: pale, child: Icon(Icons.inventory_2_outlined, color: blue)),
+          const SizedBox(width: 10),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(product['name'].toString(), style: const TextStyle(color: navy, fontWeight: FontWeight.w900)),
+            Text(product['price'].toString() + ' CUP', style: const TextStyle(color: blue, fontWeight: FontWeight.w800)),
+            Text(profile['full_name']?.toString() ?? 'Usuario', style: const TextStyle(color: muted, fontSize: 10)),
+          ])),
+        ])));
+      }).toList()));
+    })),
+  ]);
 }
-
 class ChatsPage extends StatefulWidget{const ChatsPage({super.key});@override State<ChatsPage> createState()=>_ChatsPageState();}
 class _ChatsPageState extends State<ChatsPage>{
  late Future<List<Map<String,dynamic>>> future;@override void initState(){super.initState();future=load();}
