@@ -567,6 +567,19 @@ class _BusinessPageState extends State<BusinessPage> {
   @override void initState() { super.initState(); future = load(); }
   Future<List<Map<String, dynamic>>> load() async => List<Map<String, dynamic>>.from(
     await db.from('cr_business_products').select().eq('business_id', widget.business['id']).order('created_at', ascending: false));
+  Future<void> deleteBusinessProduct(Map<String,dynamic> product) async {
+    final yes=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Eliminar producto'),content:const Text('El producto se eliminará permanentemente de la tienda.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Eliminar'))]));
+    if(yes!=true)return;
+    try{
+      final url=product['image_url']?.toString()??'';
+      await db.from('cr_business_products').delete().eq('id',product['id']).eq('owner_id',db.auth.currentUser!.id);
+      if(url.contains('/storage/v1/object/public/cubared-images/')){
+        final path=Uri.decodeComponent(url.split('/storage/v1/object/public/cubared-images/').last);
+        await db.storage.from('cubared-images').remove([path]);
+      }
+      if(mounted)setState(()=>future=load());
+    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo eliminar: $e')));}
+  }
   Future<void> add() async {
     final n = await textDialog(context, 'Producto del negocio', 'Nombre del producto');
     if (n == null || n.isEmpty || !mounted) return;
@@ -615,6 +628,7 @@ class _BusinessPageState extends State<BusinessPage> {
               style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
             Text(product['description']?.toString() ?? '', maxLines: 2,
               overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10)),
+            if(product['owner_id']==db.auth.currentUser!.id)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>deleteBusinessProduct(product),icon:const Icon(Icons.delete_outline,size:16),label:const Text('Eliminar',style:TextStyle(fontSize:10)))),
             const SizedBox(height:5),
             SizedBox(width:double.infinity,height:34,child:FilledButton(
               onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), widget.business['name'].toString()),
