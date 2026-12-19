@@ -28,6 +28,9 @@ Future<void> main() async {
     startupError = 'Error al iniciar la conexión: $e';
   }
   runApp(const CubaRedApp());
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    channel.invokeMethod<void>('initializeBackgroundSync').catchError((_) {});
+  });
 }
 
 class CubaRedApp extends StatelessWidget {
