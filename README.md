@@ -1,20 +1,25 @@
 # CubaRed Android
 
-Aplicación Flutter nativa para la comunidad cubana. Este commit sustituye la antigua web y los prototipos anteriores de este repositorio. El historial de Git se conserva.
+Aplicación móvil nativa para la comunidad cubana, construida con Flutter y conectada al proyecto Supabase existente **CubaRed**.
 
 ## Navegación
-- Inicio: publicaciones de la comunidad.
-- Negocios: escaparates con planes mensuales Básico y Premium.
-- Chats: mensajería con interfaz propia.
-- Revolico: catálogo general; máximo 3 productos por cuenta personal.
-- Cuenta: datos personales, seguridad y cierre de sesión.
+- **Inicio:** publicaciones de la comunidad.
+- **Negocios:** escaparates independientes con planes Básico y Premium; los productos se muestran dentro de su negocio.
+- **Chats:** conversaciones privadas en tiempo real con interfaz propia.
+- **Revolico:** catálogo común de productos; las cuentas personales tienen un límite de 3 publicaciones.
+- **Cuenta:** datos personales, seguridad, cerrar sesión y, solo para el rol Supabase `admin`, administración de usuarios.
 
-## Stack
-- Flutter / Dart
-- Supabase Auth, Postgres, Storage y Realtime (integración real pendiente)
-- GitHub Actions para compilar el APK Android.
+## Supabase
+- Reutiliza el proyecto existente `auocjrjxauoeyrbrmxhy` y Supabase Auth.
+- Mantiene el rol original `app_metadata.role = admin`.
+- Las cuentas nuevas quedan pendientes hasta que el administrador apruebe su acceso.
+- La función `cubared-admin-users` lista usuarios, aprueba/rechaza solicitudes y suspende/reactiva cuentas.
+- RLS está activado en las tablas sociales `cr_*`.
+- La zona Admin solo contiene gestión de usuarios: no incluye planes, pagos ni avisos push.
+- Las tablas heredadas de tiendas, planes y notificaciones no se borran ni se modifican.
 
-## Estado
-La primera entrega es una base visual navegable con datos de demostración. Autenticación, publicaciones persistentes, imágenes, mensajería en tiempo real, negocios, verificación de ciudadanía, pagos y suscripciones todavía necesitan integración con Supabase. Los planes no cobran dinero en esta versión.
+## Compilación
+GitHub Actions genera el APK Android desde `.github/workflows/build-apk.yml`.
 
-No incluyas claves service_role en una aplicación móvil. Para Supabase usa la URL del proyecto y la clave anon/publishable con RLS activado.
+## Pendiente antes de producción
+La app ya usa autenticación y datos reales para las secciones principales. Todavía deben terminarse la subida directa de fotos, el cobro mensual de los planes, la verificación documental de elegibilidad cubana, las pruebas de seguridad completas y las pruebas en dispositivos Android reales. El límite de tres productos también se valida en la base de datos.
