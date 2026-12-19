@@ -8,7 +8,7 @@ on:
       - 'pubspec.yaml'
       - '.github/workflows/build-apk.yml'
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -18,29 +18,82 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Verify signing secrets
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "::error::Missing ANDROID_KEYSTORE_BASE64 GitHub Actions secret" && exit 1)
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "::error::Missing ANDROID_KEYSTORE_PASSWORD GitHub Actions secret" && exit 1)
+          test -n "$ANDROID_KEY_ALIAS" || (echo "::error::Missing ANDROID_KEY_ALIAS GitHub Actions secret" && exit 1)
+          test -n "$ANDROID_KEY_PASSWORD" || (echo "::error::Missing ANDROID_KEY_PASSWORD GitHub Actions secret" && exit 1)
       - name: Generate Android platform project
         run: flutter create . --platforms=android --org com.cubared.app --project-name cubared
-      - name: Configure Android app identity and internet access
+      - name: Configure Android identity, install permission and release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/cubared-release.jks
           python3 - <<'PY'
           from pathlib import Path
+          import os
           manifest = Path('android/app/src/main/AndroidManifest.xml')
           content = manifest.read_text()
-          permission = '    <uses-permission android:name="android.permission.INTERNET" />\n'
-          if 'android.permission.INTERNET' not in content:
-              content = content.replace('<application', permission + '    <application', 1)
+          for permission in ['INTERNET', 'REQUEST_INSTALL_PACKAGES']:
+              line = f'    <uses-permission android:name="android.permission.{permission}" />\\n'
+              if f'android.permission.{permission}' not in content:
+                  content = content.replace('<application', line + '    <application', 1)
           content = content.replace('android:label="cubared"', 'android:label="CubaRed"')
           manifest.write_text(content)
+          gradle = Path('android/app/build.gradle.kts')
+          if not gradle.exists():
+              raise SystemExit('Expected android/app/build.gradle.kts was not generated')
+          source = gradle.read_text()
+          signing = '''
+          signingConfigs {
+              create("release") {
+                  storeFile = file("cubared-release.jks")
+                  storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                  keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+                  keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+              }
+          }
+          '''
+          if 'create("release")' not in source:
+              source = source.replace('    buildTypes {', signing + '\\n    buildTypes {', 1)
+          source = source.replace('signingConfig = signingConfigs.getByName("debug")',
+                                  'signingConfig = signingConfigs.getByName("release")')
+          gradle.write_text(source)
           PY
       - run: flutter pub get
       - name: Analyze Flutter code
         run: flutter analyze --no-fatal-infos
       - name: Run tests
         run: flutter test
-      - name: Build release APK
+      - name: Build signed release APK
         run: flutter build apk --release
+      - name: Read app version
+        id: app_version
+        run: |
+          VERSION_LINE=$(grep '^version:' pubspec.yaml | awk '{print $2}')
+          echo "version=${VERSION_LINE%%+*}" >> "$GITHUB_OUTPUT"
+          echo "build_number=${VERSION_LINE##*+}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: cubared-android-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+      - name: Publish versioned release for in-app updater
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.app_version.outputs.version }}
+          name: CubaRed v${{ steps.app_version.outputs.version }}
+          body: "buildNumber: ${{ steps.app_version.outputs.build_number }}"
+          files: build/app/outputs/flutter-apk/app-release.apk
+          overwrite_files: true
+          make_latest: true
