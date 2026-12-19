@@ -20,6 +20,18 @@ jobs:
           cache: true
       - name: Generate Android platform project
         run: flutter create . --platforms=android --org com.cubared.app --project-name cubared
+      - name: Configure Android app identity and internet access
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          manifest = Path('android/app/src/main/AndroidManifest.xml')
+          content = manifest.read_text()
+          permission = '    <uses-permission android:name="android.permission.INTERNET" />\n'
+          if 'android.permission.INTERNET' not in content:
+              content = content.replace('<application', permission + '    <application', 1)
+          content = content.replace('android:label="cubared"', 'android:label="CubaRed"')
+          manifest.write_text(content)
+          PY
       - run: flutter pub get
       - name: Analyze Flutter code
         run: flutter analyze --no-fatal-infos
