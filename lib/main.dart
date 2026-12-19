@@ -8,7 +8,7 @@ final db = Supabase.instance.client;
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(url: supabaseUrl, publishableKey: supabaseKey);
+  await Supabase.initialize(url: supabaseUrl, anonKey: supabaseKey);
   runApp(const CubaRedApp());
 }
 class CubaRedApp extends StatelessWidget {
