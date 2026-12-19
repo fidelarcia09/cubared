@@ -195,6 +195,16 @@ class _UpdateDialogState extends State<_UpdateDialog> {
 }
 
 
+void showImageViewer(BuildContext context, String url) {
+  showDialog<void>(context: context, barrierColor: Colors.black, builder: (d) => Dialog.fullscreen(
+    backgroundColor: Colors.black,
+    child: Stack(children: [
+      Positioned.fill(child: Center(child: InteractiveViewer(minScale: 0.8, maxScale: 5, panEnabled: true, child: Image.network(url, fit: BoxFit.contain, errorBuilder: (_,__,___) => const Icon(Icons.broken_image_outlined, color: Colors.white, size: 48))))),
+      Positioned(top: 12, right: 12, child: SafeArea(child: IconButton(onPressed: () => Navigator.pop(d), icon: const Icon(Icons.close, color: Colors.white, size: 28), style: IconButton.styleFrom(backgroundColor: Colors.black54)))),
+      const Positioned(bottom: 18, left: 0, right: 0, child: Text('Pellizca para acercar · Arrastra para moverte', textAlign: TextAlign.center, style: TextStyle(color: Colors.white70, fontSize: 12))),
+    ]),
+  ));
+}
 Future<String> uploadWebpImage(File source, String folder) async {
   final bytes = await FlutterImageCompress.compressWithFile(
     source.path, format: CompressFormat.webp, quality: 78,
