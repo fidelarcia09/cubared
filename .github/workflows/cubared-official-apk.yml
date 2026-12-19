@@ -85,6 +85,8 @@ jobs:
           data["NSPhotoLibraryUsageDescription"] = "CubaRed necesita seleccionar fotos para mostrar tiendas y productos."
           plist.write_bytes(plistlib.dumps(data))
           PY
+      - name: Generate official CubaRed iOS icon
+        run: swift "android app/tooling/generate_ios_icon.swift" "android app/ios/Runner/Assets.xcassets/AppIcon.appiconset"
       - name: Install Flutter dependencies
         working-directory: android app
         run: flutter pub get
