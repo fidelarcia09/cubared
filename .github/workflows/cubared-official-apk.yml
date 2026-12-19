@@ -85,7 +85,6 @@ jobs:
           data["NSPhotoLibraryUsageDescription"] = "CubaRed necesita seleccionar fotos para mostrar tiendas y productos."
           plist.write_bytes(plistlib.dumps(data))
           PY
-          sed -i '' -E 's/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/PRODUCT_BUNDLE_IDENTIFIER = com.cubared.official;/g' "android app/ios/Runner.xcodeproj/project.pbxproj"
       - name: Install Flutter dependencies
         working-directory: android app
         run: flutter pub get
