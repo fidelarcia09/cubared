@@ -1,6 +1,11 @@
 // CubaRed Flutter Android application.
+import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
+import 'package:open_filex/open_filex.dart';
 
 const blue = Color(0xFF1769E0), navy = Color(0xFF102D55), pale = Color(0xFFEAF2FF), bg = Color(0xFFF4F7FC), muted = Color(0xFF718096);
 const supabaseUrl = 'https://auocjrjxauoeyrbrmxhy.supabase.co';
@@ -46,8 +51,143 @@ class CubaRedApp extends StatelessWidget {
       ),
       snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
-    ), home: const AuthGate());
+    ), home: const UpdateGate());
 }
+
+class UpdateGate extends StatefulWidget {
+  const UpdateGate({super.key});
+  @override State<UpdateGate> createState() => _UpdateGateState();
+}
+class _UpdateGateState extends State<UpdateGate> {
+  @override void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkForUpdate());
+  }
+
+  Future<void> _checkForUpdate() async {
+    try {
+      final info = await PackageInfo.fromPlatform();
+      final response = await http.get(
+        Uri.parse('https://api.github.com/repos/fidelarcia09/cubared/releases/latest'),
+        headers: {'Accept': 'application/vnd.github+json'},
+      ).timeout(const Duration(seconds: 12));
+      if (response.statusCode != 200 || !mounted) return;
+      final release = jsonDecode(response.body) as Map<String, dynamic>;
+      final body = release['body']?.toString() ?? '';
+      final match = RegExp(r'buildNumber:\\s*(\\d+)').firstMatch(body);
+      final latestBuild = int.tryParse(match?.group(1) ?? '') ?? 0;
+      final currentBuild = int.tryParse(info.buildNumber) ?? 0;
+      final assets = (release['assets'] as List<dynamic>? ?? const []);
+      final apk = assets.cast<Map<String, dynamic>>().where(
+        (a) => a['name'] == 'app-release.apk').firstOrNull;
+      final url = apk?['browser_download_url']?.toString();
+      final size = (apk?['size'] as num?)?.toInt() ?? 0;
+      if (latestBuild <= currentBuild || url == null || url.isEmpty || !mounted) return;
+      final tag = release['tag_name']?.toString() ?? 'Nueva versión';
+      await showDialog<void>(
+        context: context, barrierDismissible: false,
+        builder: (_) => _UpdateDialog(version: tag, url: url, size: size),
+      );
+    } catch (_) {
+      // A failed version check must never prevent normal app access.
+    }
+  }
+
+  @override Widget build(BuildContext context) => const AuthGate();
+}
+
+class _UpdateDialog extends StatefulWidget {
+  final String version, url;
+  final int size;
+  const _UpdateDialog({required this.version, required this.url, required this.size});
+  @override State<_UpdateDialog> createState() => _UpdateDialogState();
+}
+class _UpdateDialogState extends State<_UpdateDialog> {
+  double progress = 0;
+  bool downloading = false;
+  String? error;
+  int downloaded = 0;
+
+  String get _sizeLabel => widget.size >= 1024 * 1024
+      ? '${(widget.size / (1024 * 1024)).toStringAsFixed(1)} MB'
+      : '${(widget.size / 1024).toStringAsFixed(0)} KB';
+
+  Future<void> _downloadAndInstall() async {
+    setState(() { downloading = true; error = null; progress = 0; downloaded = 0; });
+    final client = http.Client();
+    IOSink? sink;
+    try {
+      final request = http.Request('GET', Uri.parse(widget.url));
+      final response = await client.send(request).timeout(const Duration(seconds: 30));
+      if (response.statusCode != 200) throw Exception('No se pudo descargar la actualización.');
+      final total = response.contentLength ?? widget.size;
+      final file = File('${Directory.systemTemp.path}/cubared-update.apk');
+      sink = file.openWrite();
+      await for (final chunk in response.stream) {
+        sink.add(chunk);
+        downloaded += chunk.length;
+        if (mounted) setState(() => progress = total > 0 ? downloaded / total : 0);
+      }
+      await sink.flush();
+      await sink.close();
+      sink = null;
+      if (!mounted) return;
+      setState(() => progress = 1);
+      final result = await OpenFilex.open(
+        file.path, type: 'application/vnd.android.package-archive');
+      if (result.type != ResultType.done && mounted) {
+        setState(() => error = 'Android no pudo abrir el instalador. Revisa el permiso para instalar aplicaciones de esta fuente.');
+      }
+    } catch (e) {
+      if (mounted) setState(() => error = 'No se pudo completar la descarga. Comprueba tu conexión e inténtalo otra vez.');
+    } finally {
+      await sink?.close();
+      client.close();
+      if (mounted) setState(() => downloading = false);
+    }
+  }
+
+  @override Widget build(BuildContext context) => PopScope(
+    canPop: !downloading,
+    child: AlertDialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: Row(children: const [
+        Icon(Icons.system_update_rounded, color: blue),
+        SizedBox(width: 9),
+        Expanded(child: Text('Nueva versión disponible')),
+      ]),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('CubaRed ${widget.version}', style: const TextStyle(color: navy, fontWeight: FontWeight.w900)),
+        const SizedBox(height: 6),
+        Text('Actualización: $_sizeLabel', style: const TextStyle(color: muted, fontSize: 12)),
+        if (downloading) ...[
+          const SizedBox(height: 18),
+          LinearProgressIndicator(value: progress, minHeight: 8,
+            backgroundColor: pale, color: blue, borderRadius: BorderRadius.circular(20)),
+          const SizedBox(height: 8),
+          Text('${(progress * 100).toStringAsFixed(0)}%  •  ${(downloaded / (1024 * 1024)).toStringAsFixed(1)} MB de $_sizeLabel',
+            style: const TextStyle(color: muted, fontSize: 11)),
+        ],
+        if (error != null) ...[
+          const SizedBox(height: 12),
+          Text(error!, style: const TextStyle(color: Colors.red, fontSize: 12)),
+        ],
+      ]),
+      actions: [
+        TextButton(
+          onPressed: downloading ? null : () => Navigator.pop(context),
+          child: const Text('Ahora no')),
+        FilledButton.icon(
+          onPressed: downloading ? null : _downloadAndInstall,
+          icon: downloading
+            ? const SizedBox(width:16,height:16,child:CircularProgressIndicator(strokeWidth:2,color:Colors.white))
+            : const Icon(Icons.download_rounded),
+          label: Text(downloading ? 'Descargando…' : 'Actualizar')),
+      ],
+    ),
+  );
+}
+
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key});
   @override Widget build(BuildContext context) => StreamBuilder<AuthState>(
