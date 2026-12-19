@@ -16,11 +16,36 @@ class CubaRedApp extends StatelessWidget {
   const CubaRedApp({super.key});
   @override Widget build(BuildContext context) => MaterialApp(
     title: 'CubaRed', debugShowCheckedModeBanner: false,
-    theme: ThemeData(useMaterial3: true, scaffoldBackgroundColor: bg, colorScheme: ColorScheme.fromSeed(seedColor: blue),
-      appBarTheme: const AppBarTheme(backgroundColor: Colors.white, foregroundColor: navy, elevation: 0),
-      inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: const Color(0xFFF7F9FC),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFE3EAF3)))),
+    theme: ThemeData(
+      useMaterial3: true,
+      scaffoldBackgroundColor: const Color(0xFFF4F7FC),
+      colorScheme: ColorScheme.fromSeed(seedColor: blue, primary: blue, surface: Colors.white),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Color(0xFFF4F7FC), foregroundColor: navy,
+        elevation: 0, centerTitle: false, scrolledUnderElevation: 0,
+        titleTextStyle: TextStyle(color: navy, fontSize: 19, fontWeight: FontWeight.w800),
+      ),
+      cardTheme: CardThemeData(color: Colors.white, elevation: 0, margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Color(0xFFE8EEF7)))),
+      filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+        backgroundColor: blue, foregroundColor: Colors.white, elevation: 0,
+        minimumSize: const Size(0, 48), padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14))),
+      outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
+        foregroundColor: blue, side: const BorderSide(color: Color(0xFFD8E5F7)),
+        minimumSize: const Size(0, 46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)))),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true, fillColor: const Color(0xFFF7F9FD),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        labelStyle: const TextStyle(color: muted, fontSize: 13, fontWeight: FontWeight.w500),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: Color(0xFFE4EAF3))),
+        focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(15), borderSide: const BorderSide(color: blue, width: 1.5)),
+      ),
+      snackBarTheme: SnackBarThemeData(behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14))),
     ), home: const AuthGate());
 }
 class AuthGate extends StatelessWidget {
@@ -97,22 +122,132 @@ class _LoginPageState extends State<LoginPage> {
   ]))))));
 }
 class Brand extends StatelessWidget {
-  final double size; const Brand({super.key,this.size=48});
-  @override Widget build(BuildContext c)=>Center(child:Container(width:size,height:size,decoration:BoxDecoration(gradient:const LinearGradient(colors:[Color(0xFF2D8BFF),Color(0xFF1252B5)]),borderRadius:BorderRadius.circular(size*.28),boxShadow:[BoxShadow(color:blue.withValues(alpha:.18),blurRadius:16,offset:const Offset(0,6))]),child:Icon(Icons.hub_rounded,color:Colors.white,size:size*.58)));
+  final double size;
+  const Brand({super.key, this.size = 48});
+  @override
+  Widget build(BuildContext c) => Container(
+    width: size, height: size,
+    decoration: BoxDecoration(
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
+        colors: [Color(0xFF43A0FF), Color(0xFF1769E0), Color(0xFF104BA8)]),
+      borderRadius: BorderRadius.circular(size * .30),
+      boxShadow: [BoxShadow(color: blue.withValues(alpha: .22), blurRadius: 17, offset: const Offset(0, 7))],
+    ),
+    child: Stack(alignment: Alignment.center, children: [
+      Icon(Icons.public_rounded, color: Colors.white, size: size * .61),
+      Positioned(right: size * .15, top: size * .13,
+        child: Container(width: size * .13, height: size * .13,
+          decoration: const BoxDecoration(color: Color(0xFFBFE0FF), shape: BoxShape.circle))),
+    ]),
+  );
 }
 class MainShell extends StatefulWidget { final bool isAdmin; const MainShell({super.key,required this.isAdmin}); @override State<MainShell> createState()=>_MainShellState(); }
-class _MainShellState extends State<MainShell>{
- int tab=0;
- @override Widget build(BuildContext c)=>Scaffold(
- body:SafeArea(bottom:false,child:IndexedStack(index:tab,children:[const FeedPage(),const BusinessesPage(),const ChatsPage(),const MarketPage(),AccountPage(isAdmin:widget.isAdmin)])),
- bottomNavigationBar:NavigationBar(height:68,backgroundColor:Colors.white,indicatorColor:pale,selectedIndex:tab,onDestinationSelected:(v)=>setState(()=>tab=v),destinations:const[
-  NavigationDestination(icon:Icon(Icons.home_outlined),label:'Inicio'),NavigationDestination(icon:Icon(Icons.storefront_outlined),label:'Negocios'),
-  NavigationDestination(icon:Icon(Icons.forum_outlined),label:'Chats'),NavigationDestination(icon:Icon(Icons.shopping_bag_outlined),label:'Revolico'),
-  NavigationDestination(icon:Icon(Icons.person_outline),label:'Cuenta')]));
+class _MainShellState extends State<MainShell> {
+  int tab = 0;
+  static const destinations = <(IconData, String)>[
+    (Icons.home_rounded, 'Inicio'),
+    (Icons.storefront_rounded, 'Negocios'),
+    (Icons.forum_rounded, 'Chats'),
+    (Icons.store_mall_directory_rounded, 'Revolico'),
+    (Icons.person_rounded, 'Cuenta'),
+  ];
+
+  @override
+  Widget build(BuildContext c) => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: IndexedStack(index: tab, children: [
+        const FeedPage(), const BusinessesPage(), const ChatsPage(),
+        const MarketPage(), AccountPage(isAdmin: widget.isAdmin),
+      ]),
+    ),
+    bottomNavigationBar: Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: const Border(top: BorderSide(color: Color(0xFFE7EDF6))),
+        boxShadow: [BoxShadow(color: const Color(0xFF16365F).withValues(alpha: .06),
+          blurRadius: 18, offset: const Offset(0, -5))],
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(height: 66, child: Row(
+          children: List.generate(destinations.length, (i) {
+            final selected = tab == i;
+            final item = destinations[i];
+            return Expanded(child: InkWell(
+              onTap: () => setState(() => tab = i),
+              borderRadius: BorderRadius.circular(16),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                curve: Curves.easeOut,
+                margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 7),
+                decoration: BoxDecoration(
+                  color: selected ? const Color(0xFFEAF2FF) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(item.$1, size: 21, color: selected ? blue : const Color(0xFF8795A8)),
+                  const SizedBox(height: 3),
+                  Text(item.$2, maxLines: 1, overflow: TextOverflow.clip,
+                    style: TextStyle(fontSize: 9.5, height: 1.1,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      color: selected ? blue : const Color(0xFF7D899A))),
+                ]),
+              ),
+            ));
+          }),
+        )),
+      ),
+    ),
+  );
 }
-class Header extends StatelessWidget { final String title,sub; const Header(this.title,this.sub,{super.key}); @override Widget build(BuildContext c)=>Padding(padding:const EdgeInsets.fromLTRB(17,14,17,15),child:Row(children:[const Brand(),const SizedBox(width:11),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(title,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:21)),Text(sub,style:const TextStyle(color:muted,fontSize:11))]))]));}
-Widget card(Widget child)=>Container(padding:const EdgeInsets.all(14),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(17),border:Border.all(color:const Color(0xFFE5EAF2))),child:child);
-Widget empty(String title,String sub)=>Padding(padding:const EdgeInsets.all(32),child:Column(children:[const Icon(Icons.inbox_outlined,color:blue,size:40),const SizedBox(height:10),Text(title,style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(sub,textAlign:TextAlign.center,style:const TextStyle(color:muted,fontSize:12))]));
+class Header extends StatelessWidget {
+  final String title, sub;
+  const Header(this.title, this.sub, {super.key});
+  @override
+  Widget build(BuildContext c) => Padding(
+    padding: const EdgeInsets.fromLTRB(18, 16, 18, 17),
+    child: Row(children: [
+      const Brand(size: 45),
+      const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 21, letterSpacing: -.4)),
+        const SizedBox(height: 2),
+        Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
+          style: const TextStyle(color: muted, fontSize: 11.5, fontWeight: FontWeight.w500)),
+      ])),
+      Container(width: 38, height: 38,
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13),
+          border: Border.all(color: const Color(0xFFE7EDF6))),
+        child: const Icon(Icons.notifications_none_rounded, color: navy, size: 20)),
+    ]),
+  );
+}
+Widget card(Widget child) => Container(
+  padding: const EdgeInsets.all(15),
+  decoration: BoxDecoration(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(19),
+    border: Border.all(color: const Color(0xFFE7EDF5)),
+    boxShadow: [BoxShadow(color: const Color(0xFF16365F).withValues(alpha: .035),
+      blurRadius: 14, offset: const Offset(0, 5))],
+  ),
+  child: child,
+);
+Widget empty(String title, String sub) => Padding(
+  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 42),
+  child: Column(children: [
+    Container(width: 68, height: 68,
+      decoration: BoxDecoration(color: pale, borderRadius: BorderRadius.circular(23)),
+      child: const Icon(Icons.inbox_rounded, color: blue, size: 31)),
+    const SizedBox(height: 15),
+    Text(title, textAlign: TextAlign.center,
+      style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 16)),
+    const SizedBox(height: 5),
+    Text(sub, textAlign: TextAlign.center,
+      style: const TextStyle(color: muted, fontSize: 12, height: 1.4)),
+  ]),
+);
 Future<String?> textDialog(BuildContext c,String title,String label,{String initial=''}) async { final t=TextEditingController(text:initial); final r=await showDialog<String>(context:c,builder:(x)=>AlertDialog(title:Text(title),content:TextField(controller:t,decoration:InputDecoration(labelText:label),minLines:1,maxLines:4),actions:[TextButton(onPressed:()=>Navigator.pop(x),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(x,t.text.trim()),child:const Text('Guardar'))]));t.dispose();return r; }
 
 class FeedPage extends StatefulWidget { const FeedPage({super.key}); @override State<FeedPage> createState()=>_FeedPageState(); }
