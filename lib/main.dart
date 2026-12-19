@@ -415,59 +415,42 @@ Widget empty(String title, String sub) => Padding(
 );
 Future<String?> textDialog(BuildContext c,String title,String label,{String initial=''}) async { final t=TextEditingController(text:initial); final r=await showDialog<String>(context:c,builder:(x)=>AlertDialog(title:Text(title),content:TextField(controller:t,decoration:InputDecoration(labelText:label),minLines:1,maxLines:4),actions:[TextButton(onPressed:()=>Navigator.pop(x),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(x,t.text.trim()),child:const Text('Guardar'))]));t.dispose();return r; }
 
-class FeedPage extends StatefulWidget { const FeedPage({super.key}); @override State<FeedPage> createState()=>_FeedPageState(); }
+class FeedPage extends StatefulWidget{const FeedPage({super.key});@override State<FeedPage> createState()=>_FeedPageState();}
 class _FeedPageState extends State<FeedPage>{
- late Future<List<Map<String,dynamic>>> future; @override void initState(){super.initState();future=load();}
- Future<List<Map<String,dynamic>>> load() async {
-    final posts = List<Map<String,dynamic>>.from(await db.from('cr_posts').select().order('created_at',ascending:false).limit(60));
-    if (posts.isEmpty) return posts;
-    final ids = posts.map((p) => p['author_id']).whereType<String>().toSet().toList();
-    if (ids.isNotEmpty) {
-      final profiles = List<Map<String,dynamic>>.from(await db.from('cr_profiles').select('user_id,full_name,province,avatar_url').inFilter('user_id', ids));
-      final byId = {for (final profile in profiles) profile['user_id']: profile};
-      for (final post in posts) { post['profile'] = byId[post['author_id']] ?? <String,dynamic>{}; }
-    }
-    return posts;
+ late Future<List<Map<String,dynamic>>> future;
+ @override void initState(){super.initState();future=load();}
+ Future<List<Map<String,dynamic>>> load()async{
+  final posts=List<Map<String,dynamic>>.from(await db.from('cr_posts').select().order('created_at',ascending:false).limit(60));if(posts.isEmpty)return posts;
+  final ids=posts.map((p)=>p['author_id']).whereType<String>().toSet().toList(),pids=posts.map((p)=>p['id']).whereType<String>().toList();
+  final ps=ids.isEmpty?<Map<String,dynamic>>[]:List<Map<String,dynamic>>.from(await db.from('cr_profiles').select('user_id,full_name,province,avatar_url').inFilter('user_id',ids));
+  final likes=List<Map<String,dynamic>>.from(await db.from('cr_post_likes').select('post_id,user_id').inFilter('post_id',pids));
+  final comments=List<Map<String,dynamic>>.from(await db.from('cr_post_comments').select('post_id').inFilter('post_id',pids));
+  final byId={for(final x in ps)x['user_id']:x},uid=db.auth.currentUser!.id;
+  for(final p in posts){p['profile']=byId[p['author_id']]??{};final ls=likes.where((x)=>x['post_id']==p['id']).toList();p['like_count']=ls.length;p['liked_by_me']=ls.any((x)=>x['user_id']==uid);p['comment_count']=comments.where((x)=>x['post_id']==p['id']).length;}
+  return posts;
  }
- Future<void> _deletePost(Map<String,dynamic> post) async {
-   final yes=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Eliminar publicación'),content:const Text('Esta publicación se eliminará permanentemente.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Eliminar'))]));
-   if(yes!=true)return;
-   try{
-     final url=post['image_url']?.toString()??'';
-     await db.from('cr_posts').delete().eq('id',post['id']).eq('author_id',db.auth.currentUser!.id);
-     if(url.contains('/storage/v1/object/public/cubared-images/')){
-       final path=Uri.decodeComponent(url.split('/storage/v1/object/public/cubared-images/').last);
-       await db.storage.from('cubared-images').remove([path]);
-     }
-     if(mounted)setState(()=>future=load());
-   }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo eliminar: $e')));}
+ Future<void> refresh()async{if(mounted)setState(()=>future=load());}
+ Future<void> toggleLike(Map<String,dynamic> p)async{final uid=db.auth.currentUser!.id;try{if(p['liked_by_me']==true){await db.from('cr_post_likes').delete().eq('post_id',p['id']).eq('user_id',uid);}else{await db.from('cr_post_likes').insert({'post_id':p['id'],'user_id':uid});}await refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo dar Me gusta: '+e.toString())));}}
+ Future<void> openComments(Map<String,dynamic> p)async{
+  final ctl=TextEditingController();List<Map<String,dynamic>> rows=[];Map<String,Map<String,dynamic>> people={};bool sending=false;
+  Future<void> loadComments()async{rows=List<Map<String,dynamic>>.from(await db.from('cr_post_comments').select().eq('post_id',p['id']).order('created_at'));final ids=rows.map((x)=>x['user_id']).whereType<String>().toSet().toList();final ps=ids.isEmpty?<Map<String,dynamic>>[]:List<Map<String,dynamic>>.from(await db.from('cr_profiles').select('user_id,full_name').inFilter('user_id',ids));people={for(final x in ps)x['user_id'].toString():x};}
+  try{await loadComments();}catch(_){} if(!mounted){ctl.dispose();return;}
+  await showModalBottomSheet<void>(context:context,isScrollControlled:true,backgroundColor:Colors.white,shape:const RoundedRectangleBorder(borderRadius:BorderRadius.vertical(top:Radius.circular(22))),builder:(sc)=>StatefulBuilder(builder:(sc,setSheet)=>Padding(padding:EdgeInsets.only(bottom:MediaQuery.of(sc).viewInsets.bottom),child:SizedBox(height:MediaQuery.of(sc).size.height*.72,child:Column(children:[
+   const Padding(padding:EdgeInsets.all(16),child:Text('Comentarios',style:TextStyle(color:navy,fontSize:18,fontWeight:FontWeight.w900))),const Divider(height:1),
+   Expanded(child:rows.isEmpty?const Center(child:Text('Todavía no hay comentarios.',style:TextStyle(color:muted))):ListView.builder(padding:const EdgeInsets.all(14),itemCount:rows.length,itemBuilder:(c,i){final x=rows[i],name=people[x['user_id'].toString()]?['full_name']?.toString()??'Usuario CubaRed';return Padding(padding:const EdgeInsets.only(bottom:12),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[CircleAvatar(radius:17,backgroundColor:pale,child:Text(name[0].toUpperCase(),style:const TextStyle(color:blue))),const SizedBox(width:9),Expanded(child:Container(padding:const EdgeInsets.all(11),decoration:BoxDecoration(color:bg,borderRadius:BorderRadius.circular(13)),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(name,style:const TextStyle(color:navy,fontWeight:FontWeight.w800)),Text(x['body'].toString(),style:const TextStyle(color:navy))])))]));})),
+   SafeArea(top:false,child:Padding(padding:const EdgeInsets.all(10),child:Row(children:[Expanded(child:TextField(controller:ctl,minLines:1,maxLines:3,decoration:const InputDecoration(hintText:'Escribe un comentario...'))),IconButton(onPressed:sending?null:()async{final body=ctl.text.trim();if(body.isEmpty)return;setSheet(()=>sending=true);try{await db.from('cr_post_comments').insert({'post_id':p['id'],'user_id':db.auth.currentUser!.id,'body':body});ctl.clear();await loadComments();setSheet(()=>sending=false);await refresh();}catch(e){setSheet(()=>sending=false);if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo comentar: '+e.toString())));}},icon:sending?const CircularProgressIndicator():const Icon(Icons.send,color:blue))])))
+  ])))));ctl.dispose();await refresh();
  }
- Future<void> add() async {
-   final body = TextEditingController(); String? localImage;
-   final ok = await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(d,setLocal)=>AlertDialog(
-     title:const Text('Nueva publicación'),
-     content:Column(mainAxisSize:MainAxisSize.min,children:[
-       TextField(controller:body,minLines:2,maxLines:5,decoration:const InputDecoration(labelText:'¿Qué quieres compartir?')),
-       const SizedBox(height:10),
-       if(localImage!=null) ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.file(File(localImage!),height:130,fit:BoxFit.cover)),
-       OutlinedButton.icon(onPressed:()async{final picked=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:90);if(picked!=null)setLocal(()=>localImage=picked.path);},icon:const Icon(Icons.photo_library_outlined),label:const Text('Añadir foto')),
-     ]),
-     actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Publicar'))],
-   )));
-   if(ok!=true)return;
-   final text=body.text.trim();
-   if(text.isEmpty&&localImage==null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Escribe algo o añade una foto.')));return;}
-   try{
-     final imageUrl=localImage==null?null:await uploadWebpImage(File(localImage!), 'posts');
-     await db.from('cr_posts').insert({'author_id':db.auth.currentUser!.id,'body':text,'image_url':imageUrl});
-     if(mounted)setState(()=>future=load());
-   }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo publicar: $e')));}
- }
- @override Widget build(BuildContext c)=>CustomScrollView(slivers:[
- const SliverToBoxAdapter(child:Header('Inicio','Lo que comparte la comunidad cubana')),
- SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,13),child:InkWell(onTap:add,child:card(const Row(children:[Icon(Icons.edit_outlined,color:blue),SizedBox(width:10),Text('Comparte algo con la comunidad...',style:TextStyle(color:muted,fontSize:13))]))))),
- SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Column(children:[empty('No se pudo cargar','Comprueba tu conexión.'),TextButton(onPressed:()=>setState(()=>future=load()),child:const Text('Reintentar'))]);final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((p){final profile=(p['profile'] as Map<String,dynamic>?) ?? {};final imageUrl=p['image_url']?.toString();return Padding(padding:const EdgeInsets.only(bottom:16),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[Expanded(child:InkWell(onTap: () => Navigator.push(c, MaterialPageRoute(builder: (_) => PublicProfilePage(userId: p['author_id'].toString()))), child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(profile['full_name']?.toString()??'Usuario CubaRed',style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),Text(profile['province']?.toString()??'Cuba',style:const TextStyle(color:muted,fontSize:10))]))),if(p['author_id']==db.auth.currentUser!.id)IconButton(tooltip:'Eliminar publicación',onPressed:()=>_deletePost(p),icon:const Icon(Icons.delete_outline,color:muted))]),if((p['body']?.toString()??'').isNotEmpty)...[const SizedBox(height:10),Text(p['body'].toString(),style:const TextStyle(color:navy,height:1.45))],if(imageUrl!=null&&imageUrl.isNotEmpty)...[const SizedBox(height:12),ClipRRect(borderRadius:BorderRadius.circular(14),child:Image.network(imageUrl,width:double.infinity,height:260,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const SizedBox(height:80,child:Center(child:Icon(Icons.broken_image_outlined,color:muted)))))],const SizedBox(height:10),Text(_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))])));}).toList()));}))
- ]);}
+ Future<void> sharePost(Map<String,dynamic> p)async{final pr=p['profile'] as Map<String,dynamic>???{};final name=pr['full_name']?.toString()??'Usuario CubaRed';final body=p['body']?.toString()??'';final img=p['image_url']?.toString()??'';await Share.share(name+' en CubaRed\n'+body+(img.isEmpty?'':'\n'+img),subject:'Publicación de CubaRed');}
+ Future<void> _deletePost(Map<String,dynamic> p)async{final yes=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Eliminar publicación'),content:const Text('Esta publicación se eliminará permanentemente.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Eliminar'))]));if(yes!=true)return;try{final url=p['image_url']?.toString()??'';await db.from('cr_posts').delete().eq('id',p['id']).eq('author_id',db.auth.currentUser!.id);if(url.contains('/storage/v1/object/public/cubared-images/')){final path=Uri.decodeComponent(url.split('/storage/v1/object/public/cubared-images/').last);try{await db.storage.from('cubared-images').remove([path]);}catch(_){}}await refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo eliminar: '+e.toString())));}}
+ Future<void> add()async{final body=TextEditingController();String? local;final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(d,setLocal)=>AlertDialog(title:const Text('Nueva publicación'),content:Column(mainAxisSize:MainAxisSize.min,children:[TextField(controller:body,minLines:2,maxLines:5,decoration:const InputDecoration(labelText:'¿Qué quieres compartir?')),if(local!=null)Image.file(File(local!),height:120,fit:BoxFit.contain),OutlinedButton.icon(onPressed:()async{final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:90);if(x!=null)setLocal(()=>local=x.path);},icon:const Icon(Icons.photo_library_outlined),label:const Text('Añadir foto'))]),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Publicar'))])));if(ok!=true)return;final text=body.text.trim();if(text.isEmpty&&local==null)return;try{final url=local==null?null:await uploadWebpImage(File(local!),'posts');await db.from('cr_posts').insert({'author_id':db.auth.currentUser!.id,'body':text,'image_url':url});await refresh();}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo publicar: '+e.toString())));}}
+ @override Widget build(BuildContext c)=>CustomScrollView(slivers:[const SliverToBoxAdapter(child:Header('Inicio','Lo que comparte la comunidad cubana')),SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(12,0,12,10),child:InkWell(onTap:add,child:card(const Row(children:[Icon(Icons.edit_outlined,color:blue),SizedBox(width:10),Text('Comparte algo con la comunidad...',style:TextStyle(color:muted,fontSize:13))]))))),SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Column(children:[empty('No se pudo cargar','Comprueba tu conexión.'),TextButton(onPressed:refresh,child:const Text('Reintentar'))]);final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Column(children:rows.map((p){final pr=(p['profile'] as Map<String,dynamic>?)??{};final img=p['image_url']?.toString()??'';final name=pr['full_name']?.toString().isNotEmpty==true?pr['full_name'].toString():'Usuario CubaRed';final liked=p['liked_by_me']==true;return Container(width:double.infinity,margin:const EdgeInsets.only(bottom:7),color:Colors.white,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+ Padding(padding:const EdgeInsets.fromLTRB(13,12,8,8),child:Row(children:[InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>PublicProfilePage(userId:p['author_id'].toString()))),child:CircleAvatar(radius:21,backgroundColor:pale,child:Text(name[0].toUpperCase(),style:const TextStyle(color:blue,fontWeight:FontWeight.w900)))),const SizedBox(width:10),Expanded(child:InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>PublicProfilePage(userId:p['author_id'].toString()))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(name,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:13)),Text((pr['province']??'Cuba').toString()+' · '+_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))]))),if(p['author_id']==db.auth.currentUser!.id)IconButton(onPressed:()=>_deletePost(p),icon:const Icon(Icons.more_horiz,color:muted))])),
+ if((p['body']?.toString()??'').isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(13,0,13,10),child:Text(p['body'].toString(),style:const TextStyle(color:navy,height:1.4,fontSize:14))),
+ if(img.isNotEmpty)Container(width:double.infinity,color:bg,constraints:const BoxConstraints(maxHeight:460),child:Image.network(img,width:double.infinity,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox(height:120,child:Center(child:Icon(Icons.broken_image_outlined,color:muted,size:32))))),
+ Padding(padding:const EdgeInsets.fromLTRB(13,8,13,3),child:Row(children:[const Icon(Icons.thumb_up,color:blue,size:15),const SizedBox(width:5),Text((p['like_count']??0).toString(),style:const TextStyle(color:muted,fontSize:11)),const Spacer(),Text((p['comment_count']??0).toString()+' comentarios',style:const TextStyle(color:muted,fontSize:11))])),
+ const Divider(height:1,color:Color(0xFFE9EDF3)),Row(children:[Expanded(child:TextButton.icon(onPressed:()=>toggleLike(p),icon:Icon(liked?Icons.thumb_up:Icons.thumb_up_outlined,color:liked?blue:muted,size:18),label:Text('Me gusta',style:TextStyle(color:liked?blue:muted,fontSize:12)))),Expanded(child:TextButton.icon(onPressed:()=>openComments(p),icon:const Icon(Icons.mode_comment_outlined,color:muted,size:18),label:const Text('Comentar',style:TextStyle(color:muted,fontSize:12)))),Expanded(child:TextButton.icon(onPressed:()=>sharePost(p),icon:const Icon(Icons.share_outlined,color:muted,size:18),label:const Text('Compartir',style:TextStyle(color:muted,fontSize:12))))])
+ ]));}).toList());}))]);}
 String _ago(dynamic v){final d=DateTime.tryParse(v?.toString()??'')?.toLocal();if(d==null)return '';final n=DateTime.now().difference(d);if(n.inMinutes<1)return 'Ahora';if(n.inHours<1)return 'Hace '+n.inMinutes.toString()+' min';if(n.inDays<1)return 'Hace '+n.inHours.toString()+' h';return 'Hace '+n.inDays.toString()+' días';}
 
 class BusinessesPage extends StatefulWidget {const BusinessesPage({super.key});@override State<BusinessesPage> createState()=>_BusinessesPageState();}
