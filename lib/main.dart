@@ -216,10 +216,10 @@ class Header extends StatelessWidget {
         Text(sub, maxLines: 1, overflow: TextOverflow.ellipsis,
           style: const TextStyle(color: muted, fontSize: 11.5, fontWeight: FontWeight.w500)),
       ])),
-      Container(width: 38, height: 38,
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(13),
-          border: Border.all(color: const Color(0xFFE7EDF6))),
-        child: const Icon(Icons.notifications_none_rounded, color: navy, size: 20)),
+      Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(color: const Color(0xFFEAF2FF), borderRadius: BorderRadius.circular(20)),
+        child: const Text('CUBA', style: TextStyle(color: blue, fontSize: 9,
+          fontWeight: FontWeight.w900, letterSpacing: 1.1)),),
     ]),
   );
 }
