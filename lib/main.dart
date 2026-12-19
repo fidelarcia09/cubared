@@ -559,9 +559,15 @@ class _BusinessPageState extends State<BusinessPage> {
     if (n == null || n.isEmpty || !mounted) return;
     final p = await textDialog(context, 'Precio', 'Precio en CUP');
     if (!mounted) return;
+    final description = await textDialog(context, 'Descripción', 'Detalles del producto');
+    if (!mounted) return;
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
+    if (!mounted) return;
+    final imageUrl = picked == null ? null : await uploadWebpImage(File(picked.path), 'business-products');
     await db.from('cr_business_products').insert({
       'business_id': widget.business['id'], 'owner_id': db.auth.currentUser!.id,
-      'name': n, 'price': double.tryParse(p ?? '0') ?? 0,
+      'name': n, 'description': description ?? '',
+      'price': double.tryParse(p ?? '0') ?? 0, 'image_url': imageUrl,
     });
     if (mounted) setState(() => future = load());
   }
@@ -583,9 +589,11 @@ class _BusinessPageState extends State<BusinessPage> {
         itemBuilder: (context, index) {
           final product = rows[index];
           return card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Container(width: double.infinity,
-              decoration: BoxDecoration(color: pale, borderRadius: BorderRadius.circular(14)),
-              child: const Icon(Icons.inventory_2_outlined, color: blue, size: 34))),
+            Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(14), child:
+              product['image_url'] != null && product['image_url'].toString().isNotEmpty
+                ? Image.network(product['image_url'].toString(), width: double.infinity, fit: BoxFit.cover,
+                    errorBuilder: (_,__,___) => Container(color:pale, child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))
+                : Container(width:double.infinity,color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))),
             const SizedBox(height: 9),
             Text(product['name'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
@@ -594,6 +602,10 @@ class _BusinessPageState extends State<BusinessPage> {
               style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
             Text(product['description']?.toString() ?? '', maxLines: 2,
               overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10)),
+            const SizedBox(height:5),
+            SizedBox(width:double.infinity,height:34,child:FilledButton(
+              onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), widget.business['name'].toString()),
+              child:const Text('Comprar',style:TextStyle(fontSize:11)))),
           ]));
         },
       );
@@ -628,11 +640,20 @@ class _MarketPageState extends State<MarketPage> {
     if (n == null || n.isEmpty || !mounted) return;
     final p = await textDialog(context, 'Precio', 'Precio en CUP');
     if (!mounted) return;
+    final description = await textDialog(context, 'Descripción', 'Detalles del producto');
+    if (!mounted) return;
+    final picked = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
+    if (!mounted) return;
     try {
-      await db.from('cr_marketplace_products').insert({'owner_id': db.auth.currentUser!.id, 'name': n, 'price': double.tryParse(p ?? '0') ?? 0});
+      final imageUrl = picked == null ? null : await uploadWebpImage(File(picked.path), 'marketplace');
+      await db.from('cr_marketplace_products').insert({
+        'owner_id': db.auth.currentUser!.id, 'name': n,
+        'description': description ?? '', 'price': double.tryParse(p ?? '0') ?? 0,
+        'image_url': imageUrl,
+      });
       if (mounted) setState(() => future = load());
-    } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Las cuentas personales pueden publicar hasta 3 productos.')));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudo publicar. Las cuentas personales pueden publicar hasta 3 productos. $e')));
     }
   }
   @override Widget build(BuildContext context) => CustomScrollView(slivers: [
@@ -656,9 +677,11 @@ class _MarketPageState extends State<MarketPage> {
           final product = rows[index];
           final profile = (product['profile'] as Map<String, dynamic>?) ?? {};
           return card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: Container(width: double.infinity,
-              decoration: BoxDecoration(color: pale, borderRadius: BorderRadius.circular(14)),
-              child: const Icon(Icons.inventory_2_outlined, color: blue, size: 34))),
+            Expanded(child: ClipRRect(borderRadius:BorderRadius.circular(14),child:
+              product['image_url'] != null && product['image_url'].toString().isNotEmpty
+                ? Image.network(product['image_url'].toString(),width:double.infinity,fit:BoxFit.cover,
+                    errorBuilder:(_,__,___)=>Container(color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))
+                : Container(width:double.infinity,color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))),
             const SizedBox(height: 9),
             Text(product['name'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
@@ -667,6 +690,10 @@ class _MarketPageState extends State<MarketPage> {
               style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
             Text(profile['full_name']?.toString() ?? 'Usuario', maxLines: 1,
               overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10)),
+            const SizedBox(height:5),
+            SizedBox(width:double.infinity,height:34,child:FilledButton(
+              onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), profile['full_name']?.toString() ?? 'Vendedor'),
+              child:const Text('Comprar',style:TextStyle(fontSize:11)))),
           ]));
         },
       ));
