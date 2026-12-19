@@ -1,38 +1,40 @@
-name: Build CubaRed Official APK
+name: Build CubaRed Official Apps
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "android app/**"
+      - ".github/workflows/cubared-official-apk.yml"
   push:
     paths:
       - "android app/**"
       - ".github/workflows/cubared-official-apk.yml"
 
 concurrency:
-  group: cubared-official-apk-${{ github.ref }}
+  group: cubared-official-apps-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  android:
+    name: Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
-
       - name: Generate Gradle wrapper
         shell: bash
         run: |
@@ -41,23 +43,65 @@ jobs:
           cp /tmp/cubared-official-bootstrap/android/gradlew.bat "android app/android/gradlew.bat"
           mkdir -p "android app/android/gradle"
           cp -R /tmp/cubared-official-bootstrap/android/gradle/wrapper "android app/android/gradle/"
-
       - name: Install Flutter dependencies
         working-directory: android app
         run: flutter pub get
-
       - name: Analyze Dart code
         working-directory: android app
         run: flutter analyze --no-fatal-infos
-
       - name: Build release APK
         working-directory: android app
         run: flutter build apk --release
-
-      - name: Upload APK
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: cubared-oficial-release
+          name: cubared-oficial-android
           path: android app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  ios:
+    name: iOS build (unsigned)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Generate iOS project
+        shell: bash
+        run: |
+          flutter create --platforms ios --org com.cubared --project-name cubared_official /tmp/cubared-ios-bootstrap
+          cp -R /tmp/cubared-ios-bootstrap/ios "android app/ios"
+          python3 - <<'PY'
+          import plistlib
+          from pathlib import Path
+          plist = Path("android app/ios/Runner/Info.plist")
+          data = plistlib.loads(plist.read_bytes())
+          data["CFBundleDisplayName"] = "CubaRed"
+          data["NSPhotoLibraryUsageDescription"] = "CubaRed necesita seleccionar fotos para mostrar tiendas y productos."
+          plist.write_bytes(plistlib.dumps(data))
+          PY
+          sed -i '' -E 's/PRODUCT_BUNDLE_IDENTIFIER = [^;]+;/PRODUCT_BUNDLE_IDENTIFIER = com.cubared.official;/g' "android app/ios/Runner.xcodeproj/project.pbxproj"
+      - name: Install Flutter dependencies
+        working-directory: android app
+        run: flutter pub get
+      - name: Analyze Dart code
+        working-directory: android app
+        run: flutter analyze --no-fatal-infos
+      - name: Build iOS app without signing
+        working-directory: android app
+        run: flutter build ios --release --no-codesign
+      - name: Package iOS app
+        working-directory: android app
+        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/Runner.app cubared-ios-release.zip
+      - name: Upload iOS build
+        uses: actions/upload-artifact@v4
+        with:
+          name: cubared-oficial-ios-unsigned
+          path: android app/cubared-ios-release.zip
           if-no-files-found: error
           retention-days: 14
