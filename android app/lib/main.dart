@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 const String _siteUrl = 'https://fidelarcia09.github.io/cubared/';
 const String _siteHost = 'fidelarcia09.github.io';
@@ -46,82 +46,89 @@ class CubaRedWebApp extends StatefulWidget {
 }
 
 class _CubaRedWebAppState extends State<CubaRedWebApp> {
-  InAppWebViewController? _controller;
+  late final WebViewController _controller;
   bool _loading = true;
   bool _failed = false;
   int _progress = 0;
 
-  late final InAppWebViewSettings _settings = InAppWebViewSettings(
-    javaScriptEnabled: true,
-    domStorageEnabled: true,
-    databaseEnabled: true,
-    supportZoom: false,
-    useShouldOverrideUrlLoading: true,
-    allowsInlineMediaPlayback: true,
-    mediaPlaybackRequiresUserGesture: true,
-    allowsBackForwardNavigationGestures: true,
-    cacheEnabled: true,
-  );
-
-  bool _isCubaRedUrl(WebUri uri) {
-    final path = uri.path;
-    return uri.scheme == 'https' &&
-        uri.host.toLowerCase() == _siteHost &&
-        (path == '/cubared' || path.startsWith('/cubared/'));
+  @override
+  void initState() {
+    super.initState();
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(_paper)
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onProgress: (progress) {
+            if (mounted) setState(() => _progress = progress);
+          },
+          onPageStarted: (_) {
+            if (!mounted) return;
+            setState(() {
+              _loading = true;
+              _failed = false;
+              _progress = 0;
+            });
+          },
+          onPageFinished: (_) {
+            if (!mounted) return;
+            setState(() {
+              _loading = false;
+              _failed = false;
+              _progress = 100;
+            });
+          },
+          onWebResourceError: (error) {
+            if (error.isForMainFrame == true && mounted) {
+              setState(() {
+                _loading = false;
+                _failed = true;
+              });
+            }
+          },
+          onNavigationRequest: _handleNavigation,
+        ),
+      )
+      ..loadRequest(Uri.parse(_siteUrl));
   }
 
-  Future<NavigationActionPolicy> _handleNavigation(
-    InAppWebViewController controller,
-    NavigationAction action,
-  ) async {
-    final target = action.request.url;
-    if (target == null) return NavigationActionPolicy.CANCEL;
+  NavigationDecision _handleNavigation(NavigationRequest request) {
+    final uri = Uri.tryParse(request.url);
+    if (uri == null) return NavigationDecision.prevent;
 
-    if (_isCubaRedUrl(target) ||
-        target.scheme == 'about' ||
-        target.scheme == 'blob' ||
-        target.scheme == 'data') {
-      return NavigationActionPolicy.ALLOW;
+    if (uri.scheme == 'https' &&
+        uri.host.toLowerCase() == _siteHost) {
+      return NavigationDecision.navigate;
     }
 
-    final uri = Uri.tryParse(target.toString());
-    if (uri != null &&
-        (uri.scheme == 'https' ||
-            uri.scheme == 'http' ||
-            uri.scheme == 'mailto' ||
-            uri.scheme == 'tel')) {
-      try {
-        await launchUrl(uri, mode: LaunchMode.externalApplication);
-      } catch (_) {
-        // Keep the app stable if no external handler is available.
-      }
+    if (uri.scheme == 'about' ||
+        uri.scheme == 'blob' ||
+        uri.scheme == 'data') {
+      return NavigationDecision.navigate;
     }
-    return NavigationActionPolicy.CANCEL;
+
+    if (uri.scheme == 'https' ||
+        uri.scheme == 'http' ||
+        uri.scheme == 'mailto' ||
+        uri.scheme == 'tel') {
+      launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false);
+    }
+    return NavigationDecision.prevent;
   }
 
   Future<void> _retry() async {
+    if (!mounted) return;
     setState(() {
       _failed = false;
       _loading = true;
       _progress = 0;
     });
-    final controller = _controller;
-    if (controller == null) {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-      if (mounted) {
-        await _retry();
-      }
-      return;
-    }
-    await controller.loadUrl(
-      urlRequest: URLRequest(url: WebUri(_siteUrl)),
-    );
+    await _controller.loadRequest(Uri.parse(_siteUrl));
   }
 
   Future<void> _handleBack() async {
-    final controller = _controller;
-    if (controller != null && await controller.canGoBack()) {
-      await controller.goBack();
+    if (await _controller.canGoBack()) {
+      await _controller.goBack();
     } else {
       await SystemNavigator.pop();
     }
@@ -140,42 +147,7 @@ class _CubaRedWebAppState extends State<CubaRedWebApp> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              InAppWebView(
-                initialUrlRequest: URLRequest(url: WebUri(_siteUrl)),
-                initialSettings: _settings,
-                onWebViewCreated: (controller) {
-                  _controller = controller;
-                },
-                onLoadStart: (controller, url) {
-                  if (!mounted) return;
-                  setState(() {
-                    _loading = true;
-                    _failed = false;
-                    _progress = 0;
-                  });
-                },
-                onProgressChanged: (controller, progress) {
-                  if (!mounted) return;
-                  setState(() => _progress = progress);
-                },
-                onLoadStop: (controller, url) {
-                  if (!mounted) return;
-                  setState(() {
-                    _loading = false;
-                    _failed = false;
-                    _progress = 100;
-                  });
-                },
-                onReceivedError: (controller, request, error) {
-                  if (request.isForMainFrame == true && mounted) {
-                    setState(() {
-                      _loading = false;
-                      _failed = true;
-                    });
-                  }
-                },
-                shouldOverrideUrlLoading: _handleNavigation,
-              ),
+              WebViewWidget(controller: _controller),
               if (_loading && !_failed)
                 Positioned(
                   top: 0,
