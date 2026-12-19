@@ -25,3 +25,6 @@ Las notificaciones push del sistema no se heredan automáticamente de una págin
 ## Compilación
 
 El workflow `.github/workflows/cubared-official-apk.yml` analiza el código y compila Android y iOS. El APK de Android usa firma de depuración para pruebas internas; no es una firma de publicación de Play Store.
+
+
+La app móvil no incorpora claves privilegiadas: la web mantiene su configuración pública actual y las reglas de acceso siguen aplicándose desde Supabase.
