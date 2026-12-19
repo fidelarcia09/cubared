@@ -28,3 +28,6 @@ El workflow `.github/workflows/cubared-official-apk.yml` analiza el código y co
 
 
 La app móvil no incorpora claves privilegiadas: la web mantiene su configuración pública actual y las reglas de acceso siguen aplicándose desde Supabase.
+
+
+La vista integrada utiliza el plugin oficial `webview_flutter` para evitar dependencias Android WebView de terceros incompatibles con el toolchain actual.
