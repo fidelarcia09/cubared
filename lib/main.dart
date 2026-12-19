@@ -635,29 +635,23 @@ class _BusinessPageState extends State<BusinessPage> {
         padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
-          childAspectRatio: .82),
+          childAspectRatio: .68),
         itemCount: rows.length,
         itemBuilder: (context, index) {
           final product = rows[index];
           return card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(14), child:
+            ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(height: 118, width: double.infinity, child:
               product['image_url'] != null && product['image_url'].toString().isNotEmpty
-                ? GestureDetector(onTap: () => showImageViewer(context, product['image_url'].toString()), child: Container(color: bg, child: Image.network(product['image_url'].toString(), width: double.infinity, fit: BoxFit.contain)),
-                    errorBuilder: (_,__,___) => Container(color:pale, child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))
-                : Container(width:double.infinity,color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))),
-            const SizedBox(height: 9),
-            Text(product['name'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
+                ? GestureDetector(onTap: () => showImageViewer(context, product['image_url'].toString()), child: Container(color: bg, child: Image.network(product['image_url'].toString(), width: double.infinity, height: 118, fit: BoxFit.contain, errorBuilder: (_,__,___) => const Icon(Icons.broken_image_outlined, color: muted))))
+                : Container(color: pale, child: const Icon(Icons.inventory_2_outlined, color: blue, size: 34)))),
+            const SizedBox(height: 8),
+            Text(product['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
+            Text(product['description']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10, height: 1.2)),
             const SizedBox(height: 4),
-            Text(product['price'].toString() + ' CUP',
-              style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
-            Text(product['description']?.toString() ?? '', maxLines: 2,
-              overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10)),
-            if(product['owner_id']==db.auth.currentUser!.id)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>deleteBusinessProduct(product),icon:const Icon(Icons.delete_outline,size:16),label:const Text('Eliminar',style:TextStyle(fontSize:10)))),
-            const SizedBox(height:5),
-            SizedBox(width:double.infinity,height:34,child:FilledButton(
-              onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), widget.business['name'].toString()),
-              child:const Text('Comprar',style:TextStyle(fontSize:11)))),
+            Text(product['price'].toString() + ' CUP', style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
+            if(product['owner_id']==db.auth.currentUser!.id) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => deleteBusinessProduct(product), icon: const Icon(Icons.delete_outline,size:16), label: const Text('Eliminar',style:TextStyle(fontSize:10)))),
+            const Spacer(),
+            SizedBox(width: double.infinity, height: 34, child: FilledButton(onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), widget.business['name'].toString()), child: const Text('Comprar', style: TextStyle(fontSize: 11)))),
           ]));
         },
       );
@@ -749,24 +743,18 @@ class _MarketPageState extends State<MarketPage> {
           final product = rows[index];
           final profile = (product['profile'] as Map<String, dynamic>?) ?? {};
           return card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: ClipRRect(borderRadius:BorderRadius.circular(14),child:
+            ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(height: 118, width: double.infinity, child:
               product['image_url'] != null && product['image_url'].toString().isNotEmpty
-                ? GestureDetector(onTap: () => showImageViewer(context, product['image_url'].toString()), child: Container(color: bg, child: Image.network(product['image_url'].toString(),width:double.infinity,fit:BoxFit.contain))),
-                    errorBuilder:(_,__,___)=>Container(color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))
-                : Container(width:double.infinity,color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))),
-            const SizedBox(height: 9),
-            Text(product['name'].toString(), maxLines: 2, overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
+                ? GestureDetector(onTap: () => showImageViewer(context, product['image_url'].toString()), child: Container(color: bg, child: Image.network(product['image_url'].toString(), width: double.infinity, height: 118, fit: BoxFit.contain, errorBuilder: (_,__,___) => const Icon(Icons.broken_image_outlined, color: muted))))
+                : Container(color: pale, child: const Icon(Icons.inventory_2_outlined, color: blue, size: 34)))),
+            const SizedBox(height: 8),
+            Text(product['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
+            Text(product['description']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10, height: 1.2)),
             const SizedBox(height: 4),
-            Text(product['price'].toString() + ' CUP',
-              style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
-            Text(profile['full_name']?.toString() ?? 'Usuario', maxLines: 1,
-              overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10)),
-            if(product['owner_id']==db.auth.currentUser!.id)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>deleteProduct(product),icon:const Icon(Icons.delete_outline,size:16),label:const Text('Eliminar',style:TextStyle(fontSize:10)))),
-            const SizedBox(height:5),
-            SizedBox(width:double.infinity,height:34,child:FilledButton(
-              onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), profile['full_name']?.toString() ?? 'Vendedor'),
-              child:const Text('Comprar',style:TextStyle(fontSize:11)))),
+            Text(product['price'].toString() + ' CUP', style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
+            if(product['owner_id']==db.auth.currentUser!.id) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => deleteProduct(product), icon: const Icon(Icons.delete_outline,size:16), label: const Text('Eliminar',style:TextStyle(fontSize:10)))),
+            const Spacer(),
+            SizedBox(width: double.infinity, height: 34, child: FilledButton(onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), profile['full_name']?.toString() ?? 'Vendedor'), child: const Text('Comprar', style: TextStyle(fontSize: 11)))),
           ]));
         },
       ));
