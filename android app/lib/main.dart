@@ -11,11 +11,13 @@ const Color _paper = Color(0xFFF5F7FA);
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
-    statusBarColor: _paper,
+    statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark,
     systemNavigationBarColor: _paper,
     systemNavigationBarIconBrightness: Brightness.dark,
+    systemNavigationBarDividerColor: Colors.transparent,
   ));
   runApp(const CubaRedMobileApp());
 }
@@ -49,7 +51,6 @@ class _CubaRedWebAppState extends State<CubaRedWebApp> {
   late final WebViewController _controller;
   bool _loading = true;
   bool _failed = false;
-  int _progress = 0;
 
   @override
   void initState() {
@@ -57,25 +58,14 @@ class _CubaRedWebAppState extends State<CubaRedWebApp> {
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setBackgroundColor(_paper)
+      ..enableZoom(false)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onProgress: (progress) {
-            if (mounted) setState(() => _progress = progress);
-          },
-          onPageStarted: (_) {
-            if (!mounted) return;
-            setState(() {
-              _loading = true;
-              _failed = false;
-              _progress = 0;
-            });
-          },
-          onPageFinished: (_) {
+          onPageFinished: (_) async {
             if (!mounted) return;
             setState(() {
               _loading = false;
               _failed = false;
-              _progress = 100;
             });
           },
           onWebResourceError: (error) {
@@ -96,22 +86,18 @@ class _CubaRedWebAppState extends State<CubaRedWebApp> {
     final uri = Uri.tryParse(request.url);
     if (uri == null) return NavigationDecision.prevent;
 
-    if (uri.scheme == 'https' &&
-        uri.host.toLowerCase() == _siteHost) {
+    if (uri.scheme == 'https' && uri.host.toLowerCase() == _siteHost) {
       return NavigationDecision.navigate;
     }
-
-    if (uri.scheme == 'about' ||
-        uri.scheme == 'blob' ||
-        uri.scheme == 'data') {
+    if (uri.scheme == 'about' || uri.scheme == 'blob' || uri.scheme == 'data') {
       return NavigationDecision.navigate;
     }
-
     if (uri.scheme == 'https' ||
         uri.scheme == 'http' ||
         uri.scheme == 'mailto' ||
         uri.scheme == 'tel') {
-      launchUrl(uri, mode: LaunchMode.externalApplication).catchError((_) => false);
+      launchUrl(uri, mode: LaunchMode.externalApplication)
+          .catchError((_) => false);
     }
     return NavigationDecision.prevent;
   }
@@ -121,7 +107,6 @@ class _CubaRedWebAppState extends State<CubaRedWebApp> {
     setState(() {
       _failed = false;
       _loading = true;
-      _progress = 0;
     });
     await _controller.loadRequest(Uri.parse(_siteUrl));
   }
@@ -143,31 +128,103 @@ class _CubaRedWebAppState extends State<CubaRedWebApp> {
       },
       child: Scaffold(
         backgroundColor: _paper,
-        body: SafeArea(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              WebViewWidget(controller: _controller),
-              if (_loading && !_failed)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: LinearProgressIndicator(
-                    value: _progress == 0 ? null : _progress / 100,
-                    minHeight: 2,
-                    color: _blue,
-                    backgroundColor: const Color(0xFFE2EAF3),
-                  ),
-                ),
-              if (_failed)
-                _ConnectionError(onRetry: _retry),
-            ],
-          ),
+        // Edge-to-edge: the website controls its own safe-area spacing.
+        // Wrapping the WebView in SafeArea added a second top inset on Android.
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            WebViewWidget(controller: _controller),
+            if (_loading && !_failed)
+              const _NativeLaunchCover(),
+            if (_failed) _ConnectionError(onRetry: _retry),
+          ],
         ),
       ),
     );
   }
+}
+
+class _NativeLaunchCover extends StatelessWidget {
+  const _NativeLaunchCover();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(
+      color: _paper,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _CubaRedMark(size: 76),
+            SizedBox(height: 14),
+            Text(
+              'CubaRed',
+              style: TextStyle(
+                color: _navy,
+                fontSize: 25,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.8,
+              ),
+            ),
+            SizedBox(height: 18),
+            SizedBox(
+              width: 34,
+              height: 3,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: _blue,
+                  borderRadius: BorderRadius.all(Radius.circular(9)),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CubaRedMark extends StatelessWidget {
+  const _CubaRedMark({this.size = 32});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: _navy,
+        borderRadius: BorderRadius.circular(size * .29),
+        boxShadow: const [
+          BoxShadow(color: Color(0x24123B70), blurRadius: 16, offset: Offset(0, 7)),
+        ],
+      ),
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            _markBar(size * .105, size * .34, Colors.white),
+            SizedBox(width: size * .055),
+            _markBar(size * .105, size * .55, const Color(0xFFD62839)),
+            SizedBox(width: size * .055),
+            _markBar(size * .105, size * .25, Colors.white),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _markBar(double width, double height, Color color) => Container(
+        width: width,
+        height: height,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(width),
+        ),
+      );
 }
 
 class _ConnectionError extends StatelessWidget {
@@ -185,23 +242,7 @@ class _ConnectionError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 66,
-                height: 66,
-                decoration: BoxDecoration(
-                  color: _navy,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                alignment: Alignment.center,
-                child: const Text(
-                  'CR',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 21,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
+              const _CubaRedMark(size: 66),
               const SizedBox(height: 20),
               const Text(
                 'No pudimos conectar con CubaRed',
@@ -216,10 +257,7 @@ class _ConnectionError extends StatelessWidget {
               const Text(
                 'Comprueba tu conexión a Internet y vuelve a intentarlo.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Color(0xFF788596),
-                  height: 1.5,
-                ),
+                style: TextStyle(color: Color(0xFF788596), height: 1.5),
               ),
               const SizedBox(height: 20),
               FilledButton.icon(
