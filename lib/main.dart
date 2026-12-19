@@ -99,7 +99,13 @@ class _LoginPageState extends State<LoginPage> {
         final r=await db.auth.signUp(email:email.text.trim(),password:pass.text,data:{'full_name':name.text.trim(),'province':province.text.trim(),'municipality':municipality.text.trim(),'cuban_declared':true});
         if(r.session==null) setState(()=>info='Confirma tu correo. Después tu solicitud quedará pendiente de aprobación.');
       } else { await db.auth.signInWithPassword(email:email.text.trim(),password:pass.text); }
-    } catch(e){setState(()=>error=e.toString().replaceFirst('Exception: ',''));}
+    } catch(e){
+      final message = e.toString();
+      final networkFailure = message.contains('SocketFailed host lookup') || message.contains('Failed host lookup') || message.contains('No address associated with hostname');
+      setState(()=>error = networkFailure
+        ? 'No se pudo conectar con CubaRed. Comprueba tu conexión a Internet. Si usas VPN o DNS privado, prueba desactivarlo temporalmente y vuelve a intentarlo.'
+        : message.replaceFirst('Exception: ',''));
+    }
     finally{if(mounted)setState(()=>busy=false);}
   }
   @override Widget build(BuildContext c)=>Scaffold(body:SafeArea(child:Center(child:SingleChildScrollView(padding:const EdgeInsets.all(22),child:ConstrainedBox(constraints:const BoxConstraints(maxWidth:440),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
