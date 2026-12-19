@@ -507,13 +507,122 @@ class ChatPage extends StatefulWidget{final dynamic id;final String title;const 
 class _ChatPageState extends State<ChatPage>{final t=TextEditingController();@override void dispose(){t.dispose();super.dispose();}Future<void> send()async{if(t.text.trim().isEmpty)return;await db.from('cr_messages').insert({'conversation_id':widget.id,'sender_id':db.auth.currentUser!.id,'body':t.text.trim()});t.clear();}
  @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:Text(widget.title)),body:Column(children:[Expanded(child:StreamBuilder<List<Map<String,dynamic>>>(stream:db.from('cr_messages').stream(primaryKey:['id']).eq('conversation_id',widget.id).order('created_at'),builder:(c,s){final rows=s.data??[];return ListView(padding:const EdgeInsets.all(14),children:rows.map((m){final own=m['sender_id']==db.auth.currentUser!.id;return Align(alignment:own?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.all(12),constraints:const BoxConstraints(maxWidth:280),decoration:BoxDecoration(color:own?blue:Colors.white,borderRadius:BorderRadius.circular(15),border:own?null:Border.all(color:const Color(0xFFE5EAF2))),child:Text(m['body'].toString(),style:TextStyle(color:own?Colors.white:navy))));}).toList());})),SafeArea(top:false,child:Padding(padding:const EdgeInsets.all(9),child:Row(children:[Expanded(child:TextField(controller:t,decoration:const InputDecoration(hintText:'Escribe un mensaje...'))),IconButton(onPressed:send,icon:const Icon(Icons.send,color:blue))])))]));}
 
-class AccountPage extends StatelessWidget{final bool isAdmin;const AccountPage({super.key,required this.isAdmin});
- @override Widget build(BuildContext c){final u=db.auth.currentUser!;return CustomScrollView(slivers:[const SliverToBoxAdapter(child:Header('Cuenta','Datos personales y seguridad')),SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,12),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(u.email??'',style:const TextStyle(color:navy,fontWeight:FontWeight.w900)),if(isAdmin)const Text('Administrador',style:TextStyle(color:blue,fontSize:11,fontWeight:FontWeight.w800))])))),SliverPadding(padding:const EdgeInsets.symmetric(horizontal:16),sliver:SliverList(delegate:SliverChildListDelegate([
- ListTile(leading:const Icon(Icons.badge_outlined,color:blue),title:const Text('Datos personales'),subtitle:const Text('Nombre y ubicación'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const EditProfilePage()))),
- ListTile(leading:const Icon(Icons.shield_outlined,color:blue),title:const Text('Seguridad'),subtitle:const Text('Cambiar contraseña'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const SecurityPage()))),
- if(isAdmin)ListTile(leading:const Icon(Icons.admin_panel_settings_outlined,color:blue),title:const Text('Administrar usuarios'),subtitle:const Text('Aprobación y estado de cuentas'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const AdminPage()))),
- ListTile(leading:const Icon(Icons.logout,color:Colors.red),title:const Text('Cerrar sesión',style:TextStyle(color:Colors.red)),onTap:()=>db.auth.signOut()),
- ])))]);}
+Future<void> openPrivateChat(BuildContext context, String userId, String name) async {
+  final uid = db.auth.currentUser!.id;
+  final conversation = await db.from('cr_conversations')
+    .insert({'created_by': uid}).select('id').single();
+  await db.from('cr_conversation_members').insert([
+    {'conversation_id': conversation['id'], 'user_id': uid},
+    {'conversation_id': conversation['id'], 'user_id': userId},
+  ]);
+  if (!context.mounted) return;
+  await Navigator.push(context, MaterialPageRoute(
+    builder: (_) => ChatPage(id: conversation['id'], title: name)));
+}
+
+class PublicProfilePage extends StatefulWidget {
+  final String userId;
+  const PublicProfilePage({super.key, required this.userId});
+  @override State<PublicProfilePage> createState() => _PublicProfilePageState();
+}
+class _PublicProfilePageState extends State<PublicProfilePage> {
+  late Future<Map<String,dynamic>> future;
+  @override void initState() { super.initState(); future = load(); }
+  Future<Map<String,dynamic>> load() async => Map<String,dynamic>.from(
+    await db.from('cr_profiles').select('user_id,full_name,province,municipality,avatar_url,is_online,last_seen_at')
+      .eq('user_id', widget.userId).single());
+  @override Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Perfil')),
+    body: FutureBuilder<Map<String,dynamic>>(future: future, builder: (context, snapshot) {
+      if (snapshot.connectionState == ConnectionState.waiting) return const Center(child:CircularProgressIndicator());
+      if (snapshot.hasError || !snapshot.hasData) return empty('No se pudo cargar el perfil','Inténtalo de nuevo.');
+      final p = snapshot.data!;
+      final online = p['is_online'] == true;
+      final name = p['full_name']?.toString().isNotEmpty == true ? p['full_name'].toString() : 'Usuario CubaRed';
+      return ListView(padding: const EdgeInsets.all(18), children: [
+        card(Column(children: [
+          CircleAvatar(radius: 42, backgroundColor: pale,
+            child: Text(name.isNotEmpty ? name.substring(0,1).toUpperCase() : 'C',
+              style: const TextStyle(color:blue,fontSize:30,fontWeight:FontWeight.w900))),
+          const SizedBox(height:12),
+          Text(name, style: const TextStyle(color:navy,fontSize:20,fontWeight:FontWeight.w900)),
+          Text([p['municipality'],p['province']].where((v)=>v!=null && v.toString().isNotEmpty).join(', '),
+            style: const TextStyle(color:muted,fontSize:12)),
+          const SizedBox(height:12),
+          Row(mainAxisAlignment:MainAxisAlignment.center, children: [
+            Icon(Icons.circle,size:10,color:online?Colors.green:muted),
+            const SizedBox(width:6),
+            Text(online?'En línea':'Offline',style:TextStyle(color:online?Colors.green:muted,fontWeight:FontWeight.w800)),
+          ]),
+          const SizedBox(height:16),
+          SizedBox(width:double.infinity,child:FilledButton.icon(
+            onPressed:()=>openPrivateChat(context,widget.userId,name),
+            icon:const Icon(Icons.chat_bubble_outline),label:const Text('Chatear'))),
+        ])),
+      ]);
+    }),
+  );
+}
+
+class AccountPage extends StatefulWidget {
+  final bool isAdmin;
+  const AccountPage({super.key,required this.isAdmin});
+  @override State<AccountPage> createState()=>_AccountPageState();
+}
+class _AccountPageState extends State<AccountPage> {
+  late Future<Map<String,dynamic>> profile;
+  @override void initState(){super.initState();profile=load();}
+  Future<Map<String,dynamic>> load() async => Map<String,dynamic>.from(
+    await db.from('cr_profiles').select().eq('user_id',db.auth.currentUser!.id).single());
+  Future<void> togglePresence(bool online) async {
+    await db.from('cr_profiles').update({
+      'is_online':online,
+      'last_seen_at':DateTime.now().toUtc().toIso8601String(),
+    }).eq('user_id',db.auth.currentUser!.id);
+    if(mounted)setState(()=>profile=load());
+  }
+  @override Widget build(BuildContext c) {
+    final u=db.auth.currentUser!;
+    return CustomScrollView(slivers:[
+      const SliverToBoxAdapter(child:Header('Cuenta','Tu perfil y configuración')),
+      SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,12),
+        child:FutureBuilder<Map<String,dynamic>>(future:profile,builder:(context,s){
+          if(s.connectionState==ConnectionState.waiting)return card(const Center(child:CircularProgressIndicator()));
+          final p=s.data??<String,dynamic>{};
+          final name=p['full_name']?.toString().isNotEmpty==true?p['full_name'].toString():'Completa tu perfil';
+          final online=p['is_online']==true;
+          return card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Row(children:[
+              CircleAvatar(radius:30,backgroundColor:pale,child:Text(name.isNotEmpty?name.substring(0,1).toUpperCase():'C',
+                style:const TextStyle(color:blue,fontSize:22,fontWeight:FontWeight.w900))),
+              const SizedBox(width:12),
+              Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                Text(name,style:const TextStyle(color:navy,fontSize:17,fontWeight:FontWeight.w900)),
+                Text([p['municipality'],p['province']].where((v)=>v!=null&&v.toString().isNotEmpty).join(', '),
+                  style:const TextStyle(color:muted,fontSize:11)),
+                Text(u.email??'',style:const TextStyle(color:muted,fontSize:10)),
+              ])),
+            ]),
+            if(widget.isAdmin)const Padding(padding:EdgeInsets.only(top:7),child:Text('Administrador',style:TextStyle(color:blue,fontSize:11,fontWeight:FontWeight.w800))),
+            const Divider(height:24),
+            Row(children:[
+              Icon(Icons.circle,size:10,color:online?Colors.green:muted),
+              const SizedBox(width:7),
+              Expanded(child:Text(online?'Estás En línea':'Estás Offline',
+                style:TextStyle(color:online?Colors.green:muted,fontWeight:FontWeight.w800,fontSize:12))),
+              OutlinedButton(onPressed:()=>togglePresence(!online),
+                child:Text(online?'Pasar a Offline':'Ponerte En línea')),
+            ]),
+          ]);
+        }))),
+      SliverPadding(padding:const EdgeInsets.symmetric(horizontal:16),sliver:SliverList(delegate:SliverChildListDelegate([
+        ListTile(leading:const Icon(Icons.badge_outlined,color:blue),title:const Text('Datos personales'),subtitle:const Text('Nombre y ubicación'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const EditProfilePage())).then((_){if(mounted)setState(()=>profile=load());})),
+        ListTile(leading:const Icon(Icons.shield_outlined,color:blue),title:const Text('Seguridad'),subtitle:const Text('Cambiar contraseña'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const SecurityPage()))),
+        if(widget.isAdmin)ListTile(leading:const Icon(Icons.admin_panel_settings_outlined,color:blue),title:const Text('Administrar usuarios'),subtitle:const Text('Aprobación y estado de cuentas'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const AdminPage()))),
+        ListTile(leading:const Icon(Icons.logout,color:Colors.red),title:const Text('Cerrar sesión',style:TextStyle(color:Colors.red)),onTap:()=>db.auth.signOut()),
+      ]))),
+    ]);
+  }
 }
 class EditProfilePage extends StatefulWidget{const EditProfilePage({super.key});@override State<EditProfilePage> createState()=>_EditProfilePageState();}
 class _EditProfilePageState extends State<EditProfilePage>{final n=TextEditingController(),p=TextEditingController(),m=TextEditingController();bool ready=false;@override void initState(){super.initState();load();}Future<void> load()async{final r=await db.from('cr_profiles').select().eq('user_id',db.auth.currentUser!.id).single();n.text=r['full_name']??'';p.text=r['province']??'';m.text=r['municipality']??'';if(mounted)setState(()=>ready=true);}@override void dispose(){n.dispose();p.dispose();m.dispose();super.dispose();}
