@@ -498,28 +498,27 @@ class _BusinessesPageState extends State<BusinessesPage> {
   Future<void> create() async {
     final name = TextEditingController(), desc = TextEditingController(), cat = TextEditingController();
     String plan = 'basic';
-    final ok = await showDialog<bool>(context: context, builder: (dialogContext) =>
-      StatefulBuilder(builder: (dialogContext, setLocal) => AlertDialog(
-        title: const Text('Crear negocio'),
-        content: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre')),
-          TextField(controller: cat, decoration: const InputDecoration(labelText: 'Categoría')),
-          TextField(controller: desc, decoration: const InputDecoration(labelText: 'Descripción')),
-          RadioListTile<String>(value: 'basic', groupValue: plan, onChanged: (v) => setLocal(() => plan = v!), title: const Text('Básico · mensual')),
-          RadioListTile<String>(value: 'premium', groupValue: plan, onChanged: (v) => setLocal(() => plan = v!), title: const Text('Premium · mensual')),
-          const Text('El plan se registra; el cobro automático aún no está conectado.', style: TextStyle(color: muted, fontSize: 11)),
-        ])),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Crear')),
-        ],
-      )));
+    final ok = await showDialog<bool>(context: context, builder: (d) => StatefulBuilder(builder: (d, setLocal) => AlertDialog(
+      title: const Text('Crear tu negocio'),
+      content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        const Text('Información del escaparate', style: TextStyle(color: blue, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 12),
+        TextField(controller: name, decoration: const InputDecoration(labelText: 'Nombre del negocio', prefixIcon: Icon(Icons.storefront_outlined))),
+        const SizedBox(height: 10),
+        TextField(controller: cat, decoration: const InputDecoration(labelText: 'Categoría', prefixIcon: Icon(Icons.category_outlined))),
+        const SizedBox(height: 10),
+        TextField(controller: desc, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'Descripción', alignLabelWithHint: true)),
+        const SizedBox(height: 14),
+        const Text('Selecciona tu plan', style: TextStyle(color: blue, fontWeight: FontWeight.w800)),
+        RadioListTile<String>(contentPadding: EdgeInsets.zero, value: 'basic', groupValue: plan, onChanged: (v) => setLocal(() => plan = v!), title: const Text('Básico · mensual')),
+        RadioListTile<String>(contentPadding: EdgeInsets.zero, value: 'premium', groupValue: plan, onChanged: (v) => setLocal(() => plan = v!), title: const Text('Premium · mensual')),
+        const Text('El plan se registra; el cobro automático aún no está conectado.', style: TextStyle(color: muted, fontSize: 11)),
+      ])),
+      actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Crear negocio'))],
+    )));
     if (ok == true && name.text.trim().isNotEmpty) {
-      await db.from('cr_businesses').insert({
-        'owner_id': db.auth.currentUser!.id, 'name': name.text.trim(),
-        'category': cat.text.trim(), 'description': desc.text.trim(), 'plan_id': plan,
-      });
-      if (mounted) setState(() => future = load());
+      try { await db.from('cr_businesses').insert({'owner_id': db.auth.currentUser!.id, 'name': name.text.trim(), 'category': cat.text.trim(), 'description': desc.text.trim(), 'plan_id': plan}); if (mounted) setState(() => future = load()); }
+      catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudo crear el negocio: $e'))); }
     }
     name.dispose(); desc.dispose(); cat.dispose();
   }
