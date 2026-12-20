@@ -310,7 +310,7 @@ class Brand extends StatelessWidget {
       boxShadow: [BoxShadow(color: blue.withValues(alpha: .22), blurRadius: 17, offset: const Offset(0, 7))],
     ),
     child: Stack(alignment: Alignment.center, children: [
-      Icon(Icons.public_rounded, color: Colors.white, size: size * .61),
+      Icon(Icons.hub_rounded, color: Colors.white, size: size * .58),
       Positioned(right: size * .15, top: size * .13,
         child: Container(width: size * .13, height: size * .13,
           decoration: const BoxDecoration(color: Color(0xFFBFE0FF), shape: BoxShape.circle))),
@@ -740,12 +740,100 @@ class _MarketPageState extends State<MarketPage> {
       ]);
     });
 }
-class ChatsPage extends StatefulWidget{const ChatsPage({super.key});@override State<ChatsPage> createState()=>_ChatsPageState();}
-class _ChatsPageState extends State<ChatsPage>{
- late Future<List<Map<String,dynamic>>> future;@override void initState(){super.initState();future=load();}
- Future<List<Map<String,dynamic>>> load()async{final uid=db.auth.currentUser!.id;final m=await db.from('cr_conversation_members').select('conversation_id').eq('user_id',uid);final ids=List<Map<String,dynamic>>.from(m).map((e)=>e['conversation_id']).toList();if(ids.isEmpty)return [];return List<Map<String,dynamic>>.from(await db.from('cr_conversations').select('id,created_at,cr_messages(body,created_at)').inFilter('id',ids).order('created_at',ascending:false));}
- Future<void> start()async{final uid=db.auth.currentUser!.id;final people=List<Map<String,dynamic>>.from(await db.from('cr_profiles').select('user_id,full_name,province').neq('user_id',uid).eq('eligibility_status','approved').limit(100));if(!mounted)return;final person=await showModalBottomSheet<Map<String,dynamic>>(context:context,builder:(x)=>ListView(children:[const ListTile(title:Text('Nueva conversación',style:TextStyle(fontWeight:FontWeight.w900))),...people.map((p)=>ListTile(title:Text(p['full_name']?.toString()??'Usuario'),subtitle:Text(p['province']?.toString()??''),onTap:()=>Navigator.pop(x,p)))]));if(person==null)return;final conv=await db.from('cr_conversations').insert({'created_by':uid}).select('id').single();await db.from('cr_conversation_members').insert([{'conversation_id':conv['id'],'user_id':uid},{'conversation_id':conv['id'],'user_id':person['user_id']}]);if(!mounted)return;await Navigator.push(context,MaterialPageRoute(builder:(_)=>ChatPage(id:conv['id'],title:person['full_name']?.toString()??'Chat')));setState(()=>future=load());}
- @override Widget build(BuildContext c)=>CustomScrollView(slivers:[const SliverToBoxAdapter(child:Header('Chats','Mensajes privados de CubaRed')),SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,12),child:FilledButton.icon(onPressed:start,icon:const Icon(Icons.edit_square),label:const Text('Nuevo chat')))),SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Column(children:[empty('No se pudieron cargar los chats','Inténtalo de nuevo.'),TextButton(onPressed:()=>setState(()=>future=load()),child:const Text('Reintentar'))]);final rows=s.data??[];if(rows.isEmpty)return empty('Tu bandeja está vacía','Inicia una conversación con un cubano.');return Padding(padding:const EdgeInsets.symmetric(horizontal:16),child:Column(children:rows.map((r){final msgs=List<Map<String,dynamic>>.from(r['cr_messages']??[]);final last=msgs.isEmpty?'Nueva conversación':msgs.last['body'].toString();return Padding(padding:const EdgeInsets.only(bottom:9),child:InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ChatPage(id:r['id'],title:'Conversación'))),child:card(Row(children:[const CircleAvatar(backgroundColor:pale,child:Icon(Icons.forum,color:blue)),const SizedBox(width:10),Expanded(child:Text(last,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy))),const Icon(Icons.chevron_right,color:muted)]))));}).toList()));}))]);}
+class ChatsPage extends StatefulWidget { const ChatsPage({super.key}); @override State<ChatsPage> createState() => _ChatsPageState(); }
+class _ChatsPageState extends State<ChatsPage> {
+  int section = 0;
+  late Future<List<Map<String,dynamic>>> chatsFuture;
+  late Future<Map<String,List<Map<String,dynamic>>>> friendsFuture;
+  @override void initState() { super.initState(); chatsFuture = loadChats(); friendsFuture = loadFriends(); }
+  Future<List<Map<String,dynamic>>> loadChats() async {
+    final uid = db.auth.currentUser!.id;
+    final members = List<Map<String,dynamic>>.from(await db.from('cr_conversation_members').select('conversation_id').eq('user_id',uid));
+    final ids = members.map((e)=>e['conversation_id']).toList();
+    if (ids.isEmpty) return [];
+    return List<Map<String,dynamic>>.from(await db.from('cr_conversations').select('id,created_at,cr_messages(body,created_at)').inFilter('id',ids).order('created_at',ascending:false));
+  }
+  Future<Map<String,List<Map<String,dynamic>>>> loadFriends() async {
+    final uid = db.auth.currentUser!.id;
+    final requests = List<Map<String,dynamic>>.from(await db.from('cr_friend_requests').select('id,sender_id,receiver_id,status,created_at').or('sender_id.eq.$uid,receiver_id.eq.$uid').order('created_at',ascending:false));
+    final people = List<Map<String,dynamic>>.from(await db.from('cr_profiles').select('user_id,full_name,province,avatar_url').neq('user_id',uid).eq('eligibility_status','approved').limit(100));
+    return {'requests':requests,'people':people};
+  }
+  Future<void> refreshAll() async { setState(() { chatsFuture=loadChats(); friendsFuture=loadFriends(); }); }
+  Future<void> startChat(Map<String,dynamic> person) async {
+    final uid=db.auth.currentUser!.id;
+    final conv=await db.from('cr_conversations').insert({'created_by':uid}).select('id').single();
+    await db.from('cr_conversation_members').insert([{'conversation_id':conv['id'],'user_id':uid},{'conversation_id':conv['id'],'user_id':person['user_id']}]);
+    if(!mounted)return;
+    await Navigator.push(context,MaterialPageRoute(builder:(_)=>ChatPage(id:conv['id'],title:person['full_name']?.toString()??'Chat')));
+    refreshAll();
+  }
+  Future<void> sendRequest(String userId) async {
+    try {
+      await db.from('cr_friend_requests').insert({'sender_id':db.auth.currentUser!.id,'receiver_id':userId});
+      refreshAll();
+      if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Solicitud enviada')));
+    } catch (_) { if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ya existe una solicitud o ya son amigos.'))); }
+  }
+  Future<void> answerRequest(Map<String,dynamic> request,bool accept) async {
+    await db.from('cr_friend_requests').update({'status':accept?'accepted':'declined'}).eq('id',request['id']).eq('receiver_id',db.auth.currentUser!.id);
+    refreshAll();
+  }
+  @override Widget build(BuildContext context) => CustomScrollView(slivers:[
+    const SliverToBoxAdapter(child:Header('Social','Conecta y conversa con la comunidad')),
+    SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(12,0,12,12),child:Container(padding:const EdgeInsets.all(4),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(15),border:Border.all(color:const Color(0xFFE5ECF5))),child:Row(children:[
+      Expanded(child:FilledButton(onPressed:()=>setState(()=>section=0),style:FilledButton.styleFrom(backgroundColor:section==0?blue:Colors.white,foregroundColor:section==0?Colors.white:navy),child:const Text('Chats'))),
+      const SizedBox(width:5),
+      Expanded(child:FilledButton(onPressed:()=>setState(()=>section=1),style:FilledButton.styleFrom(backgroundColor:section==1?blue:Colors.white,foregroundColor:section==1?Colors.white:navy),child:const Text('Amigos'))),
+    ])))),
+    if(section==0) SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(12,0,12,12),child:FilledButton.icon(onPressed:()async{
+      final people=List<Map<String,dynamic>>.from(await db.from('cr_profiles').select('user_id,full_name,province').neq('user_id',db.auth.currentUser!.id).eq('eligibility_status','approved').limit(100));
+      if(!context.mounted)return;
+      final person=await showModalBottomSheet<Map<String,dynamic>>(context:context,builder:(x)=>ListView(children:[const ListTile(title:Text('Nuevo chat',style:TextStyle(fontWeight:FontWeight.w900))),...people.map((p)=>ListTile(title:Text(p['full_name']?.toString()??'Usuario'),subtitle:Text(p['province']?.toString()??''),onTap:()=>Navigator.pop(x,p)))]));
+      if(person!=null)await startChat(person);
+    },icon:const Icon(Icons.edit_square),label:const Text('Nuevo chat')))),
+    if(section==0) SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:chatsFuture,builder:(c,s){
+      if(s.connectionState==ConnectionState.waiting)return const Padding(padding:EdgeInsets.all(24),child:Center(child:CircularProgressIndicator()));
+      if(s.hasError)return empty('No se pudieron cargar los chats','Desliza para volver a intentar.');
+      final rows=s.data??[];
+      if(rows.isEmpty)return empty('Tu bandeja está vacía','Inicia una conversación con alguien de CubaRed.');
+      return Padding(padding:const EdgeInsets.symmetric(horizontal:12),child:Column(children:rows.map((r){
+        final msgs=List<Map<String,dynamic>>.from(r['cr_messages']??[]);
+        final last=msgs.isEmpty?'Nueva conversación':msgs.last['body'].toString();
+        return Padding(padding:const EdgeInsets.only(bottom:9),child:InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>ChatPage(id:r['id'],title:'Conversación'))),child:card(Row(children:[const CircleAvatar(backgroundColor:pale,child:Icon(Icons.forum,color:blue)),const SizedBox(width:10),Expanded(child:Text(last,maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy))),const Icon(Icons.chevron_right,color:muted)]))));
+      }).toList()));
+    })),
+    if(section==1) SliverToBoxAdapter(child:FutureBuilder<Map<String,List<Map<String,dynamic>>>>(future:friendsFuture,builder:(c,s){
+      if(s.connectionState==ConnectionState.waiting)return const Padding(padding:EdgeInsets.all(24),child:Center(child:CircularProgressIndicator()));
+      if(s.hasError)return empty('No se pudo cargar Amigos','Inténtalo de nuevo.');
+      final data=s.data??{'requests':<Map<String,dynamic>>[],'people':<Map<String,dynamic>>[]};
+      final requests=data['requests']??[];
+      final people=data['people']??[];
+      final uid=db.auth.currentUser!.id;
+      final incoming=requests.where((r)=>r['receiver_id']==uid&&r['status']=='pending').toList();
+      final outgoing=requests.where((r)=>r['sender_id']==uid&&r['status']=='pending').toList();
+      final accepted=requests.where((r)=>r['status']=='accepted').toList();
+      final known=<String>{...accepted.map((r)=>r['sender_id']==uid?r['receiver_id'].toString():r['sender_id'].toString())};
+      return Padding(padding:const EdgeInsets.symmetric(horizontal:12),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        if(incoming.isNotEmpty) ...[
+          const Padding(padding:EdgeInsets.fromLTRB(4,4,4,8),child:Text('Solicitudes recibidas',style:TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:15))),
+          ...incoming.map((r){final p=people.where((x)=>x['user_id']==r['sender_id']).firstOrNull;final name=p?['full_name']?.toString()??'Usuario CubaRed';return Padding(padding:const EdgeInsets.only(bottom:8),child:card(Row(children:[const CircleAvatar(backgroundColor:pale,child:Icon(Icons.person_add_alt_1,color:blue)),const SizedBox(width:9),Expanded(child:Text(name,style:const TextStyle(color:navy,fontWeight:FontWeight.w800))),IconButton(onPressed:()=>answerRequest(r,false),icon:const Icon(Icons.close,color:muted)),IconButton(onPressed:()=>answerRequest(r,true),icon:const Icon(Icons.check_circle,color:blue))])));}),
+        ],
+        if(outgoing.isNotEmpty) ...[
+          const Padding(padding:EdgeInsets.fromLTRB(4,12,4,8),child:Text('Solicitudes enviadas',style:TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:15))),
+          ...outgoing.map((r)=>ListTile(leading:const Icon(Icons.schedule,color:muted),title:Text(people.where((p)=>p['user_id']==r['receiver_id']).firstOrNull?['full_name']?.toString()??'Usuario'),subtitle:const Text('Pendiente de respuesta'))),
+        ],
+        if(accepted.isNotEmpty) ...[
+          const Padding(padding:EdgeInsets.fromLTRB(4,12,4,8),child:Text('Tus amigos',style:TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:15))),
+          ...accepted.map((r){final id=r['sender_id']==uid?r['receiver_id'].toString():r['sender_id'].toString();final p=people.where((x)=>x['user_id']==id).firstOrNull;return ListTile(leading:const CircleAvatar(backgroundColor:pale,child:Icon(Icons.people,color:blue)),title:Text(p?['full_name']?.toString()??'Amigo'),trailing:IconButton(onPressed:()=>startChat(p??{'user_id':id,'full_name':'Amigo'}),icon:const Icon(Icons.chat_bubble_outline,color:blue)));}),
+        ],
+        const Padding(padding:EdgeInsets.fromLTRB(4,14,4,8),child:Text('Personas en CubaRed',style:TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:15))),
+        ...people.where((p)=>!known.contains(p['user_id'].toString())&&!requests.any((r)=>r['sender_id']==uid&&r['receiver_id']==p['user_id']&&r['status']=='pending')).map((p)=>ListTile(leading:const CircleAvatar(backgroundColor:pale,child:Icon(Icons.person_outline,color:blue)),title:Text(p['full_name']?.toString()??'Usuario'),subtitle:Text(p['province']?.toString()??''),trailing:FilledButton.tonal(onPressed:()=>sendRequest(p['user_id'].toString()),child:const Text('Agregar')))),
+      ]));
+    })),
+  ]);
+}
+
 class ChatPage extends StatefulWidget{final dynamic id;final String title;const ChatPage({super.key,required this.id,required this.title});@override State<ChatPage> createState()=>_ChatPageState();}
 class _ChatPageState extends State<ChatPage>{final t=TextEditingController();@override void dispose(){t.dispose();super.dispose();}Future<void> send()async{if(t.text.trim().isEmpty)return;await db.from('cr_messages').insert({'conversation_id':widget.id,'sender_id':db.auth.currentUser!.id,'body':t.text.trim()});t.clear();}
  @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:Text(widget.title)),body:Column(children:[Expanded(child:StreamBuilder<List<Map<String,dynamic>>>(stream:db.from('cr_messages').stream(primaryKey:['id']).eq('conversation_id',widget.id).order('created_at'),builder:(c,s){final rows=s.data??[];return ListView(padding:const EdgeInsets.all(14),children:rows.map((m){final own=m['sender_id']==db.auth.currentUser!.id;return Align(alignment:own?Alignment.centerRight:Alignment.centerLeft,child:Container(margin:const EdgeInsets.only(bottom:8),padding:const EdgeInsets.all(12),constraints:const BoxConstraints(maxWidth:280),decoration:BoxDecoration(color:own?blue:Colors.white,borderRadius:BorderRadius.circular(15),border:own?null:Border.all(color:const Color(0xFFE5EAF2))),child:Text(m['body'].toString(),style:TextStyle(color:own?Colors.white:navy))));}).toList());})),SafeArea(top:false,child:Padding(padding:const EdgeInsets.all(9),child:Row(children:[Expanded(child:TextField(controller:t,decoration:const InputDecoration(hintText:'Escribe un mensaje...'))),IconButton(onPressed:send,icon:const Icon(Icons.send,color:blue))])))]));}
