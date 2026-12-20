@@ -590,6 +590,31 @@ class _BusinessPageState extends State<BusinessPage> {
   @override void initState() { super.initState(); future = load(); }
   Future<List<Map<String, dynamic>>> load() async => List<Map<String, dynamic>>.from(
     await db.from('cr_business_products').select().eq('business_id', widget.business['id']).order('created_at', ascending: false));
+  Future<void> editStore() async {
+    final name=TextEditingController(text:widget.business['name']?.toString()??''), desc=TextEditingController(text:widget.business['description']?.toString()??''), phone=TextEditingController(text:widget.business['contact_phone']?.toString()??'');
+    String? local;
+    final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(d,setLocal)=>AlertDialog(
+      title:const Text('Ajustes de la tienda'),
+      content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
+        TextField(controller:name,decoration:const InputDecoration(labelText:'Nombre de la tienda')),
+        const SizedBox(height:9),TextField(controller:desc,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Descripción')),
+        const SizedBox(height:9),TextField(controller:phone,keyboardType:TextInputType.phone,decoration:const InputDecoration(labelText:'Número de contacto')),
+        const SizedBox(height:9),if(local!=null)Image.file(File(local!),height:110,fit:BoxFit.cover),
+        OutlinedButton.icon(onPressed:()async{final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:90);if(x!=null)setLocal(()=>local=x.path);},icon:const Icon(Icons.photo_outlined),label:const Text('Cambiar foto de portada'))
+      ])),
+      actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Guardar'))]
+    )));
+    if(ok==true){
+      try{
+        String? cover=widget.business['cover_url']?.toString();
+        if(local!=null)cover=await uploadWebpImage(File(local!),'store-covers');
+        await db.from('cr_businesses').update({'name':name.text.trim(),'description':desc.text.trim(),'contact_phone':phone.text.trim(),'cover_url':cover}).eq('id',widget.business['id']).eq('owner_id',db.auth.currentUser!.id);
+        widget.business['name']=name.text.trim();widget.business['description']=desc.text.trim();widget.business['contact_phone']=phone.text.trim();widget.business['cover_url']=cover;
+        if(mounted)setState(()=>future=load());
+      }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudieron guardar los ajustes: $e')));}
+    }
+    name.dispose();desc.dispose();phone.dispose();
+  }
   Future<void> deleteBusinessProduct(Map<String,dynamic> product) async {
     final yes=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Eliminar producto'),content:const Text('El producto se eliminará permanentemente de la tienda.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Eliminar'))]));
     if(yes!=true)return;
@@ -633,7 +658,17 @@ class _BusinessPageState extends State<BusinessPage> {
     appBar: AppBar(title: Text(widget.business['name'].toString())),
     floatingActionButton: widget.business['owner_id'] == db.auth.currentUser!.id
       ? FloatingActionButton(onPressed: add, backgroundColor: blue, child: const Icon(Icons.add, color: Colors.white)) : null,
-    body: FutureBuilder<List<Map<String, dynamic>>>(future: future, builder: (context, snapshot) {
+    body: Column(children:[
+      if((widget.business['cover_url']??'').toString().isNotEmpty)SizedBox(height:150,width:double.infinity,child:Image.network(widget.business['cover_url'].toString(),fit:BoxFit.cover,errorBuilder:(_,__,___)=>Container(color:pale))),
+      Padding(padding:const EdgeInsets.fromLTRB(16,12,16,10),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(widget.business['name'].toString(),style:const TextStyle(color:navy,fontSize:21,fontWeight:FontWeight.w900)),
+          if((widget.business['description']??'').toString().isNotEmpty)Text(widget.business['description'].toString(),style:const TextStyle(color:muted,fontSize:12)),
+          if((widget.business['contact_phone']??'').toString().isNotEmpty)Text('Contacto: '+widget.business['contact_phone'].toString(),style:const TextStyle(color:blue,fontSize:12,fontWeight:FontWeight.w700)),
+        ])),
+        if(widget.business['owner_id']==db.auth.currentUser!.id)IconButton(onPressed:editStore,tooltip:'Ajustes de la tienda',icon:const Icon(Icons.settings_outlined,color:blue))
+      ])),
+      Expanded(child:FutureBuilder<List<Map<String, dynamic>>>(future: future, builder: (context, snapshot) {
       if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
       if (snapshot.hasError) return empty('No se pudieron cargar los productos', 'Inténtalo de nuevo.');
       final rows = snapshot.data ?? [];
@@ -662,7 +697,8 @@ class _BusinessPageState extends State<BusinessPage> {
           ]));
         },
       );
-    }),
+    })),
+    ]);
   );
 }
 
