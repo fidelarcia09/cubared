@@ -347,7 +347,7 @@ class _MainShellState extends State<MainShell> {
     (Icons.home_rounded, 'Inicio'),
     (Icons.storefront_rounded, 'Negocios'),
     (Icons.forum_rounded, 'Social'),
-    (Icons.store_mall_directory_rounded, 'Revolico'),
+    (Icons.store_mall_directory_rounded, 'Mercado'),
     (Icons.person_rounded, 'Cuenta'),
   ];
 
@@ -689,42 +689,56 @@ class _BusinessPageState extends State<BusinessPage>{
   }
   Widget productCard(Map<String,dynamic> product){
     final mine=product['owner_id']==db.auth.currentUser!.id;
-    return card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-      ClipRRect(borderRadius:BorderRadius.circular(13),child:SizedBox(height:126,width:double.infinity,child:(product['image_url']??'').toString().isNotEmpty?GestureDetector(onTap:()=>showImageViewer(context,product['image_url'].toString()),child:Image.network(product['image_url'].toString(),width:double.infinity,height:126,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Icon(Icons.broken_image_outlined,color:muted))):Container(color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))),
-      const SizedBox(height:8),Text(product['name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:13)),
-      Text(product['description']?.toString()??'',maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:10,height:1.2)),
-      const SizedBox(height:5),Text('${product['price']} CUP',style:const TextStyle(color:blue,fontWeight:FontWeight.w900,fontSize:12)),
-      if(mine)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>deleteBusinessProduct(product),icon:const Icon(Icons.delete_outline,size:16),label:const Text('Eliminar',style:TextStyle(fontSize:10)))),
-      const Spacer(),SizedBox(width:double.infinity,height:34,child:FilledButton(onPressed:mine?null:()=>openPrivateChat(context,product['owner_id'].toString(),widget.business['name'].toString()),child:const Text('Comprar',style:TextStyle(fontSize:11)))),
-    ]));
+    final image=(product['image_url']??'').toString();
+    return Container(
+      decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(16),border:Border.all(color:const Color(0xFFE7EDF5))),
+      clipBehavior:Clip.antiAlias,
+      child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Expanded(child:GestureDetector(
+          onTap:image.isEmpty?null:()=>showImageViewer(context,image),
+          child:Container(width:double.infinity,color:pale,child:image.isEmpty
+            ?const Center(child:Icon(Icons.inventory_2_outlined,color:blue,size:38))
+            :Image.network(image,width:double.infinity,height:double.infinity,fit:BoxFit.cover,
+              errorBuilder:(_,__,___)=>const Center(child:Icon(Icons.broken_image_outlined,color:muted,size:30)))),
+        )),
+        Padding(padding:const EdgeInsets.fromLTRB(11,9,11,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Text(product['name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:13)),
+          const SizedBox(height:3),
+          Text('${product['price']} CUP',style:const TextStyle(color:blue,fontWeight:FontWeight.w900,fontSize:13)),
+          if(mine)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>deleteBusinessProduct(product),icon:const Icon(Icons.delete_outline,size:15),label:const Text('Eliminar',style:TextStyle(fontSize:10)))),
+          SizedBox(width:double.infinity,height:35,child:FilledButton(onPressed:mine?null:()=>openPrivateChat(context,product['owner_id'].toString(),widget.business['name'].toString()),child:const Text('Comprar',style:TextStyle(fontSize:11,fontWeight:FontWeight.w800)))),
+        ])),
+      ]),
+    );
   }
   @override Widget build(BuildContext context)=>Scaffold(
     appBar:AppBar(title:Text(widget.business['name'].toString())),
     floatingActionButton:widget.business['owner_id']==db.auth.currentUser!.id?FloatingActionButton(onPressed:add,backgroundColor:blue,child:const Icon(Icons.add,color:Colors.white)):null,
     body:CustomScrollView(slivers:[
       SliverToBoxAdapter(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-        if((widget.business['cover_url']??'').toString().isNotEmpty)
-          Container(height:166,width:double.infinity,decoration:BoxDecoration(color:pale,borderRadius:const BorderRadius.vertical(bottom:Radius.circular(20))),child:Stack(fit:StackFit.expand,children:[
-            ClipRRect(borderRadius:const BorderRadius.vertical(bottom:Radius.circular(20)),child:Image.network(widget.business['cover_url'].toString(),fit:BoxFit.cover,color:navy.withValues(alpha:.30),colorBlendMode:BlendMode.darken,errorBuilder:(_,__,___)=>Container(color:pale))),
-            Padding(padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),child:Image.network(widget.business['cover_url'].toString(),fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox.shrink())),
-          ]))
-        else Container(height:112,color:pale,child:const Center(child:Icon(Icons.storefront_rounded,color:blue,size:42))),
-        Padding(padding:const EdgeInsets.fromLTRB(15,12,15,4),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Container(padding:const EdgeInsets.all(3),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(19),boxShadow:[BoxShadow(color:navy.withValues(alpha:.10),blurRadius:12,offset:const Offset(0,3))]),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:SizedBox(width:76,height:76,child:(widget.business['logo_url']??'').toString().isNotEmpty?Image.network(widget.business['logo_url'].toString(),fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Icon(Icons.storefront,color:blue,size:34)):Container(color:pale,child:const Icon(Icons.storefront,color:blue,size:34))))),
-          const SizedBox(width:12),
-          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Text(widget.business['name'].toString(),maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy,fontSize:19,fontWeight:FontWeight.w900)),
-            if((widget.business['category']??'').toString().isNotEmpty)Text(widget.business['category'].toString(),style:const TextStyle(color:blue,fontWeight:FontWeight.w800,fontSize:11)),
-            if([widget.business['municipality'],widget.business['province']].where((v)=>v!=null&&v.toString().isNotEmpty).isNotEmpty)Text([widget.business['municipality'],widget.business['province']].where((v)=>v!=null&&v.toString().isNotEmpty).join(' · '),style:const TextStyle(color:muted,fontSize:10)),
-          ])),
-          if(widget.business['owner_id']==db.auth.currentUser!.id)IconButton(onPressed:editStore,tooltip:'Editar tienda',icon:const Icon(Icons.edit_outlined,color:blue)),
-        ])),
-        Padding(padding:const EdgeInsets.fromLTRB(16,5,16,14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          if((widget.business['description']??'').toString().isNotEmpty)Text(widget.business['description'].toString(),style:const TextStyle(color:muted,fontSize:12,height:1.4)),
-          const SizedBox(height:11),Wrap(spacing:8,runSpacing:8,children:[
-            if((widget.business['contact_phone']??'').toString().isNotEmpty)FilledButton.icon(onPressed:()=>_openBusinessWhatsApp(widget.business['contact_phone'].toString()),icon:const Icon(Icons.chat,color:Colors.white),label:const Text('WhatsApp')),
-            if(widget.business['owner_id']!=db.auth.currentUser!.id)OutlinedButton.icon(onPressed:()=>openPrivateChat(context,widget.business['owner_id'].toString(),widget.business['name'].toString()),icon:const Icon(Icons.chat_bubble_outline),label:const Text('Chat con la tienda')),
+        Container(
+          height:178,width:double.infinity,color:pale,
+          child:(widget.business['cover_url']??'').toString().isNotEmpty
+            ?Image.network(widget.business['cover_url'].toString(),width:double.infinity,height:178,fit:BoxFit.contain,
+              errorBuilder:(_,__,___)=>const Center(child:Icon(Icons.panorama_outlined,color:blue,size:38)))
+            :const Center(child:Icon(Icons.storefront_rounded,color:blue,size:42)),
+        ),
+        Transform.translate(offset:const Offset(0,-25),child:Padding(
+          padding:const EdgeInsets.fromLTRB(14,0,14,0),
+          child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Container(padding:const EdgeInsets.all(3),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(18),boxShadow:[BoxShadow(color:navy.withValues(alpha:.13),blurRadius:12,offset:const Offset(0,3))]),child:ClipRRect(borderRadius:BorderRadius.circular(15),child:SizedBox(width:82,height:82,child:(widget.business['logo_url']??'').toString().isNotEmpty?Image.network(widget.business['logo_url'].toString(),fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Icon(Icons.storefront,color:blue,size:34)):Container(color:pale,child:const Icon(Icons.storefront,color:blue,size:34))))),
+            const SizedBox(width:11),
+            Expanded(child:Padding(padding:const EdgeInsets.only(top:27),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(widget.business['name'].toString(),maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy,fontSize:18,fontWeight:FontWeight.w900)),
+              if((widget.business['category']??'').toString().isNotEmpty)Text(widget.business['category'].toString(),style:const TextStyle(color:blue,fontWeight:FontWeight.w800,fontSize:11)),
+              if((widget.business['description']??'').toString().isNotEmpty)Text(widget.business['description'].toString(),maxLines:3,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:11,height:1.3)),
+            ]))),
+            if(widget.business['owner_id']==db.auth.currentUser!.id)Padding(padding:const EdgeInsets.only(top:23),child:IconButton(onPressed:editStore,tooltip:'Editar tienda',icon:const Icon(Icons.edit_outlined,color:blue))),
           ]),
+        )),
+        Padding(padding:const EdgeInsets.fromLTRB(16,0,16,14),child:Wrap(spacing:9,runSpacing:8,children:[
+          if((widget.business['contact_phone']??'').toString().isNotEmpty)FilledButton.icon(onPressed:()=>_openBusinessWhatsApp(widget.business['contact_phone'].toString()),icon:const Icon(Icons.chat,color:Colors.white),label:const Text('WhatsApp')),
+          if(widget.business['owner_id']!=db.auth.currentUser!.id)OutlinedButton.icon(onPressed:()=>openPrivateChat(context,widget.business['owner_id'].toString(),widget.business['name'].toString()),icon:const Icon(Icons.chat_bubble_outline,color:blue),label:const Text('Chat con la tienda')),
         ])),
       ])),
       SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,2,16,10),child:Row(children:[const Expanded(child:Text('Productos',style:TextStyle(color:navy,fontSize:18,fontWeight:FontWeight.w900))),Text('Catálogo de la tienda',style:TextStyle(color:muted,fontSize:10))]))),
@@ -794,36 +808,35 @@ class _MarketPageState extends State<MarketPage> {
   late Future<List<Map<String,dynamic>>> future;
   String category='Todas';
   @override void initState(){super.initState();future=load();}
-  Future<List<Map<String,dynamic>>> load() async {
-    final rows=List<Map<String,dynamic>>.from(await db.from('cr_business_products')
-      .select('*, cr_businesses!inner(id,name,category,cover_url,contact_phone,status)')
-      .eq('cr_businesses.status','active').order('created_at',ascending:false));
-    return rows;
-  }
-  @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(
-    future:future,builder:(context,snapshot){
-      if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
-      if(snapshot.hasError)return Column(children:[empty('No se pudo cargar Revolico','Inténtalo de nuevo.'),TextButton(onPressed:()=>setState(()=>future=load()),child:const Text('Reintentar'))]);
-      final rows=snapshot.data??[];
-      final cats=<String>{'Todas',...rows.map((p)=>(p['category']??(p['cr_businesses']?['category']??'General')).toString())}.toList();
-      final filtered=category=='Todas'?rows:rows.where((p)=>(p['category']??(p['cr_businesses']?['category']??'General')).toString()==category).toList();
-      return CustomScrollView(slivers:[
-        const SliverToBoxAdapter(child:Header('Revolico','Productos disponibles en las tiendas')),
-        SliverToBoxAdapter(child:SizedBox(height:48,child:ListView.separated(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:10),itemCount:cats.length,separatorBuilder:(_,__)=>const SizedBox(width:7),itemBuilder:(c,i)=>ChoiceChip(label:Text(cats[i]),selected:category==cats[i],onSelected:(_)=>setState(()=>category=cats[i]),selectedColor:pale,labelStyle:TextStyle(color:category==cats[i]?blue:navy,fontWeight:FontWeight.w700))))),
-        if(filtered.isEmpty)SliverToBoxAdapter(child:empty('No hay productos en esta categoría','Los productos publicados por las tiendas aparecerán aquí.')),
-        SliverPadding(padding:const EdgeInsets.fromLTRB(8,8,8,18),sliver:SliverGrid(delegate:SliverChildBuilderDelegate((context,index){
+  Future<List<Map<String,dynamic>>> load() async => List<Map<String,dynamic>>.from(await db.from('cr_business_products')
+    .select('*, cr_businesses!inner(id,name,category,cover_url,contact_phone,status)')
+    .eq('cr_businesses.status','active').order('created_at',ascending:false));
+  @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(context,snapshot){
+    if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+    if(snapshot.hasError)return Column(children:[empty('No se pudo cargar Mercado','Inténtalo de nuevo.'),TextButton(onPressed:()=>setState(()=>future=load()),child:const Text('Reintentar'))]);
+    final rows=snapshot.data??[];
+    final cats=<String>{'Todas',...rows.map((p)=>(p['category']??(p['cr_businesses']?['category']??'General')).toString())}.toList();
+    final filtered=category=='Todas'?rows:rows.where((p)=>(p['category']??(p['cr_businesses']?['category']??'General')).toString()==category).toList();
+    return CustomScrollView(slivers:[
+      const SliverToBoxAdapter(child:Header('Mercado','Productos disponibles en las tiendas')),
+      SliverToBoxAdapter(child:SizedBox(height:48,child:ListView.separated(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:10),itemCount:cats.length,separatorBuilder:(_,__)=>const SizedBox(width:7),itemBuilder:(c,i)=>ChoiceChip(label:Text(cats[i]),selected:category==cats[i],onSelected:(_)=>setState(()=>category=cats[i]),selectedColor:pale,labelStyle:TextStyle(color:category==cats[i]?blue:navy,fontWeight:FontWeight.w700))))),
+      if(filtered.isEmpty)SliverToBoxAdapter(child:empty('No hay productos en esta categoría','Los productos publicados por las tiendas aparecerán aquí.')),
+      SliverPadding(padding:const EdgeInsets.fromLTRB(0,8,0,18),sliver:SliverGrid(
+        delegate:SliverChildBuilderDelegate((context,index){
           final p=filtered[index],store=(p['cr_businesses'] as Map<String,dynamic>?)??{},owner=p['owner_id'].toString(),img=p['image_url']?.toString()??'';
-          return card(Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            ClipRRect(borderRadius:BorderRadius.circular(10),child:SizedBox(height:112,width:double.infinity,child:img.isEmpty?Container(color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:32)):GestureDetector(onTap:()=>showImageViewer(context,img),child:Container(color:bg,child:Image.network(img,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Icon(Icons.broken_image_outlined,color:muted)))))),
-            const SizedBox(height:7),Text(p['name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:13)),
-            Text(p['description']?.toString()??'',maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:10)),
-            Text((p['price']??0).toString()+' CUP',style:const TextStyle(color:blue,fontWeight:FontWeight.w900,fontSize:12)),
-            Text(store['name']?.toString()??'Tienda',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:10)),
-            const Spacer(),SizedBox(width:double.infinity,height:34,child:FilledButton(onPressed:owner==db.auth.currentUser!.id?null:()=>openPrivateChat(context,owner,store['name']?.toString()??'Tienda'),child:const Text('Comprar',style:TextStyle(fontSize:11))))
-          ])));
-        },childCount:filtered.length),gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:.54)))
-      ]);
-    });
+          return Container(decoration:BoxDecoration(color:Colors.white,border:Border.all(color:const Color(0xFFE7EDF5))),clipBehavior:Clip.antiAlias,
+            child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Expanded(child:GestureDetector(onTap:img.isEmpty?null:()=>showImageViewer(context,img),child:Container(width:double.infinity,color:pale,child:img.isEmpty?const Center(child:Icon(Icons.inventory_2_outlined,color:blue,size:34)):Image.network(img,width:double.infinity,height:double.infinity,fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Center(child:Icon(Icons.broken_image_outlined,color:muted)))))),
+              Padding(padding:const EdgeInsets.fromLTRB(11,9,11,10),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+                Text(p['name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:13)),
+                const SizedBox(height:3),Text('${p['price']??0} CUP',style:const TextStyle(color:blue,fontWeight:FontWeight.w900,fontSize:13)),
+                SizedBox(width:double.infinity,height:35,child:FilledButton(onPressed:owner==db.auth.currentUser!.id?null:()=>openPrivateChat(context,owner,store['name']?.toString()??'Tienda'),child:const Text('Comprar',style:TextStyle(fontSize:11,fontWeight:FontWeight.w800)))),
+              ])),
+            ]));
+        },childCount:filtered.length),
+        gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,crossAxisSpacing:1,mainAxisSpacing:1,childAspectRatio:.67))),
+    ]);
+  });
 }
 class ChatsPage extends StatefulWidget { const ChatsPage({super.key}); @override State<ChatsPage> createState() => _ChatsPageState(); }
 class _ChatsPageState extends State<ChatsPage> {
@@ -1030,61 +1043,73 @@ class AccountPage extends StatefulWidget {
 class _AccountPageState extends State<AccountPage> {
   late Future<Map<String,dynamic>> profile;
   @override void initState(){super.initState();profile=load();}
-  Future<Map<String,dynamic>> load() async => Map<String,dynamic>.from(
-    await db.from('cr_profiles').select().eq('user_id',db.auth.currentUser!.id).single());
-  Future<void> togglePresence(bool online) async {
-    await db.from('cr_profiles').update({
-      'is_online':online,
-      'last_seen_at':DateTime.now().toUtc().toIso8601String(),
-    }).eq('user_id',db.auth.currentUser!.id);
-    if(mounted)setState(()=>profile=load());
-  }
-  @override Widget build(BuildContext c) {
+  Future<Map<String,dynamic>> load()async=>Map<String,dynamic>.from(await db.from('cr_profiles').select().eq('user_id',db.auth.currentUser!.id).single());
+  Future<void> togglePresence(bool online)async{await db.from('cr_profiles').update({'is_online':online,'last_seen_at':DateTime.now().toUtc().toIso8601String()}).eq('user_id',db.auth.currentUser!.id);if(mounted)setState(()=>profile=load());}
+  @override Widget build(BuildContext c){
     final u=db.auth.currentUser!;
     return CustomScrollView(slivers:[
-      const SliverToBoxAdapter(child:Header('Cuenta','Tu perfil y configuración')),
-      SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,0,16,12),
-        child:FutureBuilder<Map<String,dynamic>>(future:profile,builder:(context,s){
-          if(s.connectionState==ConnectionState.waiting)return card(const Center(child:CircularProgressIndicator()));
-          final p=s.data??<String,dynamic>{};
-          final name=p['full_name']?.toString().isNotEmpty==true?p['full_name'].toString():'Completa tu perfil';
-          final online=p['is_online']==true;
-          return card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-            Row(children:[
-              CircleAvatar(radius:30,backgroundColor:pale,child:Text(name.isNotEmpty?name.substring(0,1).toUpperCase():'C',
-                style:const TextStyle(color:blue,fontSize:22,fontWeight:FontWeight.w900))),
-              const SizedBox(width:12),
-              Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-                Text(name,style:const TextStyle(color:navy,fontSize:17,fontWeight:FontWeight.w900)),
-                Text([p['municipality'],p['province']].where((v)=>v!=null&&v.toString().isNotEmpty).join(', '),
-                  style:const TextStyle(color:muted,fontSize:11)),
-                Text(u.email??'',style:const TextStyle(color:muted,fontSize:10)),
-              ])),
-            ]),
-            if(widget.isAdmin)const Padding(padding:EdgeInsets.only(top:7),child:Text('Administrador',style:TextStyle(color:blue,fontSize:11,fontWeight:FontWeight.w800))),
-            const Divider(height:24),
-            Row(children:[
-              Icon(Icons.circle,size:10,color:online?Colors.green:muted),
-              const SizedBox(width:7),
-              Expanded(child:Text(online?'Estás En línea':'Estás Offline',
-                style:TextStyle(color:online?Colors.green:muted,fontWeight:FontWeight.w800,fontSize:12))),
-              OutlinedButton(onPressed:()=>togglePresence(!online),
-                child:Text(online?'Pasar a Offline':'Ponerte En línea')),
-            ]),
-          ]));
-        }))),
-      SliverPadding(padding:const EdgeInsets.symmetric(horizontal:16),sliver:SliverList(delegate:SliverChildListDelegate([
-        ListTile(leading:const Icon(Icons.badge_outlined,color:blue),title:const Text('Datos personales'),subtitle:const Text('Nombre y ubicación'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const EditProfilePage())).then((_){if(mounted)setState(()=>profile=load());})),
-        ListTile(leading:const Icon(Icons.shield_outlined,color:blue),title:const Text('Seguridad'),subtitle:const Text('Cambiar contraseña'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const SecurityPage()))),
-        ListTile(leading:const Icon(Icons.admin_panel_settings_outlined,color:blue),title:const Text('Administración'),subtitle:Text(widget.isAdmin?'Gestionar usuarios y accesos':'Acceso reservado a administradores'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const AdminPage()))),
-        ListTile(leading:const Icon(Icons.logout,color:Colors.red),title:const Text('Cerrar sesión',style:TextStyle(color:Colors.red)),onTap:()=>db.auth.signOut()),
+      const SliverToBoxAdapter(child:Header('Mi cuenta','Tu perfil y preferencias')),
+      SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(14,0,14,12),child:FutureBuilder<Map<String,dynamic>>(future:profile,builder:(context,s){
+        if(s.connectionState==ConnectionState.waiting)return card(const Center(child:CircularProgressIndicator()));
+        final p=s.data??<String,dynamic>{},name=p['full_name']?.toString().trim().isNotEmpty==true?p['full_name'].toString():'Completa tu perfil',avatar=p['avatar_url']?.toString()??'',online=p['is_online']==true;
+        return card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            CircleAvatar(radius:34,backgroundColor:pale,backgroundImage:avatar.isNotEmpty?NetworkImage(avatar):null,child:avatar.isEmpty?Text(name[0].toUpperCase(),style:const TextStyle(color:blue,fontSize:25,fontWeight:FontWeight.w900)):null),
+            const SizedBox(width:12),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+              Text(name,style:const TextStyle(color:navy,fontSize:18,fontWeight:FontWeight.w900)),
+              Text([p['municipality'],p['province']].where((v)=>v!=null&&v.toString().isNotEmpty).join(', '),style:const TextStyle(color:muted,fontSize:11)),
+              Text(u.email??'',style:const TextStyle(color:muted,fontSize:10)),
+            ])),
+            IconButton(tooltip:'Editar perfil',onPressed:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const EditProfilePage())).then((_){if(mounted)setState(()=>profile=load());}),icon:const Icon(Icons.edit_outlined,color:blue)),
+          ]),
+          if((p['description']??'').toString().trim().isNotEmpty)Padding(padding:const EdgeInsets.only(top:12),child:Text(p['description'].toString(),style:const TextStyle(color:navy,fontSize:13,height:1.4))),
+          if(widget.isAdmin)const Padding(padding:EdgeInsets.only(top:8),child:Text('Administrador',style:TextStyle(color:blue,fontSize:11,fontWeight:FontWeight.w800))),
+          const Divider(height:23),
+          Row(children:[Icon(Icons.circle,size:10,color:online?Colors.green:muted),const SizedBox(width:7),Expanded(child:Text(online?'Estás en línea':'Estás offline',style:TextStyle(color:online?Colors.green:muted,fontWeight:FontWeight.w800,fontSize:12))),OutlinedButton(onPressed:()=>togglePresence(!online),child:Text(online?'Pasar a offline':'Ponerte en línea'))]),
+          const SizedBox(height:7),SizedBox(width:double.infinity,child:FilledButton.icon(onPressed:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const EditProfilePage())).then((_){if(mounted)setState(()=>profile=load());}),icon:const Icon(Icons.manage_accounts_outlined),label:const Text('Configurar perfil'))),
+        ]));
+      }))),
+      SliverPadding(padding:const EdgeInsets.symmetric(horizontal:14),sliver:SliverList(delegate:SliverChildListDelegate([
+        card(ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.settings_outlined,color:blue),title:const Text('Configuración',style:TextStyle(color:navy,fontWeight:FontWeight.w900)),subtitle:const Text('Datos personales y seguridad'),trailing:const Icon(Icons.chevron_right,color:muted),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>SettingsPage(isAdmin:widget.isAdmin))))),
+        const SizedBox(height:8),
+        if(widget.isAdmin)card(ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.admin_panel_settings_outlined,color:blue),title:const Text('Administración',style:TextStyle(color:navy,fontWeight:FontWeight.w900)),subtitle:const Text('Gestionar usuarios y accesos'),trailing:const Icon(Icons.chevron_right,color:muted),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const AdminPage())))),
+        const SizedBox(height:8),
+        card(ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.logout,color:Colors.red),title:const Text('Cerrar sesión',style:TextStyle(color:Colors.red,fontWeight:FontWeight.w800)),onTap:()=>db.auth.signOut())),
+        const SizedBox(height:20),
       ]))),
     ]);
   }
 }
+class SettingsPage extends StatelessWidget{
+  final bool isAdmin;
+  const SettingsPage({super.key,required this.isAdmin});
+  @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Configuración')),body:ListView(padding:const EdgeInsets.all(15),children:[
+    card(ListTile(leading:const Icon(Icons.badge_outlined,color:blue),title:const Text('Datos personales',style:TextStyle(color:navy,fontWeight:FontWeight.w800)),subtitle:const Text('Nombre, descripción, foto y ubicación'),trailing:const Icon(Icons.chevron_right,color:muted),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const EditProfilePage())))),
+    const SizedBox(height:9),
+    card(ListTile(leading:const Icon(Icons.shield_outlined,color:blue),title:const Text('Seguridad',style:TextStyle(color:navy,fontWeight:FontWeight.w800)),subtitle:const Text('Actualizar tu contraseña'),trailing:const Icon(Icons.chevron_right,color:muted),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const SecurityPage())))),
+    if(isAdmin)...[const SizedBox(height:9),card(ListTile(leading:const Icon(Icons.admin_panel_settings_outlined,color:blue),title:const Text('Administración'),subtitle:const Text('Usuarios y accesos'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const AdminPage()))))],
+  ]));
+}
 class EditProfilePage extends StatefulWidget{const EditProfilePage({super.key});@override State<EditProfilePage> createState()=>_EditProfilePageState();}
-class _EditProfilePageState extends State<EditProfilePage>{final n=TextEditingController(),p=TextEditingController(),m=TextEditingController();bool ready=false;@override void initState(){super.initState();load();}Future<void> load()async{final r=await db.from('cr_profiles').select().eq('user_id',db.auth.currentUser!.id).single();n.text=r['full_name']??'';p.text=r['province']??'';m.text=r['municipality']??'';if(mounted)setState(()=>ready=true);}@override void dispose(){n.dispose();p.dispose();m.dispose();super.dispose();}
- @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Datos personales')),body:ready?ListView(padding:const EdgeInsets.all(17),children:[TextField(controller:n,decoration:const InputDecoration(labelText:'Nombre')),TextField(controller:p,decoration:const InputDecoration(labelText:'Provincia')),TextField(controller:m,decoration:const InputDecoration(labelText:'Municipio')),const SizedBox(height:15),FilledButton(onPressed:()async{await db.from('cr_profiles').update({'full_name':n.text.trim(),'province':p.text.trim(),'municipality':m.text.trim()}).eq('user_id',db.auth.currentUser!.id);if(c.mounted)Navigator.pop(c);},child:const Text('Guardar'))]):const Center(child:CircularProgressIndicator()));}
+class _EditProfilePageState extends State<EditProfilePage>{
+  final n=TextEditingController(),p=TextEditingController(),m=TextEditingController(),d=TextEditingController();
+  bool ready=false,saving=false;String? avatarLocal;
+  @override void initState(){super.initState();load();}
+  Future<void> load()async{final r=await db.from('cr_profiles').select().eq('user_id',db.auth.currentUser!.id).single();n.text=r['full_name']??'';p.text=r['province']??'';m.text=r['municipality']??'';d.text=r['description']??'';if(mounted)setState(()=>ready=true);}
+  @override void dispose(){n.dispose();p.dispose();m.dispose();d.dispose();super.dispose();}
+  @override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Datos personales')),body:ready?ListView(padding:const EdgeInsets.all(17),children:[
+    Center(child:Column(children:[
+      if(avatarLocal!=null)CircleAvatar(radius:43,backgroundImage:FileImage(File(avatarLocal!)))
+      else FutureBuilder<Map<String,dynamic>>(future:db.from('cr_profiles').select('avatar_url').eq('user_id',db.auth.currentUser!.id).single().then((x)=>Map<String,dynamic>.from(x)),builder:(c,s){final url=s.data?['avatar_url']?.toString()??'';return CircleAvatar(radius:43,backgroundColor:pale,backgroundImage:url.isNotEmpty?NetworkImage(url):null,child:url.isEmpty?const Icon(Icons.person_outline,color:blue,size:36):null);}),
+      const SizedBox(height:8),OutlinedButton.icon(onPressed:()async{final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:88);if(x!=null)setState(()=>avatarLocal=x.path);},icon:const Icon(Icons.photo_camera_outlined),label:const Text('Cambiar foto de perfil')),
+    ])),
+    const SizedBox(height:17),TextField(controller:n,decoration:const InputDecoration(labelText:'Nombre y apellidos')),
+    const SizedBox(height:10),TextField(controller:d,minLines:3,maxLines:5,maxLength:180,decoration:const InputDecoration(labelText:'Descripción',hintText:'Cuéntale a la comunidad quién eres…')),
+    const SizedBox(height:10),TextField(controller:p,decoration:const InputDecoration(labelText:'Provincia')),
+    const SizedBox(height:10),TextField(controller:m,decoration:const InputDecoration(labelText:'Municipio')),
+    const SizedBox(height:16),FilledButton(onPressed:saving?null:()async{setState(()=>saving=true);try{String? avatar;if(avatarLocal!=null)avatar=await uploadWebpImage(File(avatarLocal!),'profile-avatars');await db.from('cr_profiles').update({'full_name':n.text.trim(),'province':p.text.trim(),'municipality':m.text.trim(),'description':d.text.trim(),if(avatar!=null)'avatar_url':avatar}).eq('user_id',db.auth.currentUser!.id);if(c.mounted)Navigator.pop(c);}catch(e){if(c.mounted)ScaffoldMessenger.of(c).showSnackBar(SnackBar(content:Text('No se pudo guardar: $e')));}finally{if(mounted)setState(()=>saving=false);}},child:Text(saving?'Guardando…':'Guardar cambios')),
+  ]):const Center(child:CircularProgressIndicator()));
+}
 class SecurityPage extends StatefulWidget{const SecurityPage({super.key});@override State<SecurityPage> createState()=>_SecurityPageState();}
 class _SecurityPageState extends State<SecurityPage>{final p=TextEditingController(),r=TextEditingController();@override void dispose(){p.dispose();r.dispose();super.dispose();}@override Widget build(BuildContext c)=>Scaffold(appBar:AppBar(title:const Text('Seguridad')),body:ListView(padding:const EdgeInsets.all(17),children:[TextField(controller:p,obscureText:true,decoration:const InputDecoration(labelText:'Nueva contraseña')),TextField(controller:r,obscureText:true,decoration:const InputDecoration(labelText:'Repetir contraseña')),const SizedBox(height:15),FilledButton(onPressed:()async{if(p.text.length<8||p.text!=r.text){ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content:Text('Las contraseñas deben coincidir y tener 8 caracteres.')));return;}await db.auth.updateUser(UserAttributes(password:p.text));if(c.mounted)ScaffoldMessenger.of(c).showSnackBar(const SnackBar(content:Text('Contraseña actualizada.')));},child:const Text('Actualizar contraseña'))]));}
 
