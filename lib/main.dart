@@ -1095,6 +1095,7 @@ class _AdminPageState extends State<AdminPage>{
  late Future<List<Map<String,dynamic>>> future;
  @override void initState(){super.initState();future=load();}
  Future<List<Map<String,dynamic>>> load()async{
+   await db.auth.refreshSession();
    final r=await db.functions.invoke('cubared-admin-users',method:HttpMethod.get);
    if(r.status<200||r.status>=300)throw Exception('HTTP ${r.status}: ${r.data}');
    if(r.data is! Map)throw Exception('Respuesta inesperada del servidor: ${r.data}');
