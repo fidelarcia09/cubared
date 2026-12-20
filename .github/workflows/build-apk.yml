@@ -58,7 +58,7 @@ jobs:
           (res / 'values' / 'colors.xml').write_text('''<resources><color name="cubared_launcher_bg">#1769E0</color></resources>''')
           (res / 'drawable' / 'ic_launcher_foreground.xml').write_text('''<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
             <path android:fillColor="#FFFFFFFF" android:pathData="M68,27 C59,21 47,22 38,28 C27,36 23,49 27,62 C31,76 43,85 57,85 C67,85 76,80 82,72 L70,62 C66,68 61,71 55,71 C46,71 40,64 40,54 C40,44 46,37 55,37 C61,37 66,40 70,45 L82,35 C78,31 73,28 68,27 Z"/>
-            <path android:fillColor="#FFBFE0FF" android:pathData="M79,18 L82,25 L90,26 L84,31 L86,39 L79,35 L72,39 L74,31 L68,26 L76,25 Z"/>
+            <path android:fillColor="#FFBFE0FF" android:pathData="M59,40 L47,60 L56,60 L51,76 L69,54 L60,54 L66,40 Z"/>
           </vector>''')
           (res / 'mipmap-anydpi-v26' / 'ic_launcher.xml').write_text('''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/cubared_launcher_bg"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>''')
           (res / 'mipmap-anydpi-v26' / 'ic_launcher_round.xml').write_text('''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/cubared_launcher_bg"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>''')
