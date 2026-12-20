@@ -434,8 +434,9 @@ class _FeedPageState extends State<FeedPage>{
   final posts=List<Map<String,dynamic>>.from(await db.from('cr_posts').select().order('created_at',ascending:false).limit(60));if(posts.isEmpty)return posts;
   final ids=posts.map((p)=>p['author_id']).whereType<String>().toSet().toList(),pids=posts.map((p)=>p['id']).whereType<String>().toList();
   final ps=ids.isEmpty?<Map<String,dynamic>>[]:List<Map<String,dynamic>>.from(await db.from('cr_profiles').select('user_id,full_name,province,avatar_url').inFilter('user_id',ids));
-  final likes=List<Map<String,dynamic>>.from(await db.from('cr_post_likes').select('post_id,user_id').inFilter('post_id',pids));
-  final comments=List<Map<String,dynamic>>.from(await db.from('cr_post_comments').select('post_id').inFilter('post_id',pids));
+  List<Map<String,dynamic>> likes=[], comments=[];
+  try{likes=List<Map<String,dynamic>>.from(await db.from('cr_post_likes').select('post_id,user_id').inFilter('post_id',pids));}catch(_){}
+  try{comments=List<Map<String,dynamic>>.from(await db.from('cr_post_comments').select('post_id').inFilter('post_id',pids));}catch(_){}
   final byId={for(final x in ps)x['user_id']:x},uid=db.auth.currentUser!.id;
   for(final p in posts){p['profile']=byId[p['author_id']]??{};final ls=likes.where((x)=>x['post_id']==p['id']).toList();p['like_count']=ls.length;p['liked_by_me']=ls.any((x)=>x['user_id']==uid);p['comment_count']=comments.where((x)=>x['post_id']==p['id']).length;}
   return posts;
@@ -528,7 +529,7 @@ class _BusinessesPageState extends State<BusinessesPage> {
     return CustomScrollView(slivers: [
       const SliverToBoxAdapter(child: Header('Negocios', 'Escaparates de emprendedores cubanos')),
       SliverToBoxAdapter(child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 13),
+        padding: const EdgeInsets.fromLTRB(0, 0, 0, 13),
         child: Container(
           padding: const EdgeInsets.all(17),
           decoration: BoxDecoration(color: navy, borderRadius: BorderRadius.circular(18)),
@@ -634,8 +635,8 @@ class _BusinessPageState extends State<BusinessPage> {
       return GridView.builder(
         padding: const EdgeInsets.all(16),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
-          childAspectRatio: .68),
+          crossAxisCount: 2, crossAxisSpacing: 8, mainAxisSpacing: 8,
+          childAspectRatio: .54),
         itemCount: rows.length,
         itemBuilder: (context, index) {
           final product = rows[index];
@@ -661,105 +662,39 @@ class _BusinessPageState extends State<BusinessPage> {
 
 class MarketPage extends StatefulWidget { const MarketPage({super.key}); @override State<MarketPage> createState() => _MarketPageState(); }
 class _MarketPageState extends State<MarketPage> {
-  late Future<List<Map<String, dynamic>>> future;
-  int count = 0;
-  @override void initState() { super.initState(); future = load(); }
-  Future<List<Map<String, dynamic>>> load() async {
-    final uid = db.auth.currentUser!.id;
-    final rows = List<Map<String, dynamic>>.from(await db.from('cr_marketplace_products')
-      .select().eq('status', 'active').order('created_at', ascending: false));
-    count = await db.from('cr_marketplace_products').count(CountOption.exact)
-      .eq('owner_id', uid).isFilter('business_id', null);
-    if (rows.isNotEmpty) {
-      final ids = rows.map((p) => p['owner_id']).whereType<String>().toSet().toList();
-      final profiles = List<Map<String,dynamic>>.from(
-        await db.from('cr_profiles').select('user_id,full_name').inFilter('user_id', ids));
-      final byId = {for (final p in profiles) p['user_id']: p};
-      for (final product in rows) {
-        product['profile'] = byId[product['owner_id']] ?? <String,dynamic>{};
-      }
-    }
+  late Future<List<Map<String,dynamic>>> future;
+  String category='Todas';
+  @override void initState(){super.initState();future=load();}
+  Future<List<Map<String,dynamic>>> load() async {
+    final rows=List<Map<String,dynamic>>.from(await db.from('cr_business_products')
+      .select('*, cr_businesses!inner(id,name,category,cover_url,contact_phone,status)')
+      .eq('cr_businesses.status','active').order('created_at',ascending:false));
     return rows;
   }
-  Future<void> deleteProduct(Map<String,dynamic> product) async {
-    final yes=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Eliminar publicación de venta'),content:const Text('Se eliminará permanentemente de Revolico.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Eliminar'))]));
-    if(yes!=true)return;
-    try{
-      final url=product['image_url']?.toString()??'';
-      await db.from('cr_marketplace_products').delete().eq('id',product['id']).eq('owner_id',db.auth.currentUser!.id);
-      if(url.contains('/storage/v1/object/public/cubared-images/')){
-        final path=Uri.decodeComponent(url.split('/storage/v1/object/public/cubared-images/').last);
-        await db.storage.from('cubared-images').remove([path]);
-      }
-      if(mounted)setState(()=>future=load());
-    }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo eliminar: $e')));}
-  }
-  Future<void> add() async {
-    final n = TextEditingController(), p = TextEditingController(), description = TextEditingController();
-    String? local;
-    final ok = await showDialog<bool>(context: context, builder: (d) => StatefulBuilder(builder: (d, setLocal) => AlertDialog(
-      title: const Text('Nueva publicación de venta'),
-      content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        const Text('Completa los datos del producto en este apartado.', style: TextStyle(color: muted, fontSize: 12)),
-        const SizedBox(height: 12),
-        TextField(controller: n, decoration: const InputDecoration(labelText: 'Nombre del producto', prefixIcon: Icon(Icons.inventory_2_outlined))),
-        const SizedBox(height: 10),
-        TextField(controller: p, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Precio en CUP', prefixIcon: Icon(Icons.payments_outlined))),
-        const SizedBox(height: 10),
-        TextField(controller: description, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Descripción', alignLabelWithHint: true)),
-        const SizedBox(height: 10),
-        if (local != null) ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(local!), height: 140, fit: BoxFit.contain)),
-        OutlinedButton.icon(onPressed: () async { final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90); if (x != null) setLocal(() => local = x.path); }, icon: const Icon(Icons.photo_outlined), label: Text(local == null ? 'Añadir foto' : 'Cambiar foto')),
-      ])),
-      actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Publicar producto'))],
-    )));
-    if (ok == true && n.text.trim().isNotEmpty) {
-      try {
-        final imageUrl = local == null ? null : await uploadWebpImage(File(local!), 'marketplace');
-        await db.from('cr_marketplace_products').insert({'owner_id': db.auth.currentUser!.id, 'name': n.text.trim(), 'description': description.text.trim(), 'price': double.tryParse(p.text.trim().replaceAll(',', '.')) ?? 0, 'image_url': imageUrl});
-        if (mounted) setState(() => future = load());
-      } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudo publicar. Las cuentas personales pueden publicar hasta 3 productos. $e'))); }
-    }
-    n.dispose(); p.dispose(); description.dispose();
-  }
-  @override Widget build(BuildContext context) => CustomScrollView(slivers: [
-    const SliverToBoxAdapter(child: Header('Revolico', 'Todos los productos de la comunidad')),
-    SliverToBoxAdapter(child: Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 12), child: Row(children: [
-      Expanded(child: Text('Publicaciones de Ventas: ' + count.toString() + '/3', style: const TextStyle(color: muted, fontSize: 11))),
-      FilledButton.icon(onPressed: add, icon: const Icon(Icons.add), label: const Text('Publicar')),
-    ]))),
-    SliverToBoxAdapter(child: FutureBuilder<List<Map<String, dynamic>>>(future: future, builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-      if (snapshot.hasError) return empty('No se pudo cargar Revolico', 'Vuelve a intentarlo.');
-      final rows = snapshot.data ?? [];
-      if (rows.isEmpty) return empty('Sin productos por ahora', 'Publica el primero.');
-      return Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 16), child: GridView.builder(
-        shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12,
-          childAspectRatio: .82),
-        itemCount: rows.length,
-        itemBuilder: (context, index) {
-          final product = rows[index];
-          final profile = (product['profile'] as Map<String, dynamic>?) ?? {};
-          return card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(height: 118, width: double.infinity, child:
-              product['image_url'] != null && product['image_url'].toString().isNotEmpty
-                ? GestureDetector(onTap: () => showImageViewer(context, product['image_url'].toString()), child: Container(color: bg, child: Image.network(product['image_url'].toString(), width: double.infinity, height: 118, fit: BoxFit.contain, errorBuilder: (_,__,___) => const Icon(Icons.broken_image_outlined, color: muted))))
-                : Container(color: pale, child: const Icon(Icons.inventory_2_outlined, color: blue, size: 34)))),
-            const SizedBox(height: 8),
-            Text(product['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
-            Text(product['description']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10, height: 1.2)),
-            const SizedBox(height: 4),
-            Text(product['price'].toString() + ' CUP', style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
-            if(product['owner_id']==db.auth.currentUser!.id) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => deleteProduct(product), icon: const Icon(Icons.delete_outline,size:16), label: const Text('Eliminar',style:TextStyle(fontSize:10)))),
-            const Spacer(),
-            SizedBox(width: double.infinity, height: 34, child: FilledButton(onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), profile['full_name']?.toString() ?? 'Vendedor'), child: const Text('Comprar', style: TextStyle(fontSize: 11)))),
-          ]));
-        },
-      ));
-    })),
-  ]);
+  @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(
+    future:future,builder:(context,snapshot){
+      if(snapshot.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());
+      if(snapshot.hasError)return Column(children:[empty('No se pudo cargar Revolico','Inténtalo de nuevo.'),TextButton(onPressed:()=>setState(()=>future=load()),child:const Text('Reintentar'))]);
+      final rows=snapshot.data??[];
+      final cats=<String>{'Todas',...rows.map((p)=>(p['category']??(p['cr_businesses']?['category']??'General')).toString())}.toList();
+      final filtered=category=='Todas'?rows:rows.where((p)=>(p['category']??(p['cr_businesses']?['category']??'General')).toString()==category).toList();
+      return CustomScrollView(slivers:[
+        const SliverToBoxAdapter(child:Header('Revolico','Productos disponibles en las tiendas')),
+        SliverToBoxAdapter(child:SizedBox(height:48,child:ListView.separated(scrollDirection:Axis.horizontal,padding:const EdgeInsets.symmetric(horizontal:10),itemCount:cats.length,separatorBuilder:(_,__)=>const SizedBox(width:7),itemBuilder:(c,i)=>ChoiceChip(label:Text(cats[i]),selected:category==cats[i],onSelected:(_)=>setState(()=>category=cats[i]),selectedColor:pale,labelStyle:TextStyle(color:category==cats[i]?blue:navy,fontWeight:FontWeight.w700))))),
+        if(filtered.isEmpty)SliverToBoxAdapter(child:empty('No hay productos en esta categoría','Los productos publicados por las tiendas aparecerán aquí.')),
+        SliverPadding(padding:const EdgeInsets.fromLTRB(8,8,8,18),sliver:SliverGrid(delegate:SliverChildBuilderDelegate((context,index){
+          final p=filtered[index],store=(p['cr_businesses'] as Map<String,dynamic>?)??{},owner=p['owner_id'].toString(),img=p['image_url']?.toString()??'';
+          return card(Padding(padding:const EdgeInsets.all(8),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            ClipRRect(borderRadius:BorderRadius.circular(10),child:SizedBox(height:112,width:double.infinity,child:img.isEmpty?Container(color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:32)):GestureDetector(onTap:()=>showImageViewer(context,img),child:Container(color:bg,child:Image.network(img,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Icon(Icons.broken_image_outlined,color:muted)))))),
+            const SizedBox(height:7),Text(p['name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:13)),
+            Text(p['description']?.toString()??'',maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:10)),
+            Text((p['price']??0).toString()+' CUP',style:const TextStyle(color:blue,fontWeight:FontWeight.w900,fontSize:12)),
+            Text(store['name']?.toString()??'Tienda',maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:10)),
+            const Spacer(),SizedBox(width:double.infinity,height:34,child:FilledButton(onPressed:owner==db.auth.currentUser!.id?null:()=>openPrivateChat(context,owner,store['name']?.toString()??'Tienda'),child:const Text('Comprar',style:TextStyle(fontSize:11))))
+          ])));
+        },childCount:filtered.length),gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,crossAxisSpacing:8,mainAxisSpacing:8,childAspectRatio:.54)))
+      ]);
+    });
 }
 class ChatsPage extends StatefulWidget{const ChatsPage({super.key});@override State<ChatsPage> createState()=>_ChatsPageState();}
 class _ChatsPageState extends State<ChatsPage>{
