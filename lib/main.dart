@@ -305,40 +305,17 @@ class Brand extends StatelessWidget {
   Widget build(BuildContext c) => Container(
     width:size,height:size,
     decoration:BoxDecoration(
-      gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF4AA7FF),Color(0xFF1769D2),Color(0xFF0C438F)]),
+      gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF43A0FF),Color(0xFF1769E0),Color(0xFF104BA8)]),
       borderRadius:BorderRadius.circular(size*.30),
-      boxShadow:[BoxShadow(color:blue.withValues(alpha:.22),blurRadius:15,offset:const Offset(0,6))],
+      boxShadow:[BoxShadow(color:blue.withValues(alpha:.22),blurRadius:17,offset:const Offset(0,7))],
     ),
-    child:CustomPaint(painter:_CaimanMarkPainter()),
+    child:Stack(alignment:Alignment.center,children:[
+      Container(width:size*.70,height:size*.70,decoration:BoxDecoration(border:Border.all(color:Colors.white.withValues(alpha:.92),width:size*.075),borderRadius:BorderRadius.circular(size*.25))),
+      Positioned(left:size*.23,top:size*.20,child:Container(width:size*.15,height:size*.15,decoration:const BoxDecoration(color:Color(0xFFBFE0FF),shape:BoxShape.circle))),
+      Positioned(right:size*.18,bottom:size*.19,child:Container(width:size*.17,height:size*.17,decoration:const BoxDecoration(color:Colors.white,shape:BoxShape.circle))),
+      Icon(Icons.bolt_rounded,color:Colors.white,size:size*.43),
+    ]),
   );
-}
-class _CaimanMarkPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas,Size size){
-    canvas.save();canvas.scale(size.width/100,size.height/100);
-    final white=Paint()..color=Colors.white;
-    final pale=Paint()..color=const Color(0xFFBFE0FF);
-    final navyPaint=Paint()..color=const Color(0xFF104B9A);
-    final head=Path()
-      ..moveTo(13,38)..lineTo(20,31)..lineTo(24,17)..lineTo(34,29)
-      ..lineTo(44,15)..lineTo(51,28)..lineTo(62,17)..lineTo(67,31)
-      ..lineTo(81,34)..quadraticBezierTo(94,37,94,50)
-      ..lineTo(94,66)..quadraticBezierTo(92,82,74,84)
-      ..lineTo(23,84)..quadraticBezierTo(7,82,7,66)
-      ..lineTo(7,53)..quadraticBezierTo(7,42,13,38)..close();
-    canvas.drawPath(head,white);
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(13,53,74,25),const Radius.circular(11)),pale);
-    canvas.drawCircle(const Offset(34,47),7,navyPaint);
-    canvas.drawCircle(const Offset(66,47),7,navyPaint);
-    canvas.drawCircle(const Offset(32,44),2.2,white);
-    canvas.drawCircle(const Offset(64,44),2.2,white);
-    canvas.drawCircle(const Offset(28,63),2.5,navyPaint);
-    canvas.drawCircle(const Offset(72,63),2.5,navyPaint);
-    canvas.drawPath(Path()..moveTo(30,72)..quadraticBezierTo(50,80,70,72),
-      Paint()..color=navyPaint.color..style=PaintingStyle.stroke..strokeWidth=3..strokeCap=StrokeCap.round);
-    canvas.restore();
-  }
-  @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
 class MainShell extends StatefulWidget { final bool isAdmin; const MainShell({super.key,required this.isAdmin}); @override State<MainShell> createState()=>_MainShellState(); }
 class _MainShellState extends State<MainShell> {
@@ -506,8 +483,8 @@ class _FeedPageState extends State<FeedPage>{
  Padding(padding:const EdgeInsets.fromLTRB(13,12,8,8),child:Row(children:[InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>PublicProfilePage(userId:p['author_id'].toString()))),child:CircleAvatar(radius:21,backgroundColor:pale,child:Text(name[0].toUpperCase(),style:const TextStyle(color:blue,fontWeight:FontWeight.w900)))),const SizedBox(width:10),Expanded(child:InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>PublicProfilePage(userId:p['author_id'].toString()))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(name,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:13)),Text((pr['province']??'Cuba').toString()+' · '+_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))]))),if(p['author_id']==db.auth.currentUser!.id)IconButton(onPressed:()=>_deletePost(p),icon:const Icon(Icons.more_horiz,color:muted))])),
  if((p['body']?.toString()??'').isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(13,0,13,10),child:Text(p['body'].toString(),style:const TextStyle(color:navy,height:1.4,fontSize:14))),
  if(img.isNotEmpty)GestureDetector(onTap:()=>showImageViewer(c,img),child:Container(width:MediaQuery.sizeOf(c).width,color:bg,constraints:const BoxConstraints(maxHeight:520),child:Image.network(img,width:MediaQuery.sizeOf(c).width,fit:BoxFit.fitWidth,errorBuilder:(_,__,___)=>const SizedBox(height:120,child:Center(child:Icon(Icons.broken_image_outlined,color:muted,size:32)))))),
- Padding(padding:const EdgeInsets.fromLTRB(13,8,13,3),child:Row(children:[const Icon(Icons.thumb_up,color:blue,size:15),const SizedBox(width:5),Text((p['like_count']??0).toString(),style:const TextStyle(color:muted,fontSize:11)),const Spacer(),Text((p['comment_count']??0).toString()+' comentarios',style:const TextStyle(color:muted,fontSize:11))])),
- const Divider(height:1,color:Color(0xFFE9EDF3)),Row(children:[Expanded(child:TextButton.icon(onPressed:()=>toggleLike(p),icon:Icon(liked?Icons.thumb_up:Icons.thumb_up_outlined,color:liked?blue:muted,size:18),label:Text('Me gusta',style:TextStyle(color:liked?blue:muted,fontSize:12)))),Expanded(child:TextButton.icon(onPressed:()=>openComments(p),icon:const Icon(Icons.mode_comment_outlined,color:muted,size:18),label:const Text('Comentar',style:TextStyle(color:muted,fontSize:12)))),Expanded(child:TextButton.icon(onPressed:()=>sharePost(p),icon:const Icon(Icons.share_outlined,color:muted,size:18),label:const Text('Compartir',style:TextStyle(color:muted,fontSize:12))))])
+ Padding(padding:const EdgeInsets.fromLTRB(13,8,13,7),child:Row(children:[const Icon(Icons.thumb_up,color:blue,size:15),const SizedBox(width:5),Text((p['like_count']??0).toString(),style:const TextStyle(color:muted,fontSize:11,fontWeight:FontWeight.w700)),const Spacer(),InkWell(onTap:()=>openComments(p),child:Text((p['comment_count']??0).toString()+' comentarios',style:const TextStyle(color:muted,fontSize:11)))])),
+ const Divider(height:1,color:Color(0xFFE9EDF3)),Row(children:[Expanded(child:TextButton.icon(style:TextButton.styleFrom(padding:const EdgeInsets.symmetric(vertical:11),shape:const RoundedRectangleBorder()),onPressed:()=>toggleLike(p),icon:Icon(liked?Icons.thumb_up:Icons.thumb_up_outlined,color:liked?blue:muted,size:18),label:Text('Me gusta',style:TextStyle(color:liked?blue:muted,fontSize:12,fontWeight:FontWeight.w700)))),Expanded(child:TextButton.icon(style:TextButton.styleFrom(padding:const EdgeInsets.symmetric(vertical:11),shape:const RoundedRectangleBorder()),onPressed:()=>openComments(p),icon:const Icon(Icons.mode_comment_outlined,color:muted,size:18),label:const Text('Comentar',style:TextStyle(color:muted,fontSize:12,fontWeight:FontWeight.w700)))),Expanded(child:TextButton.icon(style:TextButton.styleFrom(padding:const EdgeInsets.symmetric(vertical:11),shape:const RoundedRectangleBorder()),onPressed:()=>sharePost(p),icon:const Icon(Icons.share_outlined,color:muted,size:18),label:const Text('Compartir',style:TextStyle(color:muted,fontSize:12,fontWeight:FontWeight.w700))))])
  ]));}).toList());}))]);}
 String _ago(dynamic v){final d=DateTime.tryParse(v?.toString()??'')?.toLocal();if(d==null)return '';final n=DateTime.now().difference(d);if(n.inMinutes<1)return 'Ahora';if(n.inHours<1)return 'Hace '+n.inMinutes.toString()+' min';if(n.inDays<1)return 'Hace '+n.inHours.toString()+' h';return 'Hace '+n.inDays.toString()+' días';}
 
@@ -719,7 +696,7 @@ class _BusinessPageState extends State<BusinessPage>{
         Container(
           height:178,width:double.infinity,color:pale,
           child:(widget.business['cover_url']??'').toString().isNotEmpty
-            ?Image.network(widget.business['cover_url'].toString(),width:double.infinity,height:178,fit:BoxFit.contain,
+            ?Image.network(widget.business['cover_url'].toString(),width:double.infinity,height:178,fit:BoxFit.cover,
               errorBuilder:(_,__,___)=>const Center(child:Icon(Icons.panorama_outlined,color:blue,size:38)))
             :const Center(child:Icon(Icons.storefront_rounded,color:blue,size:42)),
         ),
@@ -1072,7 +1049,7 @@ class _AccountPageState extends State<AccountPage> {
       SliverPadding(padding:const EdgeInsets.symmetric(horizontal:14),sliver:SliverList(delegate:SliverChildListDelegate([
         card(ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.settings_outlined,color:blue),title:const Text('Configuración',style:TextStyle(color:navy,fontWeight:FontWeight.w900)),subtitle:const Text('Datos personales y seguridad'),trailing:const Icon(Icons.chevron_right,color:muted),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>SettingsPage(isAdmin:widget.isAdmin))))),
         const SizedBox(height:8),
-        if(widget.isAdmin)card(ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.admin_panel_settings_outlined,color:blue),title:const Text('Administración',style:TextStyle(color:navy,fontWeight:FontWeight.w900)),subtitle:const Text('Gestionar usuarios y accesos'),trailing:const Icon(Icons.chevron_right,color:muted),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const AdminPage())))),
+        card(ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.admin_panel_settings_outlined,color:blue),title:const Text('Administración',style:TextStyle(color:navy,fontWeight:FontWeight.w900)),subtitle:Text(widget.isAdmin?'Gestionar usuarios y accesos':'Acceso reservado a administradores'),trailing:const Icon(Icons.chevron_right,color:muted),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const AdminPage())))),
         const SizedBox(height:8),
         card(ListTile(contentPadding:EdgeInsets.zero,leading:const Icon(Icons.logout,color:Colors.red),title:const Text('Cerrar sesión',style:TextStyle(color:Colors.red,fontWeight:FontWeight.w800)),onTap:()=>db.auth.signOut())),
         const SizedBox(height:20),
