@@ -443,7 +443,7 @@ class _FeedPageState extends State<FeedPage>{
   return posts;
  }
  Future<void> refresh()async{if(mounted)setState(()=>future=load());}
- Future<void> toggleLike(Map<String,dynamic> p)async{final uid=db.auth.currentUser!.id,was=p['liked_by_me']==true;setState(()=>{p['liked_by_me']=!was,p['like_count']=((p['like_count'] as num?)?.toInt()??0)+(was?-1:1)});try{if(was){await db.from('cr_post_likes').delete().eq('post_id',p['id']).eq('user_id',uid);}else{await db.from('cr_post_likes').insert({'post_id':p['id'],'user_id':uid});}}catch(e){if(mounted)setState(()=>{p['liked_by_me']=was,p['like_count']=((p['like_count'] as num?)?.toInt()??0)+(was?1:-1)});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo dar Me gusta: '+e.toString())));}}
+ Future<void> toggleLike(Map<String,dynamic> p)async{final uid=db.auth.currentUser!.id,was=p['liked_by_me']==true;setState((){p['liked_by_me']=!was;p['like_count']=((p['like_count'] as num?)?.toInt()??0)+(was?-1:1);});try{if(was){await db.from('cr_post_likes').delete().eq('post_id',p['id']).eq('user_id',uid);}else{await db.from('cr_post_likes').insert({'post_id':p['id'],'user_id':uid});}}catch(e){if(mounted)setState((){p['liked_by_me']=was;p['like_count']=((p['like_count'] as num?)?.toInt()??0)+(was?1:-1);});if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo dar Me gusta: '+e.toString())));}}
  Future<void> openComments(Map<String,dynamic> p)async{
   final ctl=TextEditingController();List<Map<String,dynamic>> rows=[];Map<String,Map<String,dynamic>> people={};bool sending=false;
   Future<void> loadComments()async{rows=List<Map<String,dynamic>>.from(await db.from('cr_post_comments').select().eq('post_id',p['id']).order('created_at'));final ids=rows.map((x)=>x['user_id']).whereType<String>().toSet().toList();final ps=ids.isEmpty?<Map<String,dynamic>>[]:List<Map<String,dynamic>>.from(await db.from('cr_profiles').select('user_id,full_name').inFilter('user_id',ids));people={for(final x in ps)x['user_id'].toString():x};}
@@ -806,7 +806,24 @@ class _ChatsPageState extends State<ChatsPage> {
       Expanded(child:FilledButton(onPressed:()=>setState(()=>section=1),style:FilledButton.styleFrom(backgroundColor:section==1?blue:Colors.white,foregroundColor:section==1?Colors.white:navy),child:const Text('Amigos'))),
     ])))),
     if(section==0) SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(12,0,12,12),child:FilledButton.icon(onPressed:()async{
-      final data=await loadFriends();final uid=db.auth.currentUser!.id;final ids=data['requests']!.where((r)=>r['status']=='accepted').map((r)=>r['sender_id']==uid?r['receiver_id'].toString():r['sender_id'].toString()).toSet();final people=data['people']!.where((p)=>ids.contains(p['user_id'].toString())).toList();if(!context.mounted)return;final person=await showModalBottomSheet<Map<String,dynamic>>(context:context,builder:(x)=>people.isEmpty?const SizedBox(height:180,child:Center(child:Text('Agrega amigos en Social para iniciar un chat.'))):ListView(children:[const ListTile(title:Text('Nuevo chat · Amigos',style:TextStyle(fontWeight:FontWeight.w900))),...people.map((p)=>ListTile(leading:const CircleAvatar(backgroundColor:pale,child:Icon(Icons.person,color:blue)),title:Text(p['full_name']?.toString()??'Usuario'),subtitle:Text(p['province']?.toString()??''),onTap:()=>Navigator.pop(x,p))]));
+      final data=await loadFriends();
+      final uid=db.auth.currentUser!.id;
+      final ids=data['requests']!.where((r)=>r['status']=='accepted')
+        .map((r)=>r['sender_id']==uid?r['receiver_id'].toString():r['sender_id'].toString()).toSet();
+      final people=data['people']!.where((p)=>ids.contains(p['user_id'].toString())).toList();
+      if(!context.mounted)return;
+      final person=await showModalBottomSheet<Map<String,dynamic>>(context:context,builder:(x){
+        if(people.isEmpty)return const SizedBox(height:180,child:Center(child:Text('Agrega amigos en Social para iniciar un chat.')));
+        return ListView(children:[
+          const ListTile(title:Text('Nuevo chat · Amigos',style:TextStyle(fontWeight:FontWeight.w900))),
+          ...people.map((p)=>ListTile(
+            leading:const CircleAvatar(backgroundColor:pale,child:Icon(Icons.person,color:blue)),
+            title:Text(p['full_name']?.toString()??'Usuario'),
+            subtitle:Text(p['province']?.toString()??''),
+            onTap:()=>Navigator.pop(x,p),
+          )),
+        ]);
+      });
       if(person!=null)await startChat(person);
     },icon:const Icon(Icons.edit_square),label:const Text('Nuevo chat')))),
     if(section==0) SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:chatsFuture,builder:(c,s){
