@@ -303,20 +303,42 @@ class Brand extends StatelessWidget {
   const Brand({super.key, this.size = 48});
   @override
   Widget build(BuildContext c) => Container(
-    width: size, height: size,
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: [Color(0xFF43A0FF), Color(0xFF1769E0), Color(0xFF104BA8)]),
-      borderRadius: BorderRadius.circular(size * .30),
-      boxShadow: [BoxShadow(color: blue.withValues(alpha: .22), blurRadius: 17, offset: const Offset(0, 7))],
+    width:size,height:size,
+    decoration:BoxDecoration(
+      gradient:const LinearGradient(begin:Alignment.topLeft,end:Alignment.bottomRight,colors:[Color(0xFF4AA7FF),Color(0xFF1769D2),Color(0xFF0C438F)]),
+      borderRadius:BorderRadius.circular(size*.30),
+      boxShadow:[BoxShadow(color:blue.withValues(alpha:.22),blurRadius:15,offset:const Offset(0,6))],
     ),
-    child: Stack(alignment: Alignment.center, children: [
-      Container(width:size*.70,height:size*.70,decoration:BoxDecoration(border:Border.all(color:Colors.white.withValues(alpha:.92),width:size*.075),borderRadius:BorderRadius.circular(size*.25))),
-      Positioned(left:size*.23,top:size*.20,child:Container(width:size*.15,height:size*.15,decoration:const BoxDecoration(color:Color(0xFFBFE0FF),shape:BoxShape.circle))),
-      Positioned(right:size*.18,bottom:size*.19,child:Container(width:size*.17,height:size*.17,decoration:const BoxDecoration(color:Colors.white,shape:BoxShape.circle))),
-      Icon(Icons.bolt_rounded,color:Colors.white,size:size*.43),
-    ]),
+    child:CustomPaint(painter:_CaimanMarkPainter()),
   );
+}
+class _CaimanMarkPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas,Size size){
+    canvas.save();canvas.scale(size.width/100,size.height/100);
+    final white=Paint()..color=Colors.white;
+    final pale=Paint()..color=const Color(0xFFBFE0FF);
+    final navyPaint=Paint()..color=const Color(0xFF104B9A);
+    final head=Path()
+      ..moveTo(13,38)..lineTo(20,31)..lineTo(24,17)..lineTo(34,29)
+      ..lineTo(44,15)..lineTo(51,28)..lineTo(62,17)..lineTo(67,31)
+      ..lineTo(81,34)..quadraticBezierTo(94,37,94,50)
+      ..lineTo(94,66)..quadraticBezierTo(92,82,74,84)
+      ..lineTo(23,84)..quadraticBezierTo(7,82,7,66)
+      ..lineTo(7,53)..quadraticBezierTo(7,42,13,38)..close();
+    canvas.drawPath(head,white);
+    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(13,53,74,25),const Radius.circular(11)),pale);
+    canvas.drawCircle(const Offset(34,47),7,navyPaint);
+    canvas.drawCircle(const Offset(66,47),7,navyPaint);
+    canvas.drawCircle(const Offset(32,44),2.2,white);
+    canvas.drawCircle(const Offset(64,44),2.2,white);
+    canvas.drawCircle(const Offset(28,63),2.5,navyPaint);
+    canvas.drawCircle(const Offset(72,63),2.5,navyPaint);
+    canvas.drawPath(Path()..moveTo(30,72)..quadraticBezierTo(50,80,70,72),
+      Paint()..color=navyPaint.color..style=PaintingStyle.stroke..strokeWidth=3..strokeCap=StrokeCap.round);
+    canvas.restore();
+  }
+  @override bool shouldRepaint(covariant CustomPainter oldDelegate)=>false;
 }
 class MainShell extends StatefulWidget { final bool isAdmin; const MainShell({super.key,required this.isAdmin}); @override State<MainShell> createState()=>_MainShellState(); }
 class _MainShellState extends State<MainShell> {
@@ -483,7 +505,7 @@ class _FeedPageState extends State<FeedPage>{
  @override Widget build(BuildContext c)=>CustomScrollView(slivers:[const SliverToBoxAdapter(child:Header('Inicio','Lo que comparte la comunidad cubana')),SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(12,0,12,10),child:InkWell(onTap:add,child:card(const Row(children:[Icon(Icons.edit_outlined,color:blue),SizedBox(width:10),Text('Comparte algo con la comunidad...',style:TextStyle(color:muted,fontSize:13))]))))),SliverToBoxAdapter(child:FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(c,s){if(s.connectionState==ConnectionState.waiting)return const Center(child:CircularProgressIndicator());if(s.hasError)return Column(children:[empty('No se pudo cargar','Comprueba tu conexión.'),TextButton(onPressed:refresh,child:const Text('Reintentar'))]);final rows=s.data??[];if(rows.isEmpty)return empty('Todavía no hay publicaciones','Sé el primero en compartir.');return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:rows.map((p){final pr=(p['profile'] as Map<String,dynamic>?)??{};final img=p['image_url']?.toString()??'';final name=pr['full_name']?.toString().isNotEmpty==true?pr['full_name'].toString():'Usuario CubaRed';final liked=p['liked_by_me']==true;return Container(width:double.infinity,margin:const EdgeInsets.only(bottom:7),color:Colors.white,child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
  Padding(padding:const EdgeInsets.fromLTRB(13,12,8,8),child:Row(children:[InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>PublicProfilePage(userId:p['author_id'].toString()))),child:CircleAvatar(radius:21,backgroundColor:pale,child:Text(name[0].toUpperCase(),style:const TextStyle(color:blue,fontWeight:FontWeight.w900)))),const SizedBox(width:10),Expanded(child:InkWell(onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>PublicProfilePage(userId:p['author_id'].toString()))),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(name,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:13)),Text((pr['province']??'Cuba').toString()+' · '+_ago(p['created_at']),style:const TextStyle(color:muted,fontSize:10))]))),if(p['author_id']==db.auth.currentUser!.id)IconButton(onPressed:()=>_deletePost(p),icon:const Icon(Icons.more_horiz,color:muted))])),
  if((p['body']?.toString()??'').isNotEmpty)Padding(padding:const EdgeInsets.fromLTRB(13,0,13,10),child:Text(p['body'].toString(),style:const TextStyle(color:navy,height:1.4,fontSize:14))),
- if(img.isNotEmpty)GestureDetector(onTap:()=>showImageViewer(c,img),child:Container(width:MediaQuery.sizeOf(c).width,color:bg,constraints:const BoxConstraints(maxHeight:520),child:Image.network(img,width:MediaQuery.sizeOf(c).width,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox(height:120,child:Center(child:Icon(Icons.broken_image_outlined,color:muted,size:32)))))),
+ if(img.isNotEmpty)GestureDetector(onTap:()=>showImageViewer(c,img),child:Container(width:MediaQuery.sizeOf(c).width,color:bg,constraints:const BoxConstraints(maxHeight:520),child:Image.network(img,width:MediaQuery.sizeOf(c).width,fit:BoxFit.fitWidth,errorBuilder:(_,__,___)=>const SizedBox(height:120,child:Center(child:Icon(Icons.broken_image_outlined,color:muted,size:32)))))),
  Padding(padding:const EdgeInsets.fromLTRB(13,8,13,3),child:Row(children:[const Icon(Icons.thumb_up,color:blue,size:15),const SizedBox(width:5),Text((p['like_count']??0).toString(),style:const TextStyle(color:muted,fontSize:11)),const Spacer(),Text((p['comment_count']??0).toString()+' comentarios',style:const TextStyle(color:muted,fontSize:11))])),
  const Divider(height:1,color:Color(0xFFE9EDF3)),Row(children:[Expanded(child:TextButton.icon(onPressed:()=>toggleLike(p),icon:Icon(liked?Icons.thumb_up:Icons.thumb_up_outlined,color:liked?blue:muted,size:18),label:Text('Me gusta',style:TextStyle(color:liked?blue:muted,fontSize:12)))),Expanded(child:TextButton.icon(onPressed:()=>openComments(p),icon:const Icon(Icons.mode_comment_outlined,color:muted,size:18),label:const Text('Comentar',style:TextStyle(color:muted,fontSize:12)))),Expanded(child:TextButton.icon(onPressed:()=>sharePost(p),icon:const Icon(Icons.share_outlined,color:muted,size:18),label:const Text('Compartir',style:TextStyle(color:muted,fontSize:12))))])
  ]));}).toList());}))]);}
@@ -582,146 +604,190 @@ class _BusinessesPageState extends State<BusinessesPage> {
   }
 }
 class BusinessPage extends StatefulWidget {
-  final Map<String, dynamic> business;
-  const BusinessPage({super.key, required this.business});
-  @override State<BusinessPage> createState() => _BusinessPageState();
+  final Map<String,dynamic> business;
+  const BusinessPage({super.key,required this.business});
+  @override State<BusinessPage> createState()=>_BusinessPageState();
 }
-class _BusinessPageState extends State<BusinessPage> {
-  late Future<List<Map<String, dynamic>>> future;
-  @override void initState() { super.initState(); future = load(); }
-  Future<List<Map<String, dynamic>>> load() async => List<Map<String, dynamic>>.from(
-    await db.from('cr_business_products').select().eq('business_id', widget.business['id']).order('created_at', ascending: false));
-  Future<void> editStore() async {
-    final name=TextEditingController(text:widget.business['name']?.toString()??''), desc=TextEditingController(text:widget.business['description']?.toString()??''), phone=TextEditingController(text:widget.business['contact_phone']?.toString()??'');
-    String? local;
+class _BusinessPageState extends State<BusinessPage>{
+  late Future<List<Map<String,dynamic>>> future;
+  @override void initState(){super.initState();future=load();}
+  Future<List<Map<String,dynamic>>> load()async=>List<Map<String,dynamic>>.from(await db.from('cr_business_products').select().eq('business_id',widget.business['id']).order('created_at',ascending:false));
+  Future<void> editStore()async{
+    final name=TextEditingController(text:widget.business['name']?.toString()??'');
+    final desc=TextEditingController(text:widget.business['description']?.toString()??'');
+    final phone=TextEditingController(text:widget.business['contact_phone']?.toString()??'');
+    final category=TextEditingController(text:widget.business['category']?.toString()??'');
+    final province=TextEditingController(text:widget.business['province']?.toString()??'');
+    final municipality=TextEditingController(text:widget.business['municipality']?.toString()??'');
+    String? logoLocal,coverLocal;
     final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(d,setLocal)=>AlertDialog(
-      title:const Text('Ajustes de la tienda'),
-      content:SingleChildScrollView(child:Column(mainAxisSize:MainAxisSize.min,children:[
-        TextField(controller:name,decoration:const InputDecoration(labelText:'Nombre de la tienda')),
+      title:const Text('Editar tienda'),
+      content:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,mainAxisSize:MainAxisSize.min,children:[
+        TextField(controller:name,decoration:const InputDecoration(labelText:'Nombre de la tienda',prefixIcon:Icon(Icons.storefront_outlined))),
+        const SizedBox(height:9),TextField(controller:category,decoration:const InputDecoration(labelText:'Categoría',prefixIcon:Icon(Icons.category_outlined))),
         const SizedBox(height:9),TextField(controller:desc,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Descripción')),
-        const SizedBox(height:9),TextField(controller:phone,keyboardType:TextInputType.phone,decoration:const InputDecoration(labelText:'Número de contacto')),
-        const SizedBox(height:9),if(local!=null)Image.file(File(local!),height:110,fit:BoxFit.cover),
-        OutlinedButton.icon(onPressed:()async{final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:90);if(x!=null)setLocal(()=>local=x.path);},icon:const Icon(Icons.photo_outlined),label:const Text('Cambiar foto de portada'))
+        const SizedBox(height:9),TextField(controller:phone,keyboardType:TextInputType.phone,decoration:const InputDecoration(labelText:'WhatsApp')),
+        const SizedBox(height:9),TextField(controller:province,decoration:const InputDecoration(labelText:'Provincia')),
+        const SizedBox(height:9),TextField(controller:municipality,decoration:const InputDecoration(labelText:'Municipio')),
+        const SizedBox(height:14),const Text('Foto principal de la tienda',style:TextStyle(color:navy,fontWeight:FontWeight.w800)),
+        const SizedBox(height:6),
+        if(logoLocal!=null)ClipRRect(borderRadius:BorderRadius.circular(15),child:Image.file(File(logoLocal!),width:88,height:88,fit:BoxFit.cover))
+        else if((widget.business['logo_url']??'').toString().isNotEmpty)ClipRRect(borderRadius:BorderRadius.circular(15),child:Image.network(widget.business['logo_url'].toString(),width:88,height:88,fit:BoxFit.cover)),
+        OutlinedButton.icon(onPressed:()async{final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:88);if(x!=null)setLocal(()=>logoLocal=x.path);},icon:const Icon(Icons.photo_camera_outlined),label:const Text('Cambiar foto principal')),
+        const SizedBox(height:12),const Text('Imagen de portada',style:TextStyle(color:navy,fontWeight:FontWeight.w800)),
+        const SizedBox(height:6),
+        if(coverLocal!=null)ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.file(File(coverLocal!),width:double.infinity,height:85,fit:BoxFit.contain))
+        else if((widget.business['cover_url']??'').toString().isNotEmpty)ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.network(widget.business['cover_url'].toString(),width:double.infinity,height:85,fit:BoxFit.contain)),
+        OutlinedButton.icon(onPressed:()async{final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:88);if(x!=null)setLocal(()=>coverLocal=x.path);},icon:const Icon(Icons.panorama_outlined),label:const Text('Cambiar portada')),
       ])),
-      actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Guardar'))]
+      actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Guardar cambios'))],
     )));
     if(ok==true){
       try{
-        String? cover=widget.business['cover_url']?.toString();
-        if(local!=null)cover=await uploadWebpImage(File(local!),'store-covers');
-        await db.from('cr_businesses').update({'name':name.text.trim(),'description':desc.text.trim(),'contact_phone':phone.text.trim(),'cover_url':cover}).eq('id',widget.business['id']).eq('owner_id',db.auth.currentUser!.id);
-        widget.business['name']=name.text.trim();widget.business['description']=desc.text.trim();widget.business['contact_phone']=phone.text.trim();widget.business['cover_url']=cover;
+        String? logo=widget.business['logo_url']?.toString(),cover=widget.business['cover_url']?.toString();
+        if(logoLocal!=null)logo=await uploadWebpImage(File(logoLocal!),'store-logos');
+        if(coverLocal!=null)cover=await uploadWebpImage(File(coverLocal!),'store-covers');
+        final values={'name':name.text.trim(),'category':category.text.trim(),'description':desc.text.trim(),'contact_phone':phone.text.trim(),'province':province.text.trim(),'municipality':municipality.text.trim(),'logo_url':logo,'cover_url':cover};
+        await db.from('cr_businesses').update(values).eq('id',widget.business['id']).eq('owner_id',db.auth.currentUser!.id);
+        widget.business.addAll(values);
         if(mounted)setState(()=>future=load());
-      }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudieron guardar los ajustes: $e')));}
+        if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tienda actualizada.')));
+      }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudieron guardar los cambios: $e')));}
     }
-    name.dispose();desc.dispose();phone.dispose();
+    name.dispose();desc.dispose();phone.dispose();category.dispose();province.dispose();municipality.dispose();
   }
-  Future<void> deleteBusinessProduct(Map<String,dynamic> product) async {
+  Future<void> deleteBusinessProduct(Map<String,dynamic> product)async{
     final yes=await showDialog<bool>(context:context,builder:(d)=>AlertDialog(title:const Text('Eliminar producto'),content:const Text('El producto se eliminará permanentemente de la tienda.'),actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Eliminar'))]));
     if(yes!=true)return;
     try{
       final url=product['image_url']?.toString()??'';
       await db.from('cr_business_products').delete().eq('id',product['id']).eq('owner_id',db.auth.currentUser!.id);
-      if(url.contains('/storage/v1/object/public/cubared-images/')){
-        final path=Uri.decodeComponent(url.split('/storage/v1/object/public/cubared-images/').last);
-        await db.storage.from('cubared-images').remove([path]);
-      }
+      if(url.contains('/storage/v1/object/public/cubared-images/')){final path=Uri.decodeComponent(url.split('/storage/v1/object/public/cubared-images/').last);await db.storage.from('cubared-images').remove([path]);}
       if(mounted)setState(()=>future=load());
     }catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo eliminar: $e')));}
   }
-  Future<void> add() async {
-    final n = TextEditingController(), p = TextEditingController(), description = TextEditingController(), categoryCtl=TextEditingController(text:'General');
+  Future<void> add()async{
+    final n=TextEditingController(),p=TextEditingController(),description=TextEditingController(),categoryCtl=TextEditingController(text:'General');
     String? local;
-    final ok = await showDialog<bool>(context: context, builder: (d) => StatefulBuilder(builder: (d, setLocal) => AlertDialog(
-      title: const Text('Añadir producto'),
-      content: SingleChildScrollView(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        TextField(controller: n, decoration: const InputDecoration(labelText: 'Nombre del producto', prefixIcon: Icon(Icons.inventory_2_outlined))),
-        const SizedBox(height: 10),
-        TextField(controller: p, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Precio en CUP', prefixIcon: Icon(Icons.payments_outlined))),
-        const SizedBox(height: 10),
-        TextField(controller: description, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'Descripción', alignLabelWithHint: true)),
-        const SizedBox(height: 10),
-        TextField(controller: categoryCtl, decoration: const InputDecoration(labelText: 'Categoría del producto', prefixIcon: Icon(Icons.category_outlined))),
-        const SizedBox(height: 10),
-        if (local != null) ClipRRect(borderRadius: BorderRadius.circular(12), child: Image.file(File(local!), height: 130, fit: BoxFit.contain)),
-        OutlinedButton.icon(onPressed: () async { final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90); if (x != null) setLocal(() => local = x.path); }, icon: const Icon(Icons.photo_outlined), label: Text(local == null ? 'Añadir foto' : 'Cambiar foto')),
+    final ok=await showDialog<bool>(context:context,builder:(d)=>StatefulBuilder(builder:(d,setLocal)=>AlertDialog(
+      title:const Text('Añadir producto'),
+      content:SingleChildScrollView(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,mainAxisSize:MainAxisSize.min,children:[
+        TextField(controller:n,decoration:const InputDecoration(labelText:'Nombre del producto',prefixIcon:Icon(Icons.inventory_2_outlined))),
+        const SizedBox(height:10),TextField(controller:p,keyboardType:const TextInputType.numberWithOptions(decimal:true),decoration:const InputDecoration(labelText:'Precio en CUP',prefixIcon:Icon(Icons.payments_outlined))),
+        const SizedBox(height:10),TextField(controller:description,minLines:2,maxLines:4,decoration:const InputDecoration(labelText:'Descripción')),
+        const SizedBox(height:10),TextField(controller:categoryCtl,decoration:const InputDecoration(labelText:'Categoría')),
+        const SizedBox(height:10),if(local!=null)ClipRRect(borderRadius:BorderRadius.circular(12),child:Image.file(File(local!),height:130,fit:BoxFit.contain)),
+        OutlinedButton.icon(onPressed:()async{final x=await ImagePicker().pickImage(source:ImageSource.gallery,imageQuality:90);if(x!=null)setLocal(()=>local=x.path);},icon:const Icon(Icons.photo_outlined),label:Text(local==null?'Añadir foto':'Cambiar foto')),
       ])),
-      actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Guardar producto'))],
+      actions:[TextButton(onPressed:()=>Navigator.pop(d,false),child:const Text('Cancelar')),FilledButton(onPressed:()=>Navigator.pop(d,true),child:const Text('Guardar producto'))],
     )));
-    if (ok == true && n.text.trim().isNotEmpty) {
-      try {
-        final imageUrl = local == null ? null : await uploadWebpImage(File(local!), 'business-products');
-        await db.from('cr_business_products').insert({'business_id': widget.business['id'], 'owner_id': db.auth.currentUser!.id, 'name': n.text.trim(), 'description': description.text.trim(), 'category': categoryCtl.text.trim().isEmpty?'General':categoryCtl.text.trim(), 'price': double.tryParse(p.text.trim().replaceAll(',', '.')) ?? 0, 'image_url': imageUrl});
-        if (mounted) setState(() => future = load());
-      } catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudo guardar el producto: $e'))); }
+    if(ok==true&&n.text.trim().isNotEmpty){
+      try{final imageUrl=local==null?null:await uploadWebpImage(File(local!),'business-products');await db.from('cr_business_products').insert({'business_id':widget.business['id'],'owner_id':db.auth.currentUser!.id,'name':n.text.trim(),'description':description.text.trim(),'category':categoryCtl.text.trim().isEmpty?'General':categoryCtl.text.trim(),'price':double.tryParse(p.text.trim().replaceAll(',','.'))??0,'image_url':imageUrl});if(mounted)setState(()=>future=load());}
+      catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo guardar: $e')));}
     }
-    n.dispose(); p.dispose(); description.dispose(); categoryCtl.dispose();
+    n.dispose();p.dispose();description.dispose();categoryCtl.dispose();
   }
-  @override Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.business['name'].toString())),
-    floatingActionButton: widget.business['owner_id'] == db.auth.currentUser!.id
-      ? FloatingActionButton(onPressed: add, backgroundColor: blue, child: const Icon(Icons.add, color: Colors.white)) : null,
-    body: Column(children:[
-      if((widget.business['cover_url']??'').toString().isNotEmpty)Container(width:double.infinity,height:190,color:pale,alignment:Alignment.center,child:Image.network(widget.business['cover_url'].toString(),width:double.infinity,height:190,fit:BoxFit.contain,errorBuilder:(_,__,___)=>Container(color:pale))),
-      Padding(padding:const EdgeInsets.fromLTRB(16,12,16,10),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
-        Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
-          Text(widget.business['name'].toString(),style:const TextStyle(color:navy,fontSize:21,fontWeight:FontWeight.w900)),
-          if((widget.business['description']??'').toString().isNotEmpty)Text(widget.business['description'].toString(),style:const TextStyle(color:muted,fontSize:12)),
-          if((widget.business['contact_phone']??'').toString().isNotEmpty)Padding(padding:const EdgeInsets.only(top:10),child:FilledButton.icon(onPressed:()=>_openBusinessWhatsApp(widget.business['contact_phone'].toString()),icon:const Icon(Icons.chat,color:Colors.white),label:const Text('WhatsApp'))),
+  Widget productCard(Map<String,dynamic> product){
+    final mine=product['owner_id']==db.auth.currentUser!.id;
+    return card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+      ClipRRect(borderRadius:BorderRadius.circular(13),child:SizedBox(height:126,width:double.infinity,child:(product['image_url']??'').toString().isNotEmpty?GestureDetector(onTap:()=>showImageViewer(context,product['image_url'].toString()),child:Image.network(product['image_url'].toString(),width:double.infinity,height:126,fit:BoxFit.contain,errorBuilder:(_,__,___)=>const Icon(Icons.broken_image_outlined,color:muted))):Container(color:pale,child:const Icon(Icons.inventory_2_outlined,color:blue,size:34)))),
+      const SizedBox(height:8),Text(product['name'].toString(),maxLines:1,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:13)),
+      Text(product['description']?.toString()??'',maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:muted,fontSize:10,height:1.2)),
+      const SizedBox(height:5),Text('${product['price']} CUP',style:const TextStyle(color:blue,fontWeight:FontWeight.w900,fontSize:12)),
+      if(mine)Align(alignment:Alignment.centerRight,child:TextButton.icon(onPressed:()=>deleteBusinessProduct(product),icon:const Icon(Icons.delete_outline,size:16),label:const Text('Eliminar',style:TextStyle(fontSize:10)))),
+      const Spacer(),SizedBox(width:double.infinity,height:34,child:FilledButton(onPressed:mine?null:()=>openPrivateChat(context,product['owner_id'].toString(),widget.business['name'].toString()),child:const Text('Comprar',style:TextStyle(fontSize:11)))),
+    ]));
+  }
+  @override Widget build(BuildContext context)=>Scaffold(
+    appBar:AppBar(title:Text(widget.business['name'].toString())),
+    floatingActionButton:widget.business['owner_id']==db.auth.currentUser!.id?FloatingActionButton(onPressed:add,backgroundColor:blue,child:const Icon(Icons.add,color:Colors.white)):null,
+    body:CustomScrollView(slivers:[
+      SliverToBoxAdapter(child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+        if((widget.business['cover_url']??'').toString().isNotEmpty)
+          Container(height:166,width:double.infinity,decoration:BoxDecoration(color:pale,borderRadius:const BorderRadius.vertical(bottom:Radius.circular(20))),child:Stack(fit:StackFit.expand,children:[
+            ClipRRect(borderRadius:const BorderRadius.vertical(bottom:Radius.circular(20)),child:Image.network(widget.business['cover_url'].toString(),fit:BoxFit.cover,color:navy.withValues(alpha:.30),colorBlendMode:BlendMode.darken,errorBuilder:(_,__,___)=>Container(color:pale))),
+            Padding(padding:const EdgeInsets.symmetric(horizontal:12,vertical:8),child:Image.network(widget.business['cover_url'].toString(),fit:BoxFit.contain,errorBuilder:(_,__,___)=>const SizedBox.shrink())),
+          ]))
+        else Container(height:112,color:pale,child:const Center(child:Icon(Icons.storefront_rounded,color:blue,size:42))),
+        Padding(padding:const EdgeInsets.fromLTRB(15,12,15,4),child:Row(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          Container(padding:const EdgeInsets.all(3),decoration:BoxDecoration(color:Colors.white,borderRadius:BorderRadius.circular(19),boxShadow:[BoxShadow(color:navy.withValues(alpha:.10),blurRadius:12,offset:const Offset(0,3))]),child:ClipRRect(borderRadius:BorderRadius.circular(16),child:SizedBox(width:76,height:76,child:(widget.business['logo_url']??'').toString().isNotEmpty?Image.network(widget.business['logo_url'].toString(),fit:BoxFit.cover,errorBuilder:(_,__,___)=>const Icon(Icons.storefront,color:blue,size:34)):Container(color:pale,child:const Icon(Icons.storefront,color:blue,size:34))))),
+          const SizedBox(width:12),
+          Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+            Text(widget.business['name'].toString(),maxLines:2,overflow:TextOverflow.ellipsis,style:const TextStyle(color:navy,fontSize:19,fontWeight:FontWeight.w900)),
+            if((widget.business['category']??'').toString().isNotEmpty)Text(widget.business['category'].toString(),style:const TextStyle(color:blue,fontWeight:FontWeight.w800,fontSize:11)),
+            if([widget.business['municipality'],widget.business['province']].where((v)=>v!=null&&v.toString().isNotEmpty).isNotEmpty)Text([widget.business['municipality'],widget.business['province']].where((v)=>v!=null&&v.toString().isNotEmpty).join(' · '),style:const TextStyle(color:muted,fontSize:10)),
+          ])),
+          if(widget.business['owner_id']==db.auth.currentUser!.id)IconButton(onPressed:editStore,tooltip:'Editar tienda',icon:const Icon(Icons.edit_outlined,color:blue)),
         ])),
-        if(widget.business['owner_id']==db.auth.currentUser!.id)IconButton(onPressed:editStore,tooltip:'Ajustes de la tienda',icon:const Icon(Icons.settings_outlined,color:blue))
+        Padding(padding:const EdgeInsets.fromLTRB(16,5,16,14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+          if((widget.business['description']??'').toString().isNotEmpty)Text(widget.business['description'].toString(),style:const TextStyle(color:muted,fontSize:12,height:1.4)),
+          const SizedBox(height:11),Wrap(spacing:8,runSpacing:8,children:[
+            if((widget.business['contact_phone']??'').toString().isNotEmpty)FilledButton.icon(onPressed:()=>_openBusinessWhatsApp(widget.business['contact_phone'].toString()),icon:const Icon(Icons.chat,color:Colors.white),label:const Text('WhatsApp')),
+            if(widget.business['owner_id']!=db.auth.currentUser!.id)OutlinedButton.icon(onPressed:()=>openPrivateChat(context,widget.business['owner_id'].toString(),widget.business['name'].toString()),icon:const Icon(Icons.chat_bubble_outline),label:const Text('Chat con la tienda')),
+          ]),
+        ])),
       ])),
-      if(widget.business['owner_id']!=db.auth.currentUser!.id)Padding(padding:const EdgeInsets.fromLTRB(16,0,16,10),child:OutlinedButton.icon(onPressed:()=>openPrivateChat(context,widget.business['owner_id'].toString(),widget.business['name'].toString()),icon:const Icon(Icons.chat_bubble_outline),label:const Text('Chat con el negocio'))),
-      BusinessReviews(businessId:widget.business['id'].toString(),ownerId:widget.business['owner_id'].toString()),
-      Expanded(child:FutureBuilder<List<Map<String, dynamic>>>(future: future, builder: (context, snapshot) {
-      if (snapshot.connectionState == ConnectionState.waiting) return const Center(child: CircularProgressIndicator());
-      if (snapshot.hasError) return empty('No se pudieron cargar los productos', 'Inténtalo de nuevo.');
-      final rows = snapshot.data ?? [];
-      if (rows.isEmpty) return empty('Este negocio no tiene productos', 'Aquí solo aparecerán productos de este negocio.');
-      return GridView.builder(
-        padding: const EdgeInsets.all(16),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2, crossAxisSpacing: 8, mainAxisSpacing: 8,
-          childAspectRatio: .54),
-        itemCount: rows.length,
-        itemBuilder: (context, index) {
-          final product = rows[index];
-          return card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(height: 118, width: double.infinity, child:
-              product['image_url'] != null && product['image_url'].toString().isNotEmpty
-                ? GestureDetector(onTap: () => showImageViewer(context, product['image_url'].toString()), child: Container(color: bg, child: Image.network(product['image_url'].toString(), width: double.infinity, height: 118, fit: BoxFit.contain, errorBuilder: (_,__,___) => const Icon(Icons.broken_image_outlined, color: muted))))
-                : Container(color: pale, child: const Icon(Icons.inventory_2_outlined, color: blue, size: 34)))),
-            const SizedBox(height: 8),
-            Text(product['name'].toString(), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: navy, fontWeight: FontWeight.w900, fontSize: 13)),
-            Text(product['description']?.toString() ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(color: muted, fontSize: 10, height: 1.2)),
-            const SizedBox(height: 4),
-            Text(product['price'].toString() + ' CUP', style: const TextStyle(color: blue, fontWeight: FontWeight.w900, fontSize: 12)),
-            if(product['owner_id']==db.auth.currentUser!.id) Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => deleteBusinessProduct(product), icon: const Icon(Icons.delete_outline,size:16), label: const Text('Eliminar',style:TextStyle(fontSize:10)))),
-            const Spacer(),
-            SizedBox(width: double.infinity, height: 34, child: FilledButton(onPressed: product['owner_id'] == db.auth.currentUser!.id ? null : () => openPrivateChat(context, product['owner_id'].toString(), widget.business['name'].toString()), child: const Text('Comprar', style: TextStyle(fontSize: 11)))),
-          ]));
-        },
-      );
-    })),
+      SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,2,16,10),child:Row(children:[const Expanded(child:Text('Productos',style:TextStyle(color:navy,fontSize:18,fontWeight:FontWeight.w900))),Text('Catálogo de la tienda',style:TextStyle(color:muted,fontSize:10))]))),
+      FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(context,snapshot){
+        if(snapshot.connectionState==ConnectionState.waiting)return const SliverToBoxAdapter(child:Padding(padding:EdgeInsets.all(25),child:Center(child:CircularProgressIndicator())));
+        if(snapshot.hasError)return SliverToBoxAdapter(child:empty('No se pudieron cargar los productos','Inténtalo de nuevo.'));
+        final rows=snapshot.data??[];
+        if(rows.isEmpty)return SliverToBoxAdapter(child:empty('Este negocio no tiene productos','Aquí solo aparecerán productos de este negocio.'));
+        return SliverPadding(padding:const EdgeInsets.fromLTRB(12,0,12,18),sliver:SliverGrid(
+          gridDelegate:const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount:2,crossAxisSpacing:9,mainAxisSpacing:10,childAspectRatio:.57),
+          delegate:SliverChildBuilderDelegate((context,index)=>productCard(rows[index]),childCount:rows.length)));
+      }),
+      SliverToBoxAdapter(child:Padding(padding:const EdgeInsets.fromLTRB(16,6,16,8),child:const Text('Reseñas',style:TextStyle(color:navy,fontSize:18,fontWeight:FontWeight.w900)))),
+      SliverToBoxAdapter(child:BusinessReviews(businessId:widget.business['id'].toString(),ownerId:widget.business['owner_id'].toString())),
+      const SliverToBoxAdapter(child:SizedBox(height:80)),
     ]),
   );
 }
-
-Future<void> _openBusinessWhatsApp(String phone) async {final digits=phone.replaceAll(RegExp(r'[^0-9]'),'');if(digits.isNotEmpty)await launchUrl(Uri.parse('https://wa.me/$digits'),mode:LaunchMode.externalApplication);}
-class BusinessReviews extends StatefulWidget {
- final String businessId,ownerId;const BusinessReviews({super.key,required this.businessId,required this.ownerId});
- @override State<BusinessReviews> createState()=>_BusinessReviewsState();
+Future<void> _openBusinessWhatsApp(String phone)async{final digits=phone.replaceAll(RegExp(r'[^0-9]'),'');if(digits.isNotEmpty)await launchUrl(Uri.parse('https://wa.me/$digits'),mode:LaunchMode.externalApplication);}
+class BusinessReviews extends StatefulWidget{
+  final String businessId,ownerId;
+  const BusinessReviews({super.key,required this.businessId,required this.ownerId});
+  @override State<BusinessReviews> createState()=>_BusinessReviewsState();
 }
 class _BusinessReviewsState extends State<BusinessReviews>{
- late Future<List<Map<String,dynamic>>> future;int rating=5;final body=TextEditingController();bool sending=false;
- @override void initState(){super.initState();future=load();}
- @override void dispose(){body.dispose();super.dispose();}
- Future<List<Map<String,dynamic>>> load()async=>List<Map<String,dynamic>>.from(await db.from('cr_business_reviews').select('id,reviewer_id,rating,body,created_at').eq('business_id',widget.businessId).order('created_at',ascending:false));
- Future<void> submit()async{setState(()=>sending=true);try{await db.from('cr_business_reviews').upsert({'business_id':widget.businessId,'reviewer_id':db.auth.currentUser!.id,'rating':rating,'body':body.text.trim()},onConflict:'business_id,reviewer_id');body.clear();if(mounted)setState(()=>future=load());if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tu reseña fue publicada.')));}catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo publicar la reseña: $e')));}finally{if(mounted)setState(()=>sending=false);}}
- @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(context,s){final rows=s.data??[];final avg=rows.isEmpty?0.0:rows.fold<int>(0,(v,r)=>v+(r['rating'] as num).toInt())/rows.length;final own=rows.any((r)=>r['reviewer_id']==db.auth.currentUser!.id);return Padding(padding:const EdgeInsets.fromLTRB(16,0,16,12),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
- card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[const Text('Reseñas del negocio',style:TextStyle(color:navy,fontWeight:FontWeight.w900,fontSize:16)),const SizedBox(height:10),Row(children:[Text(avg.toStringAsFixed(1),style:const TextStyle(color:navy,fontSize:34,fontWeight:FontWeight.w900)),const SizedBox(width:10),Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:List.generate(5,(i)=>Icon(i<avg.round()?Icons.star_rounded:Icons.star_outline_rounded,color:blue,size:19))),Text(rows.length.toString()+' reseñas',style:const TextStyle(color:muted,fontSize:11))])),Container(padding:const EdgeInsets.all(9),decoration:BoxDecoration(color:pale,borderRadius:BorderRadius.circular(12)),child:Column(children:[Text(rows.length.toString(),style:const TextStyle(color:blue,fontSize:18,fontWeight:FontWeight.w900)),const Text('OPINIONES',style:TextStyle(color:muted,fontSize:8,fontWeight:FontWeight.w800))]))]),if(widget.ownerId!=db.auth.currentUser!.id&&!own)...[const Divider(height:22),const Text('Valora tu experiencia',style:TextStyle(color:navy,fontWeight:FontWeight.w800)),Row(children:List.generate(5,(i)=>IconButton(onPressed:()=>setState(()=>rating=i+1),visualDensity:VisualDensity.compact,icon:Icon(i<rating?Icons.star_rounded:Icons.star_outline_rounded,color:blue,size:27)))),TextField(controller:body,minLines:2,maxLines:4,decoration:const InputDecoration(hintText:'Comparte tu opinión (opcional)')),const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton(onPressed:sending?null:submit,child:Text(sending?'Publicando…':'Publicar reseña')))] ])),
- if(rows.isNotEmpty)...rows.take(5).map((r)=>Padding(padding:const EdgeInsets.only(top:8),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Row(children:[const Expanded(child:Text('Cliente de CubaRed',style:TextStyle(color:navy,fontWeight:FontWeight.w800))),Text(_ago(r['created_at']),style:const TextStyle(color:muted,fontSize:10))]),Row(children:List.generate(5,(i)=>Icon(i<(r['rating'] as num).toInt()?Icons.star_rounded:Icons.star_outline_rounded,color:blue,size:16))),if((r['body']??'').toString().isNotEmpty)Text(r['body'].toString(),style:const TextStyle(color:navy,fontSize:12,height:1.4))]))))
- ]));});
+  late Future<List<Map<String,dynamic>>> future;
+  int rating=5;final body=TextEditingController();bool sending=false;
+  @override void initState(){super.initState();future=load();}
+  @override void dispose(){body.dispose();super.dispose();}
+  Future<List<Map<String,dynamic>>> load()async=>List<Map<String,dynamic>>.from(await db.from('cr_business_reviews').select('id,reviewer_id,rating,body,created_at').eq('business_id',widget.businessId).order('created_at',ascending:false));
+  Future<void> submit()async{
+    setState(()=>sending=true);
+    try{await db.from('cr_business_reviews').upsert({'business_id':widget.businessId,'reviewer_id':db.auth.currentUser!.id,'rating':rating,'body':body.text.trim()},onConflict:'business_id,reviewer_id');body.clear();if(mounted)setState(()=>future=load());if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Tu reseña fue publicada.')));}
+    catch(e){if(mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('No se pudo publicar la reseña: $e')));}
+    finally{if(mounted)setState(()=>sending=false);}
+  }
+  @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(context,s){
+    final rows=s.data??[];
+    final avg=rows.isEmpty?0.0:rows.fold<int>(0,(v,r)=>v+(r['rating'] as num).toInt())/rows.length;
+    final own=rows.any((r)=>r['reviewer_id']==db.auth.currentUser!.id);
+    final counts=List<int>.generate(5,(i)=>rows.where((r)=>(r['rating'] as num).toInt()==5-i).length);
+    return Padding(padding:const EdgeInsets.fromLTRB(14,0,14,16),child:Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+      card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Row(crossAxisAlignment:CrossAxisAlignment.center,children:[
+          Column(crossAxisAlignment:CrossAxisAlignment.start,children:[Text(avg.toStringAsFixed(1),style:const TextStyle(color:navy,fontSize:38,fontWeight:FontWeight.w900,height:1)),Row(children:List.generate(5,(i)=>Icon(i<avg.round()?Icons.star_rounded:Icons.star_outline_rounded,color:const Color(0xFFFFB323),size:17))),Text('${rows.length} opiniones',style:const TextStyle(color:muted,fontSize:10))]),
+          const SizedBox(width:18),Expanded(child:Column(children:List.generate(5,(i)=>Padding(padding:const EdgeInsets.symmetric(vertical:2),child:Row(children:[SizedBox(width:10,child:Text('${5-i}',style:const TextStyle(color:muted,fontSize:9))),const Icon(Icons.star_rounded,color:Color(0xFFFFB323),size:12),const SizedBox(width:5),Expanded(child:ClipRRect(borderRadius:BorderRadius.circular(6),child:LinearProgressIndicator(value:rows.isEmpty?0:counts[i]/rows.length,minHeight:7,backgroundColor:const Color(0xFFE8EEF7),valueColor:const AlwaysStoppedAnimation<Color>(blue)))),const SizedBox(width:6),SizedBox(width:17,child:Text(counts[i].toString(),textAlign:TextAlign.end,style:const TextStyle(color:muted,fontSize:9)))]))))),
+        ]),
+        if(widget.ownerId!=db.auth.currentUser!.id&&!own)...[
+          const Divider(height:22),const Text('Califica esta tienda',style:TextStyle(color:navy,fontWeight:FontWeight.w800,fontSize:13)),
+          Row(children:List.generate(5,(i)=>IconButton(onPressed:()=>setState(()=>rating=i+1),visualDensity:VisualDensity.compact,padding:const EdgeInsets.symmetric(horizontal:3),icon:Icon(i<rating?Icons.star_rounded:Icons.star_outline_rounded,color:const Color(0xFFFFB323),size:29)))),
+          TextField(controller:body,minLines:2,maxLines:4,decoration:const InputDecoration(hintText:'Cuenta cómo fue tu experiencia',filled:true,fillColor:bg,border:OutlineInputBorder(borderSide:BorderSide.none))),
+          const SizedBox(height:9),SizedBox(width:double.infinity,child:FilledButton(onPressed:sending?null:submit,child:Text(sending?'Publicando…':'Enviar reseña'))),
+        ],
+      ])),
+      if(s.connectionState==ConnectionState.waiting)const Padding(padding:EdgeInsets.all(16),child:Center(child:CircularProgressIndicator())),
+      if(rows.isEmpty&&s.connectionState==ConnectionState.done)Padding(padding:const EdgeInsets.only(top:12),child:card(const Text('Todavía no hay reseñas. Sé el primero en valorar esta tienda.',style:TextStyle(color:muted,fontSize:12)))),
+      ...rows.take(20).map((r)=>Padding(padding:const EdgeInsets.only(top:8),child:card(Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
+        Row(children:[const CircleAvatar(radius:17,backgroundColor:pale,child:Icon(Icons.person_outline,color:blue,size:19)),const SizedBox(width:9),const Expanded(child:Text('Cliente de CubaRed',style:TextStyle(color:navy,fontWeight:FontWeight.w800,fontSize:12))),Text(_ago(r['created_at']),style:const TextStyle(color:muted,fontSize:10))]),
+        const SizedBox(height:7),Row(children:List.generate(5,(i)=>Icon(i<(r['rating'] as num).toInt()?Icons.star_rounded:Icons.star_outline_rounded,color:const Color(0xFFFFB323),size:16))),
+        if((r['body']??'').toString().trim().isNotEmpty)Padding(padding:const EdgeInsets.only(top:6),child:Text(r['body'].toString(),style:const TextStyle(color:navy,fontSize:12,height:1.4))),
+      ])))),
+    ]));
+  });
 }
 class MarketPage extends StatefulWidget { const MarketPage({super.key}); @override State<MarketPage> createState() => _MarketPageState(); }
 class _MarketPageState extends State<MarketPage> {
@@ -1010,7 +1076,7 @@ class _AccountPageState extends State<AccountPage> {
       SliverPadding(padding:const EdgeInsets.symmetric(horizontal:16),sliver:SliverList(delegate:SliverChildListDelegate([
         ListTile(leading:const Icon(Icons.badge_outlined,color:blue),title:const Text('Datos personales'),subtitle:const Text('Nombre y ubicación'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const EditProfilePage())).then((_){if(mounted)setState(()=>profile=load());})),
         ListTile(leading:const Icon(Icons.shield_outlined,color:blue),title:const Text('Seguridad'),subtitle:const Text('Cambiar contraseña'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const SecurityPage()))),
-        if(widget.isAdmin)ListTile(leading:const Icon(Icons.admin_panel_settings_outlined,color:blue),title:const Text('Administrar usuarios'),subtitle:const Text('Aprobación y estado de cuentas'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const AdminPage()))),
+        ListTile(leading:const Icon(Icons.admin_panel_settings_outlined,color:blue),title:const Text('Administración'),subtitle:Text(widget.isAdmin?'Gestionar usuarios y accesos':'Acceso reservado a administradores'),onTap:()=>Navigator.push(c,MaterialPageRoute(builder:(_)=>const AdminPage()))),
         ListTile(leading:const Icon(Icons.logout,color:Colors.red),title:const Text('Cerrar sesión',style:TextStyle(color:Colors.red)),onTap:()=>db.auth.signOut()),
       ]))),
     ]);
