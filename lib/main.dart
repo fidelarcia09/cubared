@@ -497,7 +497,9 @@ class _BusinessesPageState extends State<BusinessesPage> {
       List<Map<String, dynamic>>.from(await db.from('cr_businesses').select().eq('status', 'active').order('name', ascending: true));
 
   Future<void> create() async {
-    final name = TextEditingController(), desc = TextEditingController(), cat = TextEditingController();
+    final existing=await db.from('cr_businesses').select('id').eq('owner_id',db.auth.currentUser!.id).maybeSingle();
+    if(existing!=null){if(mounted)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Ya tienes una tienda. Puedes administrarla desde Negocios.')));return;}
+    final name = TextEditingController(), desc = TextEditingController(), cat = TextEditingController(), phone=TextEditingController();
     String plan = 'basic';
     final ok = await showDialog<bool>(context: context, builder: (d) => StatefulBuilder(builder: (d, setLocal) => AlertDialog(
       title: const Text('Crear tu negocio'),
@@ -509,6 +511,8 @@ class _BusinessesPageState extends State<BusinessesPage> {
         TextField(controller: cat, decoration: const InputDecoration(labelText: 'Categoría', prefixIcon: Icon(Icons.category_outlined))),
         const SizedBox(height: 10),
         TextField(controller: desc, minLines: 3, maxLines: 5, decoration: const InputDecoration(labelText: 'Descripción', alignLabelWithHint: true)),
+        const SizedBox(height: 10),
+        TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Número de contacto (opcional)', prefixIcon: Icon(Icons.phone_outlined))),
         const SizedBox(height: 14),
         const Text('Selecciona tu plan', style: TextStyle(color: blue, fontWeight: FontWeight.w800)),
         RadioListTile<String>(contentPadding: EdgeInsets.zero, value: 'basic', groupValue: plan, onChanged: (v) => setLocal(() => plan = v!), title: const Text('Básico · mensual')),
@@ -518,10 +522,10 @@ class _BusinessesPageState extends State<BusinessesPage> {
       actions: [TextButton(onPressed: () => Navigator.pop(d, false), child: const Text('Cancelar')), FilledButton(onPressed: () => Navigator.pop(d, true), child: const Text('Crear negocio'))],
     )));
     if (ok == true && name.text.trim().isNotEmpty) {
-      try { await db.from('cr_businesses').insert({'owner_id': db.auth.currentUser!.id, 'name': name.text.trim(), 'category': cat.text.trim(), 'description': desc.text.trim(), 'plan_id': plan}); if (mounted) setState(() => future = load()); }
+      try { await db.from('cr_businesses').insert({'owner_id': db.auth.currentUser!.id, 'name': name.text.trim(), 'category': cat.text.trim(), 'description': desc.text.trim(), 'contact_phone': phone.text.trim(), 'plan_id': plan}); if (mounted) setState(() => future = load()); }
       catch (e) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('No se pudo crear el negocio: $e'))); }
     }
-    name.dispose(); desc.dispose(); cat.dispose();
+    name.dispose(); desc.dispose(); cat.dispose(); phone.dispose();
   }
 
   @override
@@ -533,12 +537,14 @@ class _BusinessesPageState extends State<BusinessesPage> {
         child: Container(
           padding: const EdgeInsets.all(17),
           decoration: BoxDecoration(color: navy, borderRadius: BorderRadius.circular(18)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('Tu negocio merece su propio espacio.', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
-            const Text('Elige Básico o Premium y muestra tus productos.', style: TextStyle(color: Color(0xFFD9E7FC), fontSize: 12)),
-            const SizedBox(height: 10),
-            FilledButton(onPressed: create, style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: blue), child: const Text('Crear negocio')),
-          ]),
+          child: FutureBuilder<List<Map<String,dynamic>>>(future:future,builder:(context,snap){
+            final owns=(snap.data??[]).any((b)=>b['owner_id']==db.auth.currentUser!.id);
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(owns?'Tu tienda en CubaRed':'Tu negocio merece su propio espacio.', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+              Text(owns?'Administra tu escaparate y sus productos.':'Elige Básico o Premium y muestra tus productos.', style: const TextStyle(color: Color(0xFFD9E7FC), fontSize: 12)),
+              if(!owns) ...[const SizedBox(height: 10),FilledButton(onPressed: create, style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: blue), child: const Text('Crear negocio'))],
+            ]);
+          }),
         ),
       )),
       SliverToBoxAdapter(child: FutureBuilder<List<Map<String, dynamic>>>(
