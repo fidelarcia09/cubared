@@ -875,7 +875,22 @@ class PublicProfilePage extends StatefulWidget {
 }
 class _PublicProfilePageState extends State<PublicProfilePage> {
   late Future<Map<String,dynamic>> future;
-  @override void initState() { super.initState(); future = load(); }
+  late Future<Map<String,dynamic>?> friendRequest;
+  @override void initState() { super.initState(); future = load(); friendRequest=loadFriendRequest(); }
+  Future<Map<String,dynamic>?> loadFriendRequest() async {
+    final uid=db.auth.currentUser!.id;
+    final rows=List<Map<String,dynamic>>.from(await db.from('cr_friend_requests')
+      .select('id,sender_id,receiver_id,status').or('sender_id.eq.$uid,receiver_id.eq.$uid')
+      .or('sender_id.eq.${widget.userId},receiver_id.eq.${widget.userId}').order('created_at',ascending:false).limit(1));
+    return rows.isEmpty?null:rows.first;
+  }
+  Future<void> requestFriend() async {
+    final uid=db.auth.currentUser!.id;
+    final old=await db.from('cr_friend_requests').select('id,status')
+      .eq('sender_id',uid).eq('receiver_id',widget.userId).maybeSingle();
+    if(old==null) await db.from('cr_friend_requests').insert({'sender_id':uid,'receiver_id':widget.userId});
+    if(mounted)setState(()=>friendRequest=loadFriendRequest());
+  }
   Future<Map<String,dynamic>> load() async => Map<String,dynamic>.from(
     await db.from('cr_profiles').select('user_id,full_name,province,municipality,avatar_url,is_online,last_seen_at')
       .eq('user_id', widget.userId).single());
@@ -907,6 +922,15 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
             SizedBox(width:double.infinity,child:FilledButton.icon(
               onPressed:()=>openPrivateChat(context,widget.userId,name),
               icon:const Icon(Icons.chat_bubble_outline),label:const Text('Chatear'))),
+          if(widget.userId != db.auth.currentUser!.id)
+            FutureBuilder<Map<String,dynamic>?>(future:friendRequest,builder:(context,fs){
+              final r=fs.data,uid=db.auth.currentUser!.id;
+              if(r==null)return SizedBox(width:double.infinity,child:OutlinedButton.icon(onPressed:requestFriend,icon:const Icon(Icons.person_add_alt_1),label:const Text('Agregar amigo')));
+              if(r['status']=='accepted')return const Padding(padding:EdgeInsets.only(top:8),child:Text('Ya son amigos',textAlign:TextAlign.center,style:TextStyle(color:blue,fontWeight:FontWeight.w800)));
+              if(r['status']=='pending'&&r['sender_id']==uid)return const Padding(padding:EdgeInsets.only(top:8),child:Text('Solicitud enviada',textAlign:TextAlign.center,style:TextStyle(color:muted,fontWeight:FontWeight.w700)));
+              if(r['status']=='pending')return SizedBox(width:double.infinity,child:FilledButton.tonal(onPressed:()async{await db.from('cr_friend_requests').update({'status':'accepted'}).eq('id',r['id']);if(mounted)setState(()=>friendRequest=loadFriendRequest());},child:const Text('Aceptar solicitud')));
+              return SizedBox(width:double.infinity,child:OutlinedButton.icon(onPressed:requestFriend,icon:const Icon(Icons.person_add_alt_1),label:const Text('Agregar amigo')));
+            }),
           if(widget.userId == db.auth.currentUser!.id)
             const Text('Este es tu perfil',style:TextStyle(color:muted,fontSize:12,fontWeight:FontWeight.w700)),
         ])),
