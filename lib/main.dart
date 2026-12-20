@@ -323,7 +323,7 @@ class _MainShellState extends State<MainShell> {
   static const destinations = <(IconData, String)>[
     (Icons.home_rounded, 'Inicio'),
     (Icons.storefront_rounded, 'Negocios'),
-    (Icons.forum_rounded, 'Chats'),
+    (Icons.forum_rounded, 'Social'),
     (Icons.store_mall_directory_rounded, 'Revolico'),
     (Icons.person_rounded, 'Cuenta'),
   ];
