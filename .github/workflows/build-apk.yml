@@ -64,13 +64,13 @@ jobs:
           (res / 'mipmap-anydpi-v26' / 'ic_launcher_round.xml').write_text('''<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"><background android:drawable="@color/cubared_launcher_bg"/><foreground android:drawable="@drawable/ic_launcher_foreground"/></adaptive-icon>''')
           # Update existing launcher attributes instead of adding duplicate XML attributes.
           import re
-          app_match = re.search(r'<application\\b[^>]*>', content)
+          app_match = re.search(r'<application\b[^>]*>', content)
           if not app_match:
               raise SystemExit('AndroidManifest.xml has no application element')
           app_tag = app_match.group(0)
           for attr, value in [('android:icon', '@mipmap/ic_launcher'), ('android:roundIcon', '@mipmap/ic_launcher_round')]:
-              if re.search(r'\\b' + re.escape(attr) + r'\\s*=', app_tag):
-                  app_tag = re.sub(r'\\b' + re.escape(attr) + r'\\s*=\\s*"[^"]*"', f'{attr}="{value}"', app_tag, count=1)
+              if re.search(r'\b' + re.escape(attr) + r'\s*=', app_tag):
+                  app_tag = re.sub(r'\b' + re.escape(attr) + r'\s*=\s*"[^"]*"', f'{attr}="{value}"', app_tag, count=1)
               else:
                   app_tag = app_tag[:-1] + f' {attr}="{value}">'
           content = content[:app_match.start()] + app_tag + content[app_match.end():]
